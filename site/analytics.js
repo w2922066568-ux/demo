@@ -16,8 +16,6 @@
   const work = route(page);
   if (work && !workPages.has(work)) return;
 
-  // Send a canonical path for PV, independent of search parameters and fragments.
-  window._hmt.push(['_trackPageview', base.pathname + (work ? work + '/' : '')]);
   const send = (action, name, seconds) => {
     const command = ['_trackEvent', 'portfolio', action, name];
     if (seconds !== undefined) command.push(seconds);

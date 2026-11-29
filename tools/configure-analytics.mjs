@@ -10,28 +10,29 @@ if (!siteId) {
   const site = new URL('../site/', import.meta.url);
   const pages = ['', 'pop-up-atlas', 'cape-meridian', 'abyssal', 'cinderline', 'forma-index',
     'huazhao', 'valley-chapel', 'sunless-belfry', 'tidebound', 'concepts'];
-  // Keep the public collector URL in the generated HTML for Baidu's code checker.
-  const loader = `<script data-baidu-tongji>
-var _hmt = window._hmt || [];
-_hmt.push(['_setAutoPageview', false]);
-(function () {
-  var hm = document.createElement('script');
-  hm.async = true;
-  hm.src = 'https://hm.baidu.com/hm.js?${siteId}';
-  document.head.append(hm);
+  // Use the vendor's install snippet so its HTML checks can recognize it.
+  const loader = `<!-- baidu-tongji:start -->
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?${siteId}";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
 })();
-</script>`;
+</script>
+<!-- baidu-tongji:end -->`;
   for (const page of pages) {
     const path = new URL(page ? page + '/index.html' : 'index.html', site);
     const html = await readFile(path, 'utf8');
     const withoutTag = html
-      .replace(/^<script data-baidu-tongji>[\s\S]*?<\/script>\r?\n/gm, '')
-      .replace(/^<script src="(?:\.\/|\.\.\/)analytics\.js" data-site-id="[a-f0-9]+" defer><\/script>\r?\n/gmi, '');
-    if (!withoutTag.includes('<head>') || !withoutTag.includes('</head>')) {
+      .replace(/^<!-- baidu-tongji:start -->[\s\S]*?<!-- baidu-tongji:end -->\r?\n/gm, '')
+      .replace(/^<script src="(?:\.\/|\.\.\/)analytics\.js(?:\?v=\d+)?" data-site-id="[a-f0-9]+" defer><\/script>\r?\n/gmi, '');
+    if (!withoutTag.includes('</head>')) {
       throw Error('Missing HTML head: ' + path.pathname);
     }
     const prefix = page ? '../' : './';
-    const tag = '<script src="' + prefix + 'analytics.js" data-site-id="' + siteId + '" defer></script>';
-    await writeFile(path, withoutTag.replace('<head>', '<head>\n' + loader).replace('</head>', tag + '\n</head>'));
+    const tag = '<script src="' + prefix + 'analytics.js?v=2" data-site-id="' + siteId + '" defer></script>';
+    await writeFile(path, withoutTag.replace('</head>', loader + '\n' + tag + '\n</head>'));
   }
 }
