@@ -16,15 +16,8 @@
   const work = route(page);
   if (work && !workPages.has(work)) return;
 
-  const queue = window._hmt = window._hmt || [];
   // Send a canonical path for PV, independent of search parameters and fragments.
-  queue.push(['_setAutoPageview', false]);
-  queue.push(['_trackPageview', base.pathname + (work ? work + '/' : '')]);
-  const collector = document.createElement('script');
-  collector.async = true;
-  collector.src = 'https://hm.baidu.com/hm.js?' + siteId;
-  collector.referrerPolicy = 'origin';
-  document.head.append(collector);
+  window._hmt.push(['_trackPageview', base.pathname + (work ? work + '/' : '')]);
   const send = (action, name, seconds) => {
     const command = ['_trackEvent', 'portfolio', action, name];
     if (seconds !== undefined) command.push(seconds);
