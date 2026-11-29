@@ -39,3 +39,10 @@ sha256sum --check packs/sunless-belfry.sha256
 首页与图册展示 WebP 预览图，点图仍打开原尺寸 PNG。更新封面或概念原图时，在发布目录执行 `python tools/optimize-web-art.py`（需要 Pillow）。重新生成 Godot 网页时，在准备好两份 Web 专用工程后，先运行 `python tools/slim-godot.py`（需要 fontTools），再由 Godot 导入并导出。此步骤会从工程文本提取字形、保留基本拉丁字符，并将钟庭的天空纹理导入上限设为 2048。若以后增加外部对白文件，须将对应文本加入字体子集。两款游戏导出的 Wasm 完全一致时，钟庭复用礼拜堂的引擎地址。
 
 在 `Demo` 下运行 `node Demo-Pages/tools/stage.mjs`，更新已构建的静态项目、图册和演示录像。更新 Godot 作品时使用 4.7.2 的无多线程 Web 导出。重新导出无日钟庭后，运行 `node Demo-Pages/tools/finish-belfry-web.mjs`，在玩家点击或按键后捕获鼠标。若 `index.pck` 更新，运行 `node Demo-Pages/tools/pack-godot.mjs` 重新分片。若输出尺寸明显变化，核对 `packs/` 中的分片清单后再提交。
+## 访问统计
+
+在百度统计添加域名 `w2922066568-ux.github.io` 和首页 `https://w2922066568-ux.github.io/demo/`。将安装代码中 `hm.js?` 后的 32 位站点标识设为 GitHub Actions 仓库变量 `BAIDU_TONGJI_SITE_ID`，然后运行 Pages 工作流。设好后，由发布流程给作品集页面加载百度统计。未设置时，发布版不注入统计脚本。
+
+在百度统计的「网站概况」中看 UV、PV 和日期范围。在「事件跟踪」中选择 `portfolio` 类别，查看 `work_click` 目录或联机入口点击、`work_open` 作品页打开和 `foreground_seconds` 前台秒数。Pop-up Atlas 与 Godot 网页在各自加载完成后才记录打开，其他作品按页面进入记录。
+
+同一作品的前台秒数可用时长事件的累计值计算。该值除以同一时间范围内的打开次数，可以估算每次打开的平均前台停留时间。后台标签页暂停计时，前台长访问每分钟提交一次时间增量。外部联机站的点击记在作品集中，联机站内活动由该站点采集。
