@@ -1,0 +1,1 @@
+export function createDetail(app){return {name:'detail',pointer(type,p,e){app.detailPointer(type,p,e);}}}

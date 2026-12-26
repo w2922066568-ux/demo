@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锚定效应 V5 · 沉没成本配乐改编 | 1分钟心理学</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #04060D;
+      --paper: #F7F5F0;
+      --muted: rgba(235, 238, 248, 0.62);
+      --gold: #F4C97A;
+      --gold-hi: #FFE7B3;
+      --crimson: #FF3358;
+      --cyan: #00E5FF;
+      --mint: #10E8A5;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      background: #010205;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1080x1920 竖屏电影级画布（防黑屏铁律） */
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex-shrink: 0;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      color: var(--paper);
+    }
+
+    #cinemaCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+
+    /* 瑞士精工光学画框 + 四角精密准星 */
+    .editorial-frame {
+      position: absolute;
+      inset: 34px;
+      border: 1px solid rgba(244, 201, 122, 0.14);
+      border-radius: 28px;
+      z-index: 32;
+      pointer-events: none;
+    }
+    .editorial-frame::before, .editorial-frame::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(244, 201, 122, 0.45);
+      border-style: solid;
+    }
+    .editorial-frame::before {
+      top: -1px; left: -1px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: 28px;
+    }
+    .editorial-frame::after {
+      bottom: -1px; right: -1px;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: 28px;
+    }
+
+    /* 抖音/小红书平台安全区参考线（一键切换） */
+    #safeGuide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    #safeGuide.show { display: block; }
+    .sg-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 340px;
+      background: rgba(255, 51, 88, 0.14);
+      border-top: 2px dashed rgba(255, 51, 88, 0.8);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 24px; color: #FF7A95;
+    }
+    .sg-right {
+      position: absolute; right: 0; top: 820px; bottom: 340px; width: 135px;
+      background: rgba(0, 229, 255, 0.14);
+      border-left: 2px dashed rgba(0, 229, 255, 0.8);
+      writing-mode: vertical-rl;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 20px; color: #7DD3FC;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      opacity: 0.042;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(1, 2, 7, 0.80) 100%);
+    }
+
+    .progress-line {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #F4C97A, #FF3358, #00E5FF, #10E8A5);
+      box-shadow: 0 0 20px rgba(244, 201, 122, 0.7);
+    }
+
+    /* 顶部极简 HUD + 128 BPM 四拍律动灯 */
+    .hud-top {
+      position: absolute;
+      top: 94px; left: 78px; right: 78px;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 0.16em;
+      color: rgba(245, 240, 232, 0.48);
+      pointer-events: none;
+    }
+
+    .beat-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .b-led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      transition: transform 0.07s ease, background-color 0.07s ease, box-shadow 0.07s ease;
+    }
+    .b-led.lit-g { background: var(--gold); box-shadow: 0 0 16px var(--gold); transform: scale(1.48); }
+    .b-led.lit-r { background: var(--crimson); box-shadow: 0 0 16px var(--crimson); transform: scale(1.48); }
+    .b-led.lit-c { background: var(--cyan); box-shadow: 0 0 16px var(--cyan); transform: scale(1.48); }
+
+    /* ==========================================
+       手机端黄金安全区排版层（顶 top:184px | 舞台 cy=890 | 底 bottom:372px）
+    ========================================== */
+    .text-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+    .copy-block {
+      position: absolute;
+      left: 106px;
+      right: 106px;
+      opacity: 0;
+      text-align: center;
+      will-change: transform, opacity, filter;
+    }
+    .top-zone { top: 184px; }
+    .bottom-zone {
+      bottom: 372px;
+      left: 116px;
+      right: 140px;
+    }
+    .center-zone {
+      top: 47%;
+      transform: translateY(-50%);
+      left: 92px;
+      right: 92px;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 22px; border-radius: 999px;
+      border: 1px solid rgba(244, 201, 122, 0.45);
+      background: linear-gradient(120deg, rgba(244, 201, 122, 0.14), rgba(244, 201, 122, 0.04));
+      font-family: var(--mono); font-size: 20px; letter-spacing: 0.20em;
+      color: var(--gold); margin-bottom: 18px; font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .eyebrow.red { color: #FF7591; border-color: rgba(255, 51, 88, 0.50); background: linear-gradient(120deg, rgba(255,51,88,0.16), rgba(255,51,88,0.04)); }
+    .eyebrow.cyan { color: var(--cyan); border-color: rgba(0, 229, 255, 0.50); background: linear-gradient(120deg, rgba(0,229,255,0.15), rgba(0,229,255,0.04)); }
+
+    .mask-line { display: block; overflow: hidden; padding: 5px 0; }
+    .mask-inner { display: inline-block; will-change: transform, opacity; }
+
+    .title {
+      font-family: var(--sans);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.36;
+      color: rgba(247, 245, 240, 0.92);
+      text-shadow: 0 12px 38px rgba(0, 0, 0, 0.76);
+    }
+    .title-serif { font-family: var(--serif); font-weight: 400; letter-spacing: 0.045em; }
+
+    /* 荧光金属质感重点印章（踩拍扫光） */
+    .hl {
+      position: relative; display: inline-block;
+      padding: 2px 22px 6px; margin: 0 6px;
+      font-size: 78px; font-weight: 900; border-radius: 16px;
+      vertical-align: -4px; z-index: 1;
+    }
+    .hl::before {
+      content: ""; position: absolute; inset: 4px 0 2px; border-radius: 14px;
+      z-index: -1; transform-origin: left center; transform: scaleX(var(--sw, 0));
+    }
+    .hl-gold { color: #08070B; text-shadow: none; }
+    .hl-gold::before { background: linear-gradient(110deg, #FFE7B3, #E6A93B); box-shadow: 0 12px 38px rgba(244,201,122,0.52); }
+    .hl-red { color: #FFFFFF; }
+    .hl-red::before { background: linear-gradient(110deg, #FF3358, #C41238); box-shadow: 0 12px 38px rgba(255,51,88,0.55); }
+    .hl-cyan { color: #030810; text-shadow: none; }
+    .hl-cyan::before { background: linear-gradient(110deg, #00E5FF, #10E8A5); box-shadow: 0 12px 38px rgba(0,229,255,0.52); }
+
+    .c-gold { color: #F4C97A; font-weight: 900; }
+    .c-red  { color: #FF5C7E; font-weight: 900; }
+    .c-cyan { color: #00E5FF; font-weight: 900; }
+    .c-mint { color: #10E8A5; font-weight: 900; }
+
+    /* 高定光学玻璃暴击胶囊（带顶部高光折射边 + 单句秒读） */
+    .punch-pill {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 24px 40px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(20, 22, 36, 0.88), rgba(8, 10, 18, 0.92));
+      border: 1.5px solid rgba(244, 201, 122, 0.56);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .punch-pill.red {
+      border-color: rgba(255, 51, 88, 0.68);
+      box-shadow: 0 24px 64px rgba(255, 51, 88, 0.20), inset 0 1px 0 rgba(255, 160, 180, 0.22);
+    }
+    .punch-pill.cyan {
+      border-color: rgba(0, 229, 255, 0.68);
+      box-shadow: 0 24px 64px rgba(0, 229, 255, 0.20), inset 0 1px 0 rgba(180, 250, 255, 0.25);
+    }
+
+    .p-tag {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+    .p-tag.red { color: #FF7894; }
+    .p-tag.cyan { color: var(--cyan); }
+
+    .p-main {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+    }
+
+    .hairline {
+      width: 180px; height: 2.5px;
+      background: linear-gradient(90deg, transparent, #F4C97A, #00E5FF, transparent);
+      margin: 42px auto;
+    }
+    .finale-badge {
+      font-family: var(--mono); font-size: 24px; letter-spacing: 0.30em;
+      color: rgba(247, 245, 240, 0.84);
+    }
+
+
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{height:100vh;display:flex;align-items:center;justify-content:center;background:#121417;font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.54}
+button:focus-visible,input:focus-visible{outline:2px solid #ffcf69;outline-offset:4px}
+#stage{position:relative;width:1080px;height:1920px;flex-shrink:0;transform-origin:center;overflow:hidden;isolation:isolate}
+#startOverlay{position:absolute;inset:0;z-index:20}
+#startOverlay[hidden],.exporting .controls{display:none}
+.controls{position:fixed;z-index:30;right:14px;bottom:14px;width:min(335px,calc(100vw - 28px));border:1px solid #ffffff24;background:#171a20f2;color:#f5f5f5;padding:10px 12px;border-radius:10px;box-shadow:0 4px 16px #0004}
+.scrub{display:flex;align-items:center;gap:10px}
+.scrub input{width:100%;min-width:0;accent-color:#f8c577}
+.scrub output{min-width:44px;color:#e3dac9;font:11px Consolas,monospace;text-align:right}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+.buttons button{border:1px solid transparent;background:#ffffff09;color:inherit;border-radius:4px;padding:7px 1px;font-size:12px;white-space:nowrap}
+.buttons button:hover,.buttons button[aria-pressed="true"]{background:#ffffff19;border-color:#ffffff26}
+#guides{display:none;position:absolute;z-index:25;pointer-events:none;inset:0;color:#fff;font:24px "Microsoft YaHei",sans-serif}
+#stage.safe #guides{display:block}
+#guides div{position:absolute;background:repeating-linear-gradient(135deg,#f5477335 0 5px,#f5477312 5px 20px);border:2px dashed #ff6a87;padding:14px 18px;text-shadow:0 0 4px #000}
+#guides .bottom-guide{bottom:0;left:0;width:100%;height:470px}
+#guides .right-guide{right:0;top:0;width:135px;height:100%;writing-mode:vertical-rl;padding:120px 14px 0 0}
+.exporting #guides{display:none!important}
+@media(max-width:700px){.controls{left:50%;right:auto;bottom:8px;transform:translateX(-50%);width:min(380px,calc(100vw - 16px))}}
+
+    :root{
+      --serif:"Songti SC","SimSun","Noto Serif SC","Source Han Serif CN",serif;
+      --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    }
+    body{background:#06070b}
+    .editorial-frame{inset:32px;border-radius:22px;opacity:.81}
+    .hud-top{top:77px;left:88px;right:150px;color:#d1c8b49e;letter-spacing:.095em;font-size:19px}
+    .hud-top .series-mark{font:600 22px var(--sans);letter-spacing:2.8px;color:#f2e7d5}
+    .hud-top .clock{padding:5px 9px;border-inline:1px solid #d9c6a844}
+    .beat-rack{gap:8px}
+    .b-led{width:7px;height:7px;transition:none}
+    .progress-fill{width:100%;transform:scaleX(0);transform-origin:left}
+    .copy-block{left:88px;right:144px}
+    .top-zone{top:171px}
+    .bottom-zone{top:1200px;bottom:auto;left:84px;right:144px}
+    .center-zone{left:91px;right:146px;top:46.3%;transform:translateY(-50%)}
+    .title{font-size:67px;line-height:1.18;letter-spacing:-1px;font-weight:740}
+    .title-serif{font-weight:700;letter-spacing:-1px}
+    .mask-line{padding:7px 0}
+    .eyebrow{font-size:20px;letter-spacing:.15em;padding:6px 17px;margin-bottom:17px}
+    .hl{font-size:70px;padding:1px 17px 5px;margin:0 3px;border-radius:11px}
+    .hl::before{border-radius:10px}
+    .hl-gold,.hl-cyan{color:#170f12}
+    .punch-pill{padding:22px 32px;gap:10px;border-radius:20px;backdrop-filter:none;background:linear-gradient(150deg,#101525ee,#080a12f5)}
+    .p-tag{font-size:21px;letter-spacing:.1em}
+    .p-main{font-size:42px;font-weight:700;line-height:1.4;letter-spacing:0}
+    #c2b1 .p-main{font-size:35px}
+    #c6 .title{font-size:96px;line-height:1.12;font-family:var(--serif)}
+    #c6 .hl{font-size:94px;padding:0 18px 9px}
+    #c6 .hairline{margin:37px auto 26px}
+    #c6 .finale-badge{font:25px var(--mono);color:#f3eddccc;letter-spacing:3px}
+    #startOverlay{isolation:isolate;color:#fbf2de;background:radial-gradient(ellipse at 48% 33%,#30241e 0,#10131f 40%,#070911 74%);text-align:center}
+    #startOverlay .cover-rule{position:absolute;left:86px;right:146px;top:100px;border-top:1px solid #ddc49a67;padding-top:24px;display:flex;justify-content:space-between;font:25px var(--sans);letter-spacing:2px}
+    #startOverlay .cover-rule span{font:21px var(--mono);color:#b9c8c6}
+    #startOverlay .cover-gauge{position:absolute;left:512px;top:566px;width:515px;height:515px;border:1px solid #f4c97a94;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 62px #da914238,inset 0 0 83px #f0b25117}
+    #startOverlay .cover-gauge::before{content:"";position:absolute;inset:20px;border-radius:50%;background:repeating-conic-gradient(from 12deg,#d2a96ea0 0 .4deg,transparent .4deg 7.5deg);mask-image:radial-gradient(circle,transparent 62%,#000 63%);border:1px solid #f4c97a55}
+    #startOverlay .cover-gauge::after{content:"";position:absolute;left:calc(50% - 22px);top:calc(50% - 166px);width:44px;height:227px;transform-origin:50% 166px;transform:rotate(43deg);clip-path:polygon(50% 0,100% 75%,50% 100%,0 75%);background:linear-gradient(#fff4ce,#f9a546 70%,#92413c 71% 100%);filter:drop-shadow(0 0 12px #f4c97a)}
+    #startOverlay .cover-title{position:absolute;left:88px;right:144px;top:852px;font:700 133px/.99 var(--serif);letter-spacing:10px;margin:0 0 0 10px}
+    #startOverlay .cover-copy{position:absolute;left:88px;right:144px;top:1016px;font:34px/1.42 var(--sans);color:#e0c7ae}
+    #begin{position:absolute;left:512px;top:1165px;transform:translateX(-50%);color:#1f150b;background:linear-gradient(135deg,#ffe9bd,#e7ae59);border:0;border-radius:3px;font:750 33px var(--sans);padding:22px 47px;white-space:nowrap}
+    #begin:hover{background:#fff0d2}
+    #status{position:absolute;left:80px;right:138px;top:1275px;font:24px var(--sans);color:#c3d5d6}
+    @media(prefers-reduced-motion:reduce){.controls *, #begin{transition:none!important}}
+#startOverlay{z-index:80}</style>
+<script>/*!
+ * GSAP 3.12.5
+ * https://gsap.com
+ * 
+ * @license Copyright 2024, GreenSock. All rights reserved.
+ * Subject to the terms at https://gsap.com/standard-license or for Club GSAP members, the agreement issued with that membership.
+ * @author: Jack Doyle, jack@greensock.com
+ */
+
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).window=t.window||{})}(this,function(e){"use strict";function _inheritsLoose(t,e){t.prototype=Object.create(e.prototype),(t.prototype.constructor=t).__proto__=e}function _assertThisInitialized(t){if(void 0===t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return t}function r(t){return"string"==typeof t}function s(t){return"function"==typeof t}function t(t){return"number"==typeof t}function u(t){return void 0===t}function v(t){return"object"==typeof t}function w(t){return!1!==t}function x(){return"undefined"!=typeof window}function y(t){return s(t)||r(t)}function P(t){return(i=yt(t,ot))&&ze}function Q(t,e){return console.warn("Invalid property",t,"set to",e,"Missing plugin? gsap.registerPlugin()")}function R(t,e){return!e&&console.warn(t)}function S(t,e){return t&&(ot[t]=e)&&i&&(i[t]=e)||ot}function T(){return 0}function ea(t){var e,r,i=t[0];if(v(i)||s(i)||(t=[t]),!(e=(i._gsap||{}).harness)){for(r=gt.length;r--&&!gt[r].targetTest(i););e=gt[r]}for(r=t.length;r--;)t[r]&&(t[r]._gsap||(t[r]._gsap=new Vt(t[r],e)))||t.splice(r,1);return t}function fa(t){return t._gsap||ea(Mt(t))[0]._gsap}function ga(t,e,r){return(r=t[e])&&s(r)?t[e]():u(r)&&t.getAttribute&&t.getAttribute(e)||r}function ha(t,e){return(t=t.split(",")).forEach(e)||t}function ia(t){return Math.round(1e5*t)/1e5||0}function ja(t){return Math.round(1e7*t)/1e7||0}function ka(t,e){var r=e.charAt(0),i=parseFloat(e.substr(2));return t=parseFloat(t),"+"===r?t+i:"-"===r?t-i:"*"===r?t*i:t/i}function la(t,e){for(var r=e.length,i=0;t.indexOf(e[i])<0&&++i<r;);return i<r}function ma(){var t,e,r=dt.length,i=dt.slice(0);for(ct={},t=dt.length=0;t<r;t++)(e=i[t])&&e._lazy&&(e.render(e._lazy[0],e._lazy[1],!0)._lazy=0)}function na(t,e,r,i){dt.length&&!L&&ma(),t.render(e,r,i||L&&e<0&&(t._initted||t._startAt)),dt.length&&!L&&ma()}function oa(t){var e=parseFloat(t);return(e||0===e)&&(t+"").match(at).length<2?e:r(t)?t.trim():t}function pa(t){return t}function qa(t,e){for(var r in e)r in t||(t[r]=e[r]);return t}function ta(t,e){for(var r in e)"__proto__"!==r&&"constructor"!==r&&"prototype"!==r&&(t[r]=v(e[r])?ta(t[r]||(t[r]={}),e[r]):e[r]);return t}function ua(t,e){var r,i={};for(r in t)r in e||(i[r]=t[r]);return i}function va(t){var e=t.parent||I,r=t.keyframes?function _setKeyframeDefaults(i){return function(t,e){for(var r in e)r in t||"duration"===r&&i||"ease"===r||(t[r]=e[r])}}(Z(t.keyframes)):qa;if(w(t.inherit))for(;e;)r(t,e.vars.defaults),e=e.parent||e._dp;return t}function xa(t,e,r,i,n){void 0===r&&(r="_first"),void 0===i&&(i="_last");var a,s=t[i];if(n)for(a=e[n];s&&s[n]>a;)s=s._prev;return s?(e._next=s._next,s._next=e):(e._next=t[r],t[r]=e),e._next?e._next._prev=e:t[i]=e,e._prev=s,e.parent=e._dp=t,e}function ya(t,e,r,i){void 0===r&&(r="_first"),void 0===i&&(i="_last");var n=e._prev,a=e._next;n?n._next=a:t[r]===e&&(t[r]=a),a?a._prev=n:t[i]===e&&(t[i]=n),e._next=e._prev=e.parent=null}function za(t,e){t.parent&&(!e||t.parent.autoRemoveChildren)&&t.parent.remove&&t.parent.remove(t),t._act=0}function Aa(t,e){if(t&&(!e||e._end>t._dur||e._start<0))for(var r=t;r;)r._dirty=1,r=r.parent;return t}function Ca(t,e,r,i){return t._startAt&&(L?t._startAt.revert(ht):t.vars.immediateRender&&!t.vars.autoRevert||t._startAt.render(e,!0,i))}function Ea(t){return t._repeat?Tt(t._tTime,t=t.duration()+t._rDelay)*t:0}function Ga(t,e){return(t-e._start)*e._ts+(0<=e._ts?0:e._dirty?e.totalDuration():e._tDur)}function Ha(t){return t._end=ja(t._start+(t._tDur/Math.abs(t._ts||t._rts||X)||0))}function Ia(t,e){var r=t._dp;return r&&r.smoothChildTiming&&t._ts&&(t._start=ja(r._time-(0<t._ts?e/t._ts:((t._dirty?t.totalDuration():t._tDur)-e)/-t._ts)),Ha(t),r._dirty||Aa(r,t)),t}function Ja(t,e){var r;if((e._time||!e._dur&&e._initted||e._start<t._time&&(e._dur||!e.add))&&(r=Ga(t.rawTime(),e),(!e._dur||Ot(0,e.totalDuration(),r)-e._tTime>X)&&e.render(r,!0)),Aa(t,e)._dp&&t._initted&&t._time>=t._dur&&t._ts){if(t._dur<t.duration())for(r=t;r._dp;)0<=r.rawTime()&&r.totalTime(r._tTime),r=r._dp;t._zTime=-X}}function Ka(e,r,i,n){return r.parent&&za(r),r._start=ja((t(i)?i:i||e!==I?xt(e,i,r):e._time)+r._delay),r._end=ja(r._start+(r.totalDuration()/Math.abs(r.timeScale())||0)),xa(e,r,"_first","_last",e._sort?"_start":0),bt(r)||(e._recent=r),n||Ja(e,r),e._ts<0&&Ia(e,e._tTime),e}function La(t,e){return(ot.ScrollTrigger||Q("scrollTrigger",e))&&ot.ScrollTrigger.create(e,t)}function Ma(t,e,r,i,n){return Qt(t,e,n),t._initted?!r&&t._pt&&!L&&(t._dur&&!1!==t.vars.lazy||!t._dur&&t.vars.lazy)&&f!==Rt.frame?(dt.push(t),t._lazy=[n,i],1):void 0:1}function Ra(t,e,r,i){var n=t._repeat,a=ja(e)||0,s=t._tTime/t._tDur;return s&&!i&&(t._time*=a/t._dur),t._dur=a,t._tDur=n?n<0?1e10:ja(a*(n+1)+t._rDelay*n):a,0<s&&!i&&Ia(t,t._tTime=t._tDur*s),t.parent&&Ha(t),r||Aa(t.parent,t),t}function Sa(t){return t instanceof Xt?Aa(t):Ra(t,t._dur)}function Va(e,r,i){var n,a,s=t(r[1]),o=(s?2:1)+(e<2?0:1),u=r[o];if(s&&(u.duration=r[1]),u.parent=i,e){for(n=u,a=i;a&&!("immediateRender"in n);)n=a.vars.defaults||{},a=w(a.vars.inherit)&&a.parent;u.immediateRender=w(n.immediateRender),e<2?u.runBackwards=1:u.startAt=r[o-1]}return new $t(r[0],u,r[1+o])}function Wa(t,e){return t||0===t?e(t):e}function Ya(t,e){return r(t)&&(e=st.exec(t))?e[1]:""}function _a(t,e){return t&&v(t)&&"length"in t&&(!e&&!t.length||t.length-1 in t&&v(t[0]))&&!t.nodeType&&t!==h}function cb(r){return r=Mt(r)[0]||R("Invalid scope")||{},function(t){var e=r.current||r.nativeElement||r;return Mt(t,e.querySelectorAll?e:e===r?R("Invalid scope")||a.createElement("div"):r)}}function db(t){return t.sort(function(){return.5-Math.random()})}function eb(t){if(s(t))return t;var p=v(t)?t:{each:t},_=jt(p.ease),m=p.from||0,g=parseFloat(p.base)||0,y={},e=0<m&&m<1,T=isNaN(m)||e,b=p.axis,w=m,x=m;return r(m)?w=x={center:.5,edges:.5,end:1}[m]||0:!e&&T&&(w=m[0],x=m[1]),function(t,e,r){var i,n,a,s,o,u,h,l,f,d=(r||p).length,c=y[d];if(!c){if(!(f="auto"===p.grid?0:(p.grid||[1,U])[1])){for(h=-U;h<(h=r[f++].getBoundingClientRect().left)&&f<d;);f<d&&f--}for(c=y[d]=[],i=T?Math.min(f,d)*w-.5:m%f,n=f===U?0:T?d*x/f-.5:m/f|0,l=U,u=h=0;u<d;u++)a=u%f-i,s=n-(u/f|0),c[u]=o=b?Math.abs("y"===b?s:a):K(a*a+s*s),h<o&&(h=o),o<l&&(l=o);"random"===m&&db(c),c.max=h-l,c.min=l,c.v=d=(parseFloat(p.amount)||parseFloat(p.each)*(d<f?d-1:b?"y"===b?d/f:f:Math.max(f,d/f))||0)*("edges"===m?-1:1),c.b=d<0?g-d:g,c.u=Ya(p.amount||p.each)||0,_=_&&d<0?Yt(_):_}return d=(c[t]-c.min)/c.max||0,ja(c.b+(_?_(d):d)*c.v)+c.u}}function fb(i){var n=Math.pow(10,((i+"").split(".")[1]||"").length);return function(e){var r=ja(Math.round(parseFloat(e)/i)*i*n);return(r-r%1)/n+(t(e)?0:Ya(e))}}function gb(h,e){var l,f,r=Z(h);return!r&&v(h)&&(l=r=h.radius||U,h.values?(h=Mt(h.values),(f=!t(h[0]))&&(l*=l)):h=fb(h.increment)),Wa(e,r?s(h)?function(t){return f=h(t),Math.abs(f-t)<=l?f:t}:function(e){for(var r,i,n=parseFloat(f?e.x:e),a=parseFloat(f?e.y:0),s=U,o=0,u=h.length;u--;)(r=f?(r=h[u].x-n)*r+(i=h[u].y-a)*i:Math.abs(h[u]-n))<s&&(s=r,o=u);return o=!l||s<=l?h[o]:e,f||o===e||t(e)?o:o+Ya(e)}:fb(h))}function hb(t,e,r,i){return Wa(Z(t)?!e:!0===r?!!(r=0):!i,function(){return Z(t)?t[~~(Math.random()*t.length)]:(r=r||1e-5)&&(i=r<1?Math.pow(10,(r+"").length-2):1)&&Math.floor(Math.round((t-r/2+Math.random()*(e-t+.99*r))/r)*r*i)/i})}function lb(e,r,t){return Wa(t,function(t){return e[~~r(t)]})}function ob(t){for(var e,r,i,n,a=0,s="";~(e=t.indexOf("random(",a));)i=t.indexOf(")",e),n="["===t.charAt(e+7),r=t.substr(e+7,i-e-7).match(n?at:tt),s+=t.substr(a,e-a)+hb(n?r:+r[0],n?0:+r[1],+r[2]||1e-5),a=i+1;return s+t.substr(a,t.length-a)}function rb(t,e,r){var i,n,a,s=t.labels,o=U;for(i in s)(n=s[i]-e)<0==!!r&&n&&o>(n=Math.abs(n))&&(a=i,o=n);return a}function tb(t){return za(t),t.scrollTrigger&&t.scrollTrigger.kill(!!L),t.progress()<1&&Ct(t,"onInterrupt"),t}function wb(t){if(t)if(t=!t.name&&t.default||t,x()||t.headless){var e=t.name,r=s(t),i=e&&!r&&t.init?function(){this._props=[]}:t,n={init:T,render:he,add:Wt,kill:ce,modifier:fe,rawVars:0},a={targetTest:0,get:0,getSetter:ne,aliases:{},register:0};if(Ft(),t!==i){if(pt[e])return;qa(i,qa(ua(t,n),a)),yt(i.prototype,yt(n,ua(t,a))),pt[i.prop=e]=i,t.targetTest&&(gt.push(i),ft[e]=1),e=("css"===e?"CSS":e.charAt(0).toUpperCase()+e.substr(1))+"Plugin"}S(e,i),t.register&&t.register(ze,i,_e)}else At.push(t)}function zb(t,e,r){return(6*(t+=t<0?1:1<t?-1:0)<1?e+(r-e)*t*6:t<.5?r:3*t<2?e+(r-e)*(2/3-t)*6:e)*St+.5|0}function Ab(e,r,i){var n,a,s,o,u,h,l,f,d,c,p=e?t(e)?[e>>16,e>>8&St,e&St]:0:zt.black;if(!p){if(","===e.substr(-1)&&(e=e.substr(0,e.length-1)),zt[e])p=zt[e];else if("#"===e.charAt(0)){if(e.length<6&&(e="#"+(n=e.charAt(1))+n+(a=e.charAt(2))+a+(s=e.charAt(3))+s+(5===e.length?e.charAt(4)+e.charAt(4):"")),9===e.length)return[(p=parseInt(e.substr(1,6),16))>>16,p>>8&St,p&St,parseInt(e.substr(7),16)/255];p=[(e=parseInt(e.substr(1),16))>>16,e>>8&St,e&St]}else if("hsl"===e.substr(0,3))if(p=c=e.match(tt),r){if(~e.indexOf("="))return p=e.match(et),i&&p.length<4&&(p[3]=1),p}else o=+p[0]%360/360,u=p[1]/100,n=2*(h=p[2]/100)-(a=h<=.5?h*(u+1):h+u-h*u),3<p.length&&(p[3]*=1),p[0]=zb(o+1/3,n,a),p[1]=zb(o,n,a),p[2]=zb(o-1/3,n,a);else p=e.match(tt)||zt.transparent;p=p.map(Number)}return r&&!c&&(n=p[0]/St,a=p[1]/St,s=p[2]/St,h=((l=Math.max(n,a,s))+(f=Math.min(n,a,s)))/2,l===f?o=u=0:(d=l-f,u=.5<h?d/(2-l-f):d/(l+f),o=l===n?(a-s)/d+(a<s?6:0):l===a?(s-n)/d+2:(n-a)/d+4,o*=60),p[0]=~~(o+.5),p[1]=~~(100*u+.5),p[2]=~~(100*h+.5)),i&&p.length<4&&(p[3]=1),p}function Bb(t){var r=[],i=[],n=-1;return t.split(Et).forEach(function(t){var e=t.match(rt)||[];r.push.apply(r,e),i.push(n+=e.length+1)}),r.c=i,r}function Cb(t,e,r){var i,n,a,s,o="",u=(t+o).match(Et),h=e?"hsla(":"rgba(",l=0;if(!u)return t;if(u=u.map(function(t){return(t=Ab(t,e,1))&&h+(e?t[0]+","+t[1]+"%,"+t[2]+"%,"+t[3]:t.join(","))+")"}),r&&(a=Bb(t),(i=r.c).join(o)!==a.c.join(o)))for(s=(n=t.replace(Et,"1").split(rt)).length-1;l<s;l++)o+=n[l]+(~i.indexOf(l)?u.shift()||h+"0,0,0,0)":(a.length?a:u.length?u:r).shift());if(!n)for(s=(n=t.split(Et)).length-1;l<s;l++)o+=n[l]+u[l];return o+n[s]}function Fb(t){var e,r=t.join(" ");if(Et.lastIndex=0,Et.test(r))return e=Dt.test(r),t[1]=Cb(t[1],e),t[0]=Cb(t[0],e,Bb(t[1])),!0}function Ob(t){var e=(t+"").split("("),r=Lt[e[0]];return r&&1<e.length&&r.config?r.config.apply(null,~t.indexOf("{")?[function _parseObjectInString(t){for(var e,r,i,n={},a=t.substr(1,t.length-3).split(":"),s=a[0],o=1,u=a.length;o<u;o++)r=a[o],e=o!==u-1?r.lastIndexOf(","):r.length,i=r.substr(0,e),n[s]=isNaN(i)?i.replace(Bt,"").trim():+i,s=r.substr(e+1).trim();return n}(e[1])]:function _valueInParentheses(t){var e=t.indexOf("(")+1,r=t.indexOf(")"),i=t.indexOf("(",e);return t.substring(e,~i&&i<r?t.indexOf(")",r+1):r)}(t).split(",").map(oa)):Lt._CE&&It.test(t)?Lt._CE("",t):r}function Qb(t,e){for(var r,i=t._first;i;)i instanceof Xt?Qb(i,e):!i.vars.yoyoEase||i._yoyo&&i._repeat||i._yoyo===e||(i.timeline?Qb(i.timeline,e):(r=i._ease,i._ease=i._yEase,i._yEase=r,i._yoyo=e)),i=i._next}function Sb(t,e,r,i){void 0===r&&(r=function easeOut(t){return 1-e(1-t)}),void 0===i&&(i=function easeInOut(t){return t<.5?e(2*t)/2:1-e(2*(1-t))/2});var n,a={easeIn:e,easeOut:r,easeInOut:i};return ha(t,function(t){for(var e in Lt[t]=ot[t]=a,Lt[n=t.toLowerCase()]=r,a)Lt[n+("easeIn"===e?".in":"easeOut"===e?".out":".inOut")]=Lt[t+"."+e]=a[e]}),a}function Tb(e){return function(t){return t<.5?(1-e(1-2*t))/2:.5+e(2*(t-.5))/2}}function Ub(r,t,e){function Jm(t){return 1===t?1:i*Math.pow(2,-10*t)*H((t-a)*n)+1}var i=1<=t?t:1,n=(e||(r?.3:.45))/(t<1?t:1),a=n/N*(Math.asin(1/i)||0),s="out"===r?Jm:"in"===r?function(t){return 1-Jm(1-t)}:Tb(Jm);return n=N/n,s.config=function(t,e){return Ub(r,t,e)},s}function Vb(e,r){function Rm(t){return t?--t*t*((r+1)*t+r)+1:0}void 0===r&&(r=1.70158);var t="out"===e?Rm:"in"===e?function(t){return 1-Rm(1-t)}:Tb(Rm);return t.config=function(t){return Vb(e,t)},t}var F,L,l,I,h,n,a,i,o,f,d,c,p,_,m,g,b,O,k,M,C,A,z,E,D,B,Y,j,q={autoSleep:120,force3D:"auto",nullTargetWarn:1,units:{lineHeight:""}},V={duration:.5,overwrite:!1,delay:0},U=1e8,X=1/U,N=2*Math.PI,G=N/4,W=0,K=Math.sqrt,J=Math.cos,H=Math.sin,$="function"==typeof ArrayBuffer&&ArrayBuffer.isView||function(){},Z=Array.isArray,tt=/(?:-?\.?\d|\.)+/gi,et=/[-+=.]*\d+[.e\-+]*\d*[e\-+]*\d*/g,rt=/[-+=.]*\d+[.e-]*\d*[a-z%]*/g,it=/[-+=.]*\d+\.?\d*(?:e-|e\+)?\d*/gi,nt=/[+-]=-?[.\d]+/,at=/[^,'"\[\]\s]+/gi,st=/^[+\-=e\s\d]*\d+[.\d]*([a-z]*|%)\s*$/i,ot={},ut={suppressEvents:!0,isStart:!0,kill:!1},ht={suppressEvents:!0,kill:!1},lt={suppressEvents:!0},ft={},dt=[],ct={},pt={},_t={},mt=30,gt=[],vt="",yt=function _merge(t,e){for(var r in e)t[r]=e[r];return t},Tt=function _animationCycle(t,e){var r=Math.floor(t/=e);return t&&r===t?r-1:r},bt=function _isFromOrFromStart(t){var e=t.data;return"isFromStart"===e||"isStart"===e},wt={_start:0,endTime:T,totalDuration:T},xt=function _parsePosition(t,e,i){var n,a,s,o=t.labels,u=t._recent||wt,h=t.duration()>=U?u.endTime(!1):t._dur;return r(e)&&(isNaN(e)||e in o)?(a=e.charAt(0),s="%"===e.substr(-1),n=e.indexOf("="),"<"===a||">"===a?(0<=n&&(e=e.replace(/=/,"")),("<"===a?u._start:u.endTime(0<=u._repeat))+(parseFloat(e.substr(1))||0)*(s?(n<0?u:i).totalDuration()/100:1)):n<0?(e in o||(o[e]=h),o[e]):(a=parseFloat(e.charAt(n-1)+e.substr(n+1)),s&&i&&(a=a/100*(Z(i)?i[0]:i).totalDuration()),1<n?_parsePosition(t,e.substr(0,n-1),i)+a:h+a)):null==e?h:+e},Ot=function _clamp(t,e,r){return r<t?t:e<r?e:r},kt=[].slice,Mt=function toArray(t,e,i){return l&&!e&&l.selector?l.selector(t):!r(t)||i||!n&&Ft()?Z(t)?function _flatten(t,e,i){return void 0===i&&(i=[]),t.forEach(function(t){return r(t)&&!e||_a(t,1)?i.push.apply(i,Mt(t)):i.push(t)})||i}(t,i):_a(t)?kt.call(t,0):t?[t]:[]:kt.call((e||a).querySelectorAll(t),0)},Pt=function mapRange(e,t,r,i,n){var a=t-e,s=i-r;return Wa(n,function(t){return r+((t-e)/a*s||0)})},Ct=function _callback(t,e,r){var i,n,a,s=t.vars,o=s[e],u=l,h=t._ctx;if(o)return i=s[e+"Params"],n=s.callbackScope||t,r&&dt.length&&ma(),h&&(l=h),a=i?o.apply(n,i):o.call(n),l=u,a},At=[],St=255,zt={aqua:[0,St,St],lime:[0,St,0],silver:[192,192,192],black:[0,0,0],maroon:[128,0,0],teal:[0,128,128],blue:[0,0,St],navy:[0,0,128],white:[St,St,St],olive:[128,128,0],yellow:[St,St,0],orange:[St,165,0],gray:[128,128,128],purple:[128,0,128],green:[0,128,0],red:[St,0,0],pink:[St,192,203],cyan:[0,St,St],transparent:[St,St,St,0]},Et=function(){var t,e="(?:\\b(?:(?:rgb|rgba|hsl|hsla)\\(.+?\\))|\\B#(?:[0-9a-f]{3,4}){1,2}\\b";for(t in zt)e+="|"+t+"\\b";return new RegExp(e+")","gi")}(),Dt=/hsl[a]?\(/,Rt=(k=Date.now,M=500,C=33,A=k(),z=A,D=E=1e3/240,g={time:0,frame:0,tick:function tick(){yl(!0)},deltaRatio:function deltaRatio(t){return b/(1e3/(t||60))},wake:function wake(){o&&(!n&&x()&&(h=n=window,a=h.document||{},ot.gsap=ze,(h.gsapVersions||(h.gsapVersions=[])).push(ze.version),P(i||h.GreenSockGlobals||!h.gsap&&h||{}),At.forEach(wb)),m="undefined"!=typeof requestAnimationFrame&&requestAnimationFrame,p&&g.sleep(),_=m||function(t){return setTimeout(t,D-1e3*g.time+1|0)},c=1,yl(2))},sleep:function sleep(){(m?cancelAnimationFrame:clearTimeout)(p),c=0,_=T},lagSmoothing:function lagSmoothing(t,e){M=t||1/0,C=Math.min(e||33,M)},fps:function fps(t){E=1e3/(t||240),D=1e3*g.time+E},add:function add(n,t,e){var a=t?function(t,e,r,i){n(t,e,r,i),g.remove(a)}:n;return g.remove(n),B[e?"unshift":"push"](a),Ft(),a},remove:function remove(t,e){~(e=B.indexOf(t))&&B.splice(e,1)&&e<=O&&O--},_listeners:B=[]}),Ft=function _wake(){return!c&&Rt.wake()},Lt={},It=/^[\d.\-M][\d.\-,\s]/,Bt=/["']/g,Yt=function _invertEase(e){return function(t){return 1-e(1-t)}},jt=function _parseEase(t,e){return t&&(s(t)?t:Lt[t]||Ob(t))||e};function yl(t){var e,r,i,n,a=k()-z,s=!0===t;if((M<a||a<0)&&(A+=a-C),(0<(e=(i=(z+=a)-A)-D)||s)&&(n=++g.frame,b=i-1e3*g.time,g.time=i/=1e3,D+=e+(E<=e?4:E-e),r=1),s||(p=_(yl)),r)for(O=0;O<B.length;O++)B[O](i,b,n,t)}function gn(t){return t<j?Y*t*t:t<.7272727272727273?Y*Math.pow(t-1.5/2.75,2)+.75:t<.9090909090909092?Y*(t-=2.25/2.75)*t+.9375:Y*Math.pow(t-2.625/2.75,2)+.984375}ha("Linear,Quad,Cubic,Quart,Quint,Strong",function(t,e){var r=e<5?e+1:e;Sb(t+",Power"+(r-1),e?function(t){return Math.pow(t,r)}:function(t){return t},function(t){return 1-Math.pow(1-t,r)},function(t){return t<.5?Math.pow(2*t,r)/2:1-Math.pow(2*(1-t),r)/2})}),Lt.Linear.easeNone=Lt.none=Lt.Linear.easeIn,Sb("Elastic",Ub("in"),Ub("out"),Ub()),Y=7.5625,j=1/2.75,Sb("Bounce",function(t){return 1-gn(1-t)},gn),Sb("Expo",function(t){return t?Math.pow(2,10*(t-1)):0}),Sb("Circ",function(t){return-(K(1-t*t)-1)}),Sb("Sine",function(t){return 1===t?1:1-J(t*G)}),Sb("Back",Vb("in"),Vb("out"),Vb()),Lt.SteppedEase=Lt.steps=ot.SteppedEase={config:function config(t,e){void 0===t&&(t=1);var r=1/t,i=t+(e?0:1),n=e?1:0;return function(t){return((i*Ot(0,.99999999,t)|0)+n)*r}}},V.ease=Lt["quad.out"],ha("onComplete,onUpdate,onStart,onRepeat,onReverseComplete,onInterrupt",function(t){return vt+=t+","+t+"Params,"});var qt,Vt=function GSCache(t,e){this.id=W++,(t._gsap=this).target=t,this.harness=e,this.get=e?e.get:ga,this.set=e?e.getSetter:ne},Ut=((qt=Animation.prototype).delay=function delay(t){return t||0===t?(this.parent&&this.parent.smoothChildTiming&&this.startTime(this._start+t-this._delay),this._delay=t,this):this._delay},qt.duration=function duration(t){return arguments.length?this.totalDuration(0<this._repeat?t+(t+this._rDelay)*this._repeat:t):this.totalDuration()&&this._dur},qt.totalDuration=function totalDuration(t){return arguments.length?(this._dirty=0,Ra(this,this._repeat<0?t:(t-this._repeat*this._rDelay)/(this._repeat+1))):this._tDur},qt.totalTime=function totalTime(t,e){if(Ft(),!arguments.length)return this._tTime;var r=this._dp;if(r&&r.smoothChildTiming&&this._ts){for(Ia(this,t),!r._dp||r.parent||Ja(r,this);r&&r.parent;)r.parent._time!==r._start+(0<=r._ts?r._tTime/r._ts:(r.totalDuration()-r._tTime)/-r._ts)&&r.totalTime(r._tTime,!0),r=r.parent;!this.parent&&this._dp.autoRemoveChildren&&(0<this._ts&&t<this._tDur||this._ts<0&&0<t||!this._tDur&&!t)&&Ka(this._dp,this,this._start-this._delay)}return(this._tTime!==t||!this._dur&&!e||this._initted&&Math.abs(this._zTime)===X||!t&&!this._initted&&(this.add||this._ptLookup))&&(this._ts||(this._pTime=t),na(this,t,e)),this},qt.time=function time(t,e){return arguments.length?this.totalTime(Math.min(this.totalDuration(),t+Ea(this))%(this._dur+this._rDelay)||(t?this._dur:0),e):this._time},qt.totalProgress=function totalProgress(t,e){return arguments.length?this.totalTime(this.totalDuration()*t,e):this.totalDuration()?Math.min(1,this._tTime/this._tDur):0<this.rawTime()?1:0},qt.progress=function progress(t,e){return arguments.length?this.totalTime(this.duration()*(!this._yoyo||1&this.iteration()?t:1-t)+Ea(this),e):this.duration()?Math.min(1,this._time/this._dur):0<this.rawTime()?1:0},qt.iteration=function iteration(t,e){var r=this.duration()+this._rDelay;return arguments.length?this.totalTime(this._time+(t-1)*r,e):this._repeat?Tt(this._tTime,r)+1:1},qt.timeScale=function timeScale(t,e){if(!arguments.length)return this._rts===-X?0:this._rts;if(this._rts===t)return this;var r=this.parent&&this._ts?Ga(this.parent._time,this):this._tTime;return this._rts=+t||0,this._ts=this._ps||t===-X?0:this._rts,this.totalTime(Ot(-Math.abs(this._delay),this._tDur,r),!1!==e),Ha(this),function _recacheAncestors(t){for(var e=t.parent;e&&e.parent;)e._dirty=1,e.totalDuration(),e=e.parent;return t}(this)},qt.paused=function paused(t){return arguments.length?(this._ps!==t&&((this._ps=t)?(this._pTime=this._tTime||Math.max(-this._delay,this.rawTime()),this._ts=this._act=0):(Ft(),this._ts=this._rts,this.totalTime(this.parent&&!this.parent.smoothChildTiming?this.rawTime():this._tTime||this._pTime,1===this.progress()&&Math.abs(this._zTime)!==X&&(this._tTime-=X)))),this):this._ps},qt.startTime=function startTime(t){if(arguments.length){this._start=t;var e=this.parent||this._dp;return!e||!e._sort&&this.parent||Ka(e,this,t-this._delay),this}return this._start},qt.endTime=function endTime(t){return this._start+(w(t)?this.totalDuration():this.duration())/Math.abs(this._ts||1)},qt.rawTime=function rawTime(t){var e=this.parent||this._dp;return e?t&&(!this._ts||this._repeat&&this._time&&this.totalProgress()<1)?this._tTime%(this._dur+this._rDelay):this._ts?Ga(e.rawTime(t),this):this._tTime:this._tTime},qt.revert=function revert(t){void 0===t&&(t=lt);var e=L;return L=t,(this._initted||this._startAt)&&(this.timeline&&this.timeline.revert(t),this.totalTime(-.01,t.suppressEvents)),"nested"!==this.data&&!1!==t.kill&&this.kill(),L=e,this},qt.globalTime=function globalTime(t){for(var e=this,r=arguments.length?t:e.rawTime();e;)r=e._start+r/(Math.abs(e._ts)||1),e=e._dp;return!this.parent&&this._sat?this._sat.globalTime(t):r},qt.repeat=function repeat(t){return arguments.length?(this._repeat=t===1/0?-2:t,Sa(this)):-2===this._repeat?1/0:this._repeat},qt.repeatDelay=function repeatDelay(t){if(arguments.length){var e=this._time;return this._rDelay=t,Sa(this),e?this.time(e):this}return this._rDelay},qt.yoyo=function yoyo(t){return arguments.length?(this._yoyo=t,this):this._yoyo},qt.seek=function seek(t,e){return this.totalTime(xt(this,t),w(e))},qt.restart=function restart(t,e){return this.play().totalTime(t?-this._delay:0,w(e))},qt.play=function play(t,e){return null!=t&&this.seek(t,e),this.reversed(!1).paused(!1)},qt.reverse=function reverse(t,e){return null!=t&&this.seek(t||this.totalDuration(),e),this.reversed(!0).paused(!1)},qt.pause=function pause(t,e){return null!=t&&this.seek(t,e),this.paused(!0)},qt.resume=function resume(){return this.paused(!1)},qt.reversed=function reversed(t){return arguments.length?(!!t!==this.reversed()&&this.timeScale(-this._rts||(t?-X:0)),this):this._rts<0},qt.invalidate=function invalidate(){return this._initted=this._act=0,this._zTime=-X,this},qt.isActive=function isActive(){var t,e=this.parent||this._dp,r=this._start;return!(e&&!(this._ts&&this._initted&&e.isActive()&&(t=e.rawTime(!0))>=r&&t<this.endTime(!0)-X))},qt.eventCallback=function eventCallback(t,e,r){var i=this.vars;return 1<arguments.length?(e?(i[t]=e,r&&(i[t+"Params"]=r),"onUpdate"===t&&(this._onUpdate=e)):delete i[t],this):i[t]},qt.then=function then(t){var i=this;return new Promise(function(e){function Co(){var t=i.then;i.then=null,s(r)&&(r=r(i))&&(r.then||r===i)&&(i.then=t),e(r),i.then=t}var r=s(t)?t:pa;i._initted&&1===i.totalProgress()&&0<=i._ts||!i._tTime&&i._ts<0?Co():i._prom=Co})},qt.kill=function kill(){tb(this)},Animation);function Animation(t){this.vars=t,this._delay=+t.delay||0,(this._repeat=t.repeat===1/0?-2:t.repeat||0)&&(this._rDelay=t.repeatDelay||0,this._yoyo=!!t.yoyo||!!t.yoyoEase),this._ts=1,Ra(this,+t.duration,1,1),this.data=t.data,l&&(this._ctx=l).data.push(this),c||Rt.wake()}qa(Ut.prototype,{_time:0,_start:0,_end:0,_tTime:0,_tDur:0,_dirty:0,_repeat:0,_yoyo:!1,parent:null,_initted:!1,_rDelay:0,_ts:1,_dp:0,ratio:0,_zTime:-X,_prom:0,_ps:!1,_rts:1});var Xt=function(i){function Timeline(t,e){var r;return void 0===t&&(t={}),(r=i.call(this,t)||this).labels={},r.smoothChildTiming=!!t.smoothChildTiming,r.autoRemoveChildren=!!t.autoRemoveChildren,r._sort=w(t.sortChildren),I&&Ka(t.parent||I,_assertThisInitialized(r),e),t.reversed&&r.reverse(),t.paused&&r.paused(!0),t.scrollTrigger&&La(_assertThisInitialized(r),t.scrollTrigger),r}_inheritsLoose(Timeline,i);var e=Timeline.prototype;return e.to=function to(t,e,r){return Va(0,arguments,this),this},e.from=function from(t,e,r){return Va(1,arguments,this),this},e.fromTo=function fromTo(t,e,r,i){return Va(2,arguments,this),this},e.set=function set(t,e,r){return e.duration=0,e.parent=this,va(e).repeatDelay||(e.repeat=0),e.immediateRender=!!e.immediateRender,new $t(t,e,xt(this,r),1),this},e.call=function call(t,e,r){return Ka(this,$t.delayedCall(0,t,e),r)},e.staggerTo=function staggerTo(t,e,r,i,n,a,s){return r.duration=e,r.stagger=r.stagger||i,r.onComplete=a,r.onCompleteParams=s,r.parent=this,new $t(t,r,xt(this,n)),this},e.staggerFrom=function staggerFrom(t,e,r,i,n,a,s){return r.runBackwards=1,va(r).immediateRender=w(r.immediateRender),this.staggerTo(t,e,r,i,n,a,s)},e.staggerFromTo=function staggerFromTo(t,e,r,i,n,a,s,o){return i.startAt=r,va(i).immediateRender=w(i.immediateRender),this.staggerTo(t,e,i,n,a,s,o)},e.render=function render(t,e,r){var i,n,a,s,o,u,h,l,f,d,c,p,_=this._time,m=this._dirty?this.totalDuration():this._tDur,g=this._dur,v=t<=0?0:ja(t),y=this._zTime<0!=t<0&&(this._initted||!g);if(this!==I&&m<v&&0<=t&&(v=m),v!==this._tTime||r||y){if(_!==this._time&&g&&(v+=this._time-_,t+=this._time-_),i=v,f=this._start,u=!(l=this._ts),y&&(g||(_=this._zTime),!t&&e||(this._zTime=t)),this._repeat){if(c=this._yoyo,o=g+this._rDelay,this._repeat<-1&&t<0)return this.totalTime(100*o+t,e,r);if(i=ja(v%o),v===m?(s=this._repeat,i=g):((s=~~(v/o))&&s===v/o&&(i=g,s--),g<i&&(i=g)),d=Tt(this._tTime,o),!_&&this._tTime&&d!==s&&this._tTime-d*o-this._dur<=0&&(d=s),c&&1&s&&(i=g-i,p=1),s!==d&&!this._lock){var T=c&&1&d,b=T===(c&&1&s);if(s<d&&(T=!T),_=T?0:v%g?g:v,this._lock=1,this.render(_||(p?0:ja(s*o)),e,!g)._lock=0,this._tTime=v,!e&&this.parent&&Ct(this,"onRepeat"),this.vars.repeatRefresh&&!p&&(this.invalidate()._lock=1),_&&_!==this._time||u!=!this._ts||this.vars.onRepeat&&!this.parent&&!this._act)return this;if(g=this._dur,m=this._tDur,b&&(this._lock=2,_=T?g:-1e-4,this.render(_,!0),this.vars.repeatRefresh&&!p&&this.invalidate()),this._lock=0,!this._ts&&!u)return this;Qb(this,p)}}if(this._hasPause&&!this._forcing&&this._lock<2&&(h=function _findNextPauseTween(t,e,r){var i;if(e<r)for(i=t._first;i&&i._start<=r;){if("isPause"===i.data&&i._start>e)return i;i=i._next}else for(i=t._last;i&&i._start>=r;){if("isPause"===i.data&&i._start<e)return i;i=i._prev}}(this,ja(_),ja(i)))&&(v-=i-(i=h._start)),this._tTime=v,this._time=i,this._act=!l,this._initted||(this._onUpdate=this.vars.onUpdate,this._initted=1,this._zTime=t,_=0),!_&&i&&!e&&!s&&(Ct(this,"onStart"),this._tTime!==v))return this;if(_<=i&&0<=t)for(n=this._first;n;){if(a=n._next,(n._act||i>=n._start)&&n._ts&&h!==n){if(n.parent!==this)return this.render(t,e,r);if(n.render(0<n._ts?(i-n._start)*n._ts:(n._dirty?n.totalDuration():n._tDur)+(i-n._start)*n._ts,e,r),i!==this._time||!this._ts&&!u){h=0,a&&(v+=this._zTime=-X);break}}n=a}else{n=this._last;for(var w=t<0?t:i;n;){if(a=n._prev,(n._act||w<=n._end)&&n._ts&&h!==n){if(n.parent!==this)return this.render(t,e,r);if(n.render(0<n._ts?(w-n._start)*n._ts:(n._dirty?n.totalDuration():n._tDur)+(w-n._start)*n._ts,e,r||L&&(n._initted||n._startAt)),i!==this._time||!this._ts&&!u){h=0,a&&(v+=this._zTime=w?-X:X);break}}n=a}}if(h&&!e&&(this.pause(),h.render(_<=i?0:-X)._zTime=_<=i?1:-1,this._ts))return this._start=f,Ha(this),this.render(t,e,r);this._onUpdate&&!e&&Ct(this,"onUpdate",!0),(v===m&&this._tTime>=this.totalDuration()||!v&&_)&&(f!==this._start&&Math.abs(l)===Math.abs(this._ts)||this._lock||(!t&&g||!(v===m&&0<this._ts||!v&&this._ts<0)||za(this,1),e||t<0&&!_||!v&&!_&&m||(Ct(this,v===m&&0<=t?"onComplete":"onReverseComplete",!0),!this._prom||v<m&&0<this.timeScale()||this._prom())))}return this},e.add=function add(e,i){var n=this;if(t(i)||(i=xt(this,i,e)),!(e instanceof Ut)){if(Z(e))return e.forEach(function(t){return n.add(t,i)}),this;if(r(e))return this.addLabel(e,i);if(!s(e))return this;e=$t.delayedCall(0,e)}return this!==e?Ka(this,e,i):this},e.getChildren=function getChildren(t,e,r,i){void 0===t&&(t=!0),void 0===e&&(e=!0),void 0===r&&(r=!0),void 0===i&&(i=-U);for(var n=[],a=this._first;a;)a._start>=i&&(a instanceof $t?e&&n.push(a):(r&&n.push(a),t&&n.push.apply(n,a.getChildren(!0,e,r)))),a=a._next;return n},e.getById=function getById(t){for(var e=this.getChildren(1,1,1),r=e.length;r--;)if(e[r].vars.id===t)return e[r]},e.remove=function remove(t){return r(t)?this.removeLabel(t):s(t)?this.killTweensOf(t):(ya(this,t),t===this._recent&&(this._recent=this._last),Aa(this))},e.totalTime=function totalTime(t,e){return arguments.length?(this._forcing=1,!this._dp&&this._ts&&(this._start=ja(Rt.time-(0<this._ts?t/this._ts:(this.totalDuration()-t)/-this._ts))),i.prototype.totalTime.call(this,t,e),this._forcing=0,this):this._tTime},e.addLabel=function addLabel(t,e){return this.labels[t]=xt(this,e),this},e.removeLabel=function removeLabel(t){return delete this.labels[t],this},e.addPause=function addPause(t,e,r){var i=$t.delayedCall(0,e||T,r);return i.data="isPause",this._hasPause=1,Ka(this,i,xt(this,t))},e.removePause=function removePause(t){var e=this._first;for(t=xt(this,t);e;)e._start===t&&"isPause"===e.data&&za(e),e=e._next},e.killTweensOf=function killTweensOf(t,e,r){for(var i=this.getTweensOf(t,r),n=i.length;n--;)Nt!==i[n]&&i[n].kill(t,e);return this},e.getTweensOf=function getTweensOf(e,r){for(var i,n=[],a=Mt(e),s=this._first,o=t(r);s;)s instanceof $t?la(s._targets,a)&&(o?(!Nt||s._initted&&s._ts)&&s.globalTime(0)<=r&&s.globalTime(s.totalDuration())>r:!r||s.isActive())&&n.push(s):(i=s.getTweensOf(a,r)).length&&n.push.apply(n,i),s=s._next;return n},e.tweenTo=function tweenTo(t,e){e=e||{};var r,i=this,n=xt(i,t),a=e.startAt,s=e.onStart,o=e.onStartParams,u=e.immediateRender,h=$t.to(i,qa({ease:e.ease||"none",lazy:!1,immediateRender:!1,time:n,overwrite:"auto",duration:e.duration||Math.abs((n-(a&&"time"in a?a.time:i._time))/i.timeScale())||X,onStart:function onStart(){if(i.pause(),!r){var t=e.duration||Math.abs((n-(a&&"time"in a?a.time:i._time))/i.timeScale());h._dur!==t&&Ra(h,t,0,1).render(h._time,!0,!0),r=1}s&&s.apply(h,o||[])}},e));return u?h.render(0):h},e.tweenFromTo=function tweenFromTo(t,e,r){return this.tweenTo(e,qa({startAt:{time:xt(this,t)}},r))},e.recent=function recent(){return this._recent},e.nextLabel=function nextLabel(t){return void 0===t&&(t=this._time),rb(this,xt(this,t))},e.previousLabel=function previousLabel(t){return void 0===t&&(t=this._time),rb(this,xt(this,t),1)},e.currentLabel=function currentLabel(t){return arguments.length?this.seek(t,!0):this.previousLabel(this._time+X)},e.shiftChildren=function shiftChildren(t,e,r){void 0===r&&(r=0);for(var i,n=this._first,a=this.labels;n;)n._start>=r&&(n._start+=t,n._end+=t),n=n._next;if(e)for(i in a)a[i]>=r&&(a[i]+=t);return Aa(this)},e.invalidate=function invalidate(t){var e=this._first;for(this._lock=0;e;)e.invalidate(t),e=e._next;return i.prototype.invalidate.call(this,t)},e.clear=function clear(t){void 0===t&&(t=!0);for(var e,r=this._first;r;)e=r._next,this.remove(r),r=e;return this._dp&&(this._time=this._tTime=this._pTime=0),t&&(this.labels={}),Aa(this)},e.totalDuration=function totalDuration(t){var e,r,i,n=0,a=this,s=a._last,o=U;if(arguments.length)return a.timeScale((a._repeat<0?a.duration():a.totalDuration())/(a.reversed()?-t:t));if(a._dirty){for(i=a.parent;s;)e=s._prev,s._dirty&&s.totalDuration(),o<(r=s._start)&&a._sort&&s._ts&&!a._lock?(a._lock=1,Ka(a,s,r-s._delay,1)._lock=0):o=r,r<0&&s._ts&&(n-=r,(!i&&!a._dp||i&&i.smoothChildTiming)&&(a._start+=r/a._ts,a._time-=r,a._tTime-=r),a.shiftChildren(-r,!1,-Infinity),o=0),s._end>n&&s._ts&&(n=s._end),s=e;Ra(a,a===I&&a._time>n?a._time:n,1,1),a._dirty=0}return a._tDur},Timeline.updateRoot=function updateRoot(t){if(I._ts&&(na(I,Ga(t,I)),f=Rt.frame),Rt.frame>=mt){mt+=q.autoSleep||120;var e=I._first;if((!e||!e._ts)&&q.autoSleep&&Rt._listeners.length<2){for(;e&&!e._ts;)e=e._next;e||Rt.sleep()}}},Timeline}(Ut);qa(Xt.prototype,{_lock:0,_hasPause:0,_forcing:0});function ac(t,e,i,n,a,o){var u,h,l,f;if(pt[t]&&!1!==(u=new pt[t]).init(a,u.rawVars?e[t]:function _processVars(t,e,i,n,a){if(s(t)&&(t=Kt(t,a,e,i,n)),!v(t)||t.style&&t.nodeType||Z(t)||$(t))return r(t)?Kt(t,a,e,i,n):t;var o,u={};for(o in t)u[o]=Kt(t[o],a,e,i,n);return u}(e[t],n,a,o,i),i,n,o)&&(i._pt=h=new _e(i._pt,a,t,0,1,u.render,u,0,u.priority),i!==d))for(l=i._ptLookup[i._targets.indexOf(a)],f=u._props.length;f--;)l[u._props[f]]=h;return u}function gc(t,r,e,i){var n,a,s=r.ease||i||"power1.inOut";if(Z(r))a=e[t]||(e[t]=[]),r.forEach(function(t,e){return a.push({t:e/(r.length-1)*100,v:t,e:s})});else for(n in r)a=e[n]||(e[n]=[]),"ease"===n||a.push({t:parseFloat(t),v:r[n],e:s})}var Nt,Gt,Wt=function _addPropTween(t,e,i,n,a,o,u,h,l,f){s(n)&&(n=n(a||0,t,o));var d,c=t[e],p="get"!==i?i:s(c)?l?t[e.indexOf("set")||!s(t["get"+e.substr(3)])?e:"get"+e.substr(3)](l):t[e]():c,_=s(c)?l?re:te:Zt;if(r(n)&&(~n.indexOf("random(")&&(n=ob(n)),"="===n.charAt(1)&&(!(d=ka(p,n)+(Ya(p)||0))&&0!==d||(n=d))),!f||p!==n||Gt)return isNaN(p*n)||""===n?(c||e in t||Q(e,n),function _addComplexStringPropTween(t,e,r,i,n,a,s){var o,u,h,l,f,d,c,p,_=new _e(this._pt,t,e,0,1,ue,null,n),m=0,g=0;for(_.b=r,_.e=i,r+="",(c=~(i+="").indexOf("random("))&&(i=ob(i)),a&&(a(p=[r,i],t,e),r=p[0],i=p[1]),u=r.match(it)||[];o=it.exec(i);)l=o[0],f=i.substring(m,o.index),h?h=(h+1)%5:"rgba("===f.substr(-5)&&(h=1),l!==u[g++]&&(d=parseFloat(u[g-1])||0,_._pt={_next:_._pt,p:f||1===g?f:",",s:d,c:"="===l.charAt(1)?ka(d,l)-d:parseFloat(l)-d,m:h&&h<4?Math.round:0},m=it.lastIndex);return _.c=m<i.length?i.substring(m,i.length):"",_.fp=s,(nt.test(i)||c)&&(_.e=0),this._pt=_}.call(this,t,e,p,n,_,h||q.stringFilter,l)):(d=new _e(this._pt,t,e,+p||0,n-(p||0),"boolean"==typeof c?se:ae,0,_),l&&(d.fp=l),u&&d.modifier(u,this,t),this._pt=d)},Qt=function _initTween(t,e,r){var i,n,a,s,o,u,h,l,f,d,c,p,_,m=t.vars,g=m.ease,v=m.startAt,y=m.immediateRender,T=m.lazy,b=m.onUpdate,x=m.runBackwards,O=m.yoyoEase,k=m.keyframes,M=m.autoRevert,P=t._dur,C=t._startAt,A=t._targets,S=t.parent,z=S&&"nested"===S.data?S.vars.targets:A,E="auto"===t._overwrite&&!F,D=t.timeline;if(!D||k&&g||(g="none"),t._ease=jt(g,V.ease),t._yEase=O?Yt(jt(!0===O?g:O,V.ease)):0,O&&t._yoyo&&!t._repeat&&(O=t._yEase,t._yEase=t._ease,t._ease=O),t._from=!D&&!!m.runBackwards,!D||k&&!m.stagger){if(p=(l=A[0]?fa(A[0]).harness:0)&&m[l.prop],i=ua(m,ft),C&&(C._zTime<0&&C.progress(1),e<0&&x&&y&&!M?C.render(-1,!0):C.revert(x&&P?ht:ut),C._lazy=0),v){if(za(t._startAt=$t.set(A,qa({data:"isStart",overwrite:!1,parent:S,immediateRender:!0,lazy:!C&&w(T),startAt:null,delay:0,onUpdate:b&&function(){return Ct(t,"onUpdate")},stagger:0},v))),t._startAt._dp=0,t._startAt._sat=t,e<0&&(L||!y&&!M)&&t._startAt.revert(ht),y&&P&&e<=0&&r<=0)return void(e&&(t._zTime=e))}else if(x&&P&&!C)if(e&&(y=!1),a=qa({overwrite:!1,data:"isFromStart",lazy:y&&!C&&w(T),immediateRender:y,stagger:0,parent:S},i),p&&(a[l.prop]=p),za(t._startAt=$t.set(A,a)),t._startAt._dp=0,t._startAt._sat=t,e<0&&(L?t._startAt.revert(ht):t._startAt.render(-1,!0)),t._zTime=e,y){if(!e)return}else _initTween(t._startAt,X,X);for(t._pt=t._ptCache=0,T=P&&w(T)||T&&!P,n=0;n<A.length;n++){if(h=(o=A[n])._gsap||ea(A)[n]._gsap,t._ptLookup[n]=d={},ct[h.id]&&dt.length&&ma(),c=z===A?n:z.indexOf(o),l&&!1!==(f=new l).init(o,p||i,t,c,z)&&(t._pt=s=new _e(t._pt,o,f.name,0,1,f.render,f,0,f.priority),f._props.forEach(function(t){d[t]=s}),f.priority&&(u=1)),!l||p)for(a in i)pt[a]&&(f=ac(a,i,t,c,o,z))?f.priority&&(u=1):d[a]=s=Wt.call(t,o,a,"get",i[a],c,z,0,m.stringFilter);t._op&&t._op[n]&&t.kill(o,t._op[n]),E&&t._pt&&(Nt=t,I.killTweensOf(o,d,t.globalTime(e)),_=!t.parent,Nt=0),t._pt&&T&&(ct[h.id]=1)}u&&pe(t),t._onInit&&t._onInit(t)}t._onUpdate=b,t._initted=(!t._op||t._pt)&&!_,k&&e<=0&&D.render(U,!0,!0)},Kt=function _parseFuncOrString(t,e,i,n,a){return s(t)?t.call(e,i,n,a):r(t)&&~t.indexOf("random(")?ob(t):t},Jt=vt+"repeat,repeatDelay,yoyo,repeatRefresh,yoyoEase,autoRevert",Ht={};ha(Jt+",id,stagger,delay,duration,paused,scrollTrigger",function(t){return Ht[t]=1});var $t=function(D){function Tween(e,r,i,n){var a;"number"==typeof r&&(i.duration=r,r=i,i=null);var s,o,u,h,l,f,d,c,p=(a=D.call(this,n?r:va(r))||this).vars,_=p.duration,m=p.delay,g=p.immediateRender,T=p.stagger,b=p.overwrite,x=p.keyframes,O=p.defaults,k=p.scrollTrigger,M=p.yoyoEase,P=r.parent||I,C=(Z(e)||$(e)?t(e[0]):"length"in r)?[e]:Mt(e);if(a._targets=C.length?ea(C):R("GSAP target "+e+" not found. https://gsap.com",!q.nullTargetWarn)||[],a._ptLookup=[],a._overwrite=b,x||T||y(_)||y(m)){if(r=a.vars,(s=a.timeline=new Xt({data:"nested",defaults:O||{},targets:P&&"nested"===P.data?P.vars.targets:C})).kill(),s.parent=s._dp=_assertThisInitialized(a),s._start=0,T||y(_)||y(m)){if(h=C.length,d=T&&eb(T),v(T))for(l in T)~Jt.indexOf(l)&&((c=c||{})[l]=T[l]);for(o=0;o<h;o++)(u=ua(r,Ht)).stagger=0,M&&(u.yoyoEase=M),c&&yt(u,c),f=C[o],u.duration=+Kt(_,_assertThisInitialized(a),o,f,C),u.delay=(+Kt(m,_assertThisInitialized(a),o,f,C)||0)-a._delay,!T&&1===h&&u.delay&&(a._delay=m=u.delay,a._start+=m,u.delay=0),s.to(f,u,d?d(o,f,C):0),s._ease=Lt.none;s.duration()?_=m=0:a.timeline=0}else if(x){va(qa(s.vars.defaults,{ease:"none"})),s._ease=jt(x.ease||r.ease||"none");var A,S,z,E=0;if(Z(x))x.forEach(function(t){return s.to(C,t,">")}),s.duration();else{for(l in u={},x)"ease"===l||"easeEach"===l||gc(l,x[l],u,x.easeEach);for(l in u)for(A=u[l].sort(function(t,e){return t.t-e.t}),o=E=0;o<A.length;o++)(z={ease:(S=A[o]).e,duration:(S.t-(o?A[o-1].t:0))/100*_})[l]=S.v,s.to(C,z,E),E+=z.duration;s.duration()<_&&s.to({},{duration:_-s.duration()})}}_||a.duration(_=s.duration())}else a.timeline=0;return!0!==b||F||(Nt=_assertThisInitialized(a),I.killTweensOf(C),Nt=0),Ka(P,_assertThisInitialized(a),i),r.reversed&&a.reverse(),r.paused&&a.paused(!0),(g||!_&&!x&&a._start===ja(P._time)&&w(g)&&function _hasNoPausedAncestors(t){return!t||t._ts&&_hasNoPausedAncestors(t.parent)}(_assertThisInitialized(a))&&"nested"!==P.data)&&(a._tTime=-X,a.render(Math.max(0,-m)||0)),k&&La(_assertThisInitialized(a),k),a}_inheritsLoose(Tween,D);var e=Tween.prototype;return e.render=function render(t,e,r){var i,n,a,s,o,u,h,l,f,d=this._time,c=this._tDur,p=this._dur,_=t<0,m=c-X<t&&!_?c:t<X?0:t;if(p){if(m!==this._tTime||!t||r||!this._initted&&this._tTime||this._startAt&&this._zTime<0!=_){if(i=m,l=this.timeline,this._repeat){if(s=p+this._rDelay,this._repeat<-1&&_)return this.totalTime(100*s+t,e,r);if(i=ja(m%s),m===c?(a=this._repeat,i=p):((a=~~(m/s))&&a===ja(m/s)&&(i=p,a--),p<i&&(i=p)),(u=this._yoyo&&1&a)&&(f=this._yEase,i=p-i),o=Tt(this._tTime,s),i===d&&!r&&this._initted&&a===o)return this._tTime=m,this;a!==o&&(l&&this._yEase&&Qb(l,u),this.vars.repeatRefresh&&!u&&!this._lock&&this._time!==s&&this._initted&&(this._lock=r=1,this.render(ja(s*a),!0).invalidate()._lock=0))}if(!this._initted){if(Ma(this,_?t:i,r,e,m))return this._tTime=0,this;if(!(d===this._time||r&&this.vars.repeatRefresh&&a!==o))return this;if(p!==this._dur)return this.render(t,e,r)}if(this._tTime=m,this._time=i,!this._act&&this._ts&&(this._act=1,this._lazy=0),this.ratio=h=(f||this._ease)(i/p),this._from&&(this.ratio=h=1-h),i&&!d&&!e&&!a&&(Ct(this,"onStart"),this._tTime!==m))return this;for(n=this._pt;n;)n.r(h,n.d),n=n._next;l&&l.render(t<0?t:l._dur*l._ease(i/this._dur),e,r)||this._startAt&&(this._zTime=t),this._onUpdate&&!e&&(_&&Ca(this,t,0,r),Ct(this,"onUpdate")),this._repeat&&a!==o&&this.vars.onRepeat&&!e&&this.parent&&Ct(this,"onRepeat"),m!==this._tDur&&m||this._tTime!==m||(_&&!this._onUpdate&&Ca(this,t,0,!0),!t&&p||!(m===this._tDur&&0<this._ts||!m&&this._ts<0)||za(this,1),e||_&&!d||!(m||d||u)||(Ct(this,m===c?"onComplete":"onReverseComplete",!0),!this._prom||m<c&&0<this.timeScale()||this._prom()))}}else!function _renderZeroDurationTween(t,e,r,i){var n,a,s,o=t.ratio,u=e<0||!e&&(!t._start&&function _parentPlayheadIsBeforeStart(t){var e=t.parent;return e&&e._ts&&e._initted&&!e._lock&&(e.rawTime()<0||_parentPlayheadIsBeforeStart(e))}(t)&&(t._initted||!bt(t))||(t._ts<0||t._dp._ts<0)&&!bt(t))?0:1,h=t._rDelay,l=0;if(h&&t._repeat&&(l=Ot(0,t._tDur,e),a=Tt(l,h),t._yoyo&&1&a&&(u=1-u),a!==Tt(t._tTime,h)&&(o=1-u,t.vars.repeatRefresh&&t._initted&&t.invalidate())),u!==o||L||i||t._zTime===X||!e&&t._zTime){if(!t._initted&&Ma(t,e,i,r,l))return;for(s=t._zTime,t._zTime=e||(r?X:0),r=r||e&&!s,t.ratio=u,t._from&&(u=1-u),t._time=0,t._tTime=l,n=t._pt;n;)n.r(u,n.d),n=n._next;e<0&&Ca(t,e,0,!0),t._onUpdate&&!r&&Ct(t,"onUpdate"),l&&t._repeat&&!r&&t.parent&&Ct(t,"onRepeat"),(e>=t._tDur||e<0)&&t.ratio===u&&(u&&za(t,1),r||L||(Ct(t,u?"onComplete":"onReverseComplete",!0),t._prom&&t._prom()))}else t._zTime||(t._zTime=e)}(this,t,e,r);return this},e.targets=function targets(){return this._targets},e.invalidate=function invalidate(t){return t&&this.vars.runBackwards||(this._startAt=0),this._pt=this._op=this._onUpdate=this._lazy=this.ratio=0,this._ptLookup=[],this.timeline&&this.timeline.invalidate(t),D.prototype.invalidate.call(this,t)},e.resetTo=function resetTo(t,e,r,i,n){c||Rt.wake(),this._ts||this.play();var a,s=Math.min(this._dur,(this._dp._time-this._start)*this._ts);return this._initted||Qt(this,s),a=this._ease(s/this._dur),function _updatePropTweens(t,e,r,i,n,a,s,o){var u,h,l,f,d=(t._pt&&t._ptCache||(t._ptCache={}))[e];if(!d)for(d=t._ptCache[e]=[],l=t._ptLookup,f=t._targets.length;f--;){if((u=l[f][e])&&u.d&&u.d._pt)for(u=u.d._pt;u&&u.p!==e&&u.fp!==e;)u=u._next;if(!u)return Gt=1,t.vars[e]="+=0",Qt(t,s),Gt=0,o?R(e+" not eligible for reset"):1;d.push(u)}for(f=d.length;f--;)(u=(h=d[f])._pt||h).s=!i&&0!==i||n?u.s+(i||0)+a*u.c:i,u.c=r-u.s,h.e&&(h.e=ia(r)+Ya(h.e)),h.b&&(h.b=u.s+Ya(h.b))}(this,t,e,r,i,a,s,n)?this.resetTo(t,e,r,i,1):(Ia(this,0),this.parent||xa(this._dp,this,"_first","_last",this._dp._sort?"_start":0),this.render(0))},e.kill=function kill(t,e){if(void 0===e&&(e="all"),!(t||e&&"all"!==e))return this._lazy=this._pt=0,this.parent?tb(this):this;if(this.timeline){var i=this.timeline.totalDuration();return this.timeline.killTweensOf(t,e,Nt&&!0!==Nt.vars.overwrite)._first||tb(this),this.parent&&i!==this.timeline.totalDuration()&&Ra(this,this._dur*this.timeline._tDur/i,0,1),this}var n,a,s,o,u,h,l,f=this._targets,d=t?Mt(t):f,c=this._ptLookup,p=this._pt;if((!e||"all"===e)&&function _arraysMatch(t,e){for(var r=t.length,i=r===e.length;i&&r--&&t[r]===e[r];);return r<0}(f,d))return"all"===e&&(this._pt=0),tb(this);for(n=this._op=this._op||[],"all"!==e&&(r(e)&&(u={},ha(e,function(t){return u[t]=1}),e=u),e=function _addAliasesToVars(t,e){var r,i,n,a,s=t[0]?fa(t[0]).harness:0,o=s&&s.aliases;if(!o)return e;for(i in r=yt({},e),o)if(i in r)for(n=(a=o[i].split(",")).length;n--;)r[a[n]]=r[i];return r}(f,e)),l=f.length;l--;)if(~d.indexOf(f[l]))for(u in a=c[l],"all"===e?(n[l]=e,o=a,s={}):(s=n[l]=n[l]||{},o=e),o)(h=a&&a[u])&&("kill"in h.d&&!0!==h.d.kill(u)||ya(this,h,"_pt"),delete a[u]),"all"!==s&&(s[u]=1);return this._initted&&!this._pt&&p&&tb(this),this},Tween.to=function to(t,e,r){return new Tween(t,e,r)},Tween.from=function from(t,e){return Va(1,arguments)},Tween.delayedCall=function delayedCall(t,e,r,i){return new Tween(e,0,{immediateRender:!1,lazy:!1,overwrite:!1,delay:t,onComplete:e,onReverseComplete:e,onCompleteParams:r,onReverseCompleteParams:r,callbackScope:i})},Tween.fromTo=function fromTo(t,e,r){return Va(2,arguments)},Tween.set=function set(t,e){return e.duration=0,e.repeatDelay||(e.repeat=0),new Tween(t,e)},Tween.killTweensOf=function killTweensOf(t,e,r){return I.killTweensOf(t,e,r)},Tween}(Ut);qa($t.prototype,{_targets:[],_lazy:0,_startAt:0,_op:0,_onInit:0}),ha("staggerTo,staggerFrom,staggerFromTo",function(r){$t[r]=function(){var t=new Xt,e=kt.call(arguments,0);return e.splice("staggerFromTo"===r?5:4,0,0),t[r].apply(t,e)}});function oc(t,e,r){return t.setAttribute(e,r)}function wc(t,e,r,i){i.mSet(t,e,i.m.call(i.tween,r,i.mt),i)}var Zt=function _setterPlain(t,e,r){return t[e]=r},te=function _setterFunc(t,e,r){return t[e](r)},re=function _setterFuncWithParam(t,e,r,i){return t[e](i.fp,r)},ne=function _getSetter(t,e){return s(t[e])?te:u(t[e])&&t.setAttribute?oc:Zt},ae=function _renderPlain(t,e){return e.set(e.t,e.p,Math.round(1e6*(e.s+e.c*t))/1e6,e)},se=function _renderBoolean(t,e){return e.set(e.t,e.p,!!(e.s+e.c*t),e)},ue=function _renderComplexString(t,e){var r=e._pt,i="";if(!t&&e.b)i=e.b;else if(1===t&&e.e)i=e.e;else{for(;r;)i=r.p+(r.m?r.m(r.s+r.c*t):Math.round(1e4*(r.s+r.c*t))/1e4)+i,r=r._next;i+=e.c}e.set(e.t,e.p,i,e)},he=function _renderPropTweens(t,e){for(var r=e._pt;r;)r.r(t,r.d),r=r._next},fe=function _addPluginModifier(t,e,r,i){for(var n,a=this._pt;a;)n=a._next,a.p===i&&a.modifier(t,e,r),a=n},ce=function _killPropTweensOf(t){for(var e,r,i=this._pt;i;)r=i._next,i.p===t&&!i.op||i.op===t?ya(this,i,"_pt"):i.dep||(e=1),i=r;return!e},pe=function _sortPropTweensByPriority(t){for(var e,r,i,n,a=t._pt;a;){for(e=a._next,r=i;r&&r.pr>a.pr;)r=r._next;(a._prev=r?r._prev:n)?a._prev._next=a:i=a,(a._next=r)?r._prev=a:n=a,a=e}t._pt=i},_e=(PropTween.prototype.modifier=function modifier(t,e,r){this.mSet=this.mSet||this.set,this.set=wc,this.m=t,this.mt=r,this.tween=e},PropTween);function PropTween(t,e,r,i,n,a,s,o,u){this.t=e,this.s=i,this.c=n,this.p=r,this.r=a||ae,this.d=s||this,this.set=o||Zt,this.pr=u||0,(this._next=t)&&(t._prev=this)}ha(vt+"parent,duration,ease,delay,overwrite,runBackwards,startAt,yoyo,immediateRender,repeat,repeatDelay,data,paused,reversed,lazy,callbackScope,stringFilter,id,yoyoEase,stagger,inherit,repeatRefresh,keyframes,autoRevert,scrollTrigger",function(t){return ft[t]=1}),ot.TweenMax=ot.TweenLite=$t,ot.TimelineLite=ot.TimelineMax=Xt,I=new Xt({sortChildren:!1,defaults:V,autoRemoveChildren:!0,id:"root",smoothChildTiming:!0}),q.stringFilter=Fb;function Ec(t){return(ye[t]||Te).map(function(t){return t()})}function Fc(){var t=Date.now(),o=[];2<t-Oe&&(Ec("matchMediaInit"),ge.forEach(function(t){var e,r,i,n,a=t.queries,s=t.conditions;for(r in a)(e=h.matchMedia(a[r]).matches)&&(i=1),e!==s[r]&&(s[r]=e,n=1);n&&(t.revert(),i&&o.push(t))}),Ec("matchMediaRevert"),o.forEach(function(e){return e.onMatch(e,function(t){return e.add(null,t)})}),Oe=t,Ec("matchMedia"))}var me,ge=[],ye={},Te=[],Oe=0,Me=0,Pe=((me=Context.prototype).add=function add(t,i,n){function Gw(){var t,e=l,r=a.selector;return e&&e!==a&&e.data.push(a),n&&(a.selector=cb(n)),l=a,t=i.apply(a,arguments),s(t)&&a._r.push(t),l=e,a.selector=r,a.isReverted=!1,t}s(t)&&(n=i,i=t,t=s);var a=this;return a.last=Gw,t===s?Gw(a,function(t){return a.add(null,t)}):t?a[t]=Gw:Gw},me.ignore=function ignore(t){var e=l;l=null,t(this),l=e},me.getTweens=function getTweens(){var e=[];return this.data.forEach(function(t){return t instanceof Context?e.push.apply(e,t.getTweens()):t instanceof $t&&!(t.parent&&"nested"===t.parent.data)&&e.push(t)}),e},me.clear=function clear(){this._r.length=this.data.length=0},me.kill=function kill(i,t){var n=this;if(i?function(){for(var t,e=n.getTweens(),r=n.data.length;r--;)"isFlip"===(t=n.data[r]).data&&(t.revert(),t.getChildren(!0,!0,!1).forEach(function(t){return e.splice(e.indexOf(t),1)}));for(e.map(function(t){return{g:t._dur||t._delay||t._sat&&!t._sat.vars.immediateRender?t.globalTime(0):-1/0,t:t}}).sort(function(t,e){return e.g-t.g||-1/0}).forEach(function(t){return t.t.revert(i)}),r=n.data.length;r--;)(t=n.data[r])instanceof Xt?"nested"!==t.data&&(t.scrollTrigger&&t.scrollTrigger.revert(),t.kill()):t instanceof $t||!t.revert||t.revert(i);n._r.forEach(function(t){return t(i,n)}),n.isReverted=!0}():this.data.forEach(function(t){return t.kill&&t.kill()}),this.clear(),t)for(var e=ge.length;e--;)ge[e].id===this.id&&ge.splice(e,1)},me.revert=function revert(t){this.kill(t||{})},Context);function Context(t,e){this.selector=e&&cb(e),this.data=[],this._r=[],this.isReverted=!1,this.id=Me++,t&&this.add(t)}var Ce,Ae=((Ce=MatchMedia.prototype).add=function add(t,e,r){v(t)||(t={matches:t});var i,n,a,s=new Pe(0,r||this.scope),o=s.conditions={};for(n in l&&!s.selector&&(s.selector=l.selector),this.contexts.push(s),e=s.add("onMatch",e),s.queries=t)"all"===n?a=1:(i=h.matchMedia(t[n]))&&(ge.indexOf(s)<0&&ge.push(s),(o[n]=i.matches)&&(a=1),i.addListener?i.addListener(Fc):i.addEventListener("change",Fc));return a&&e(s,function(t){return s.add(null,t)}),this},Ce.revert=function revert(t){this.kill(t||{})},Ce.kill=function kill(e){this.contexts.forEach(function(t){return t.kill(e,!0)})},MatchMedia);function MatchMedia(t){this.contexts=[],this.scope=t,l&&l.data.push(this)}var Se={registerPlugin:function registerPlugin(){for(var t=arguments.length,e=new Array(t),r=0;r<t;r++)e[r]=arguments[r];e.forEach(function(t){return wb(t)})},timeline:function timeline(t){return new Xt(t)},getTweensOf:function getTweensOf(t,e){return I.getTweensOf(t,e)},getProperty:function getProperty(i,t,e,n){r(i)&&(i=Mt(i)[0]);var a=fa(i||{}).get,s=e?pa:oa;return"native"===e&&(e=""),i?t?s((pt[t]&&pt[t].get||a)(i,t,e,n)):function(t,e,r){return s((pt[t]&&pt[t].get||a)(i,t,e,r))}:i},quickSetter:function quickSetter(r,e,i){if(1<(r=Mt(r)).length){var n=r.map(function(t){return ze.quickSetter(t,e,i)}),a=n.length;return function(t){for(var e=a;e--;)n[e](t)}}r=r[0]||{};var s=pt[e],o=fa(r),u=o.harness&&(o.harness.aliases||{})[e]||e,h=s?function(t){var e=new s;d._pt=0,e.init(r,i?t+i:t,d,0,[r]),e.render(1,e),d._pt&&he(1,d)}:o.set(r,u);return s?h:function(t){return h(r,u,i?t+i:t,o,1)}},quickTo:function quickTo(t,i,e){function $x(t,e,r){return n.resetTo(i,t,e,r)}var r,n=ze.to(t,yt(((r={})[i]="+=0.1",r.paused=!0,r),e||{}));return $x.tween=n,$x},isTweening:function isTweening(t){return 0<I.getTweensOf(t,!0).length},defaults:function defaults(t){return t&&t.ease&&(t.ease=jt(t.ease,V.ease)),ta(V,t||{})},config:function config(t){return ta(q,t||{})},registerEffect:function registerEffect(t){var i=t.name,n=t.effect,e=t.plugins,a=t.defaults,r=t.extendTimeline;(e||"").split(",").forEach(function(t){return t&&!pt[t]&&!ot[t]&&R(i+" effect requires "+t+" plugin.")}),_t[i]=function(t,e,r){return n(Mt(t),qa(e||{},a),r)},r&&(Xt.prototype[i]=function(t,e,r){return this.add(_t[i](t,v(e)?e:(r=e)&&{},this),r)})},registerEase:function registerEase(t,e){Lt[t]=jt(e)},parseEase:function parseEase(t,e){return arguments.length?jt(t,e):Lt},getById:function getById(t){return I.getById(t)},exportRoot:function exportRoot(t,e){void 0===t&&(t={});var r,i,n=new Xt(t);for(n.smoothChildTiming=w(t.smoothChildTiming),I.remove(n),n._dp=0,n._time=n._tTime=I._time,r=I._first;r;)i=r._next,!e&&!r._dur&&r instanceof $t&&r.vars.onComplete===r._targets[0]||Ka(n,r,r._start-r._delay),r=i;return Ka(I,n,0),n},context:function context(t,e){return t?new Pe(t,e):l},matchMedia:function matchMedia(t){return new Ae(t)},matchMediaRefresh:function matchMediaRefresh(){return ge.forEach(function(t){var e,r,i=t.conditions;for(r in i)i[r]&&(i[r]=!1,e=1);e&&t.revert()})||Fc()},addEventListener:function addEventListener(t,e){var r=ye[t]||(ye[t]=[]);~r.indexOf(e)||r.push(e)},removeEventListener:function removeEventListener(t,e){var r=ye[t],i=r&&r.indexOf(e);0<=i&&r.splice(i,1)},utils:{wrap:function wrap(e,t,r){var i=t-e;return Z(e)?lb(e,wrap(0,e.length),t):Wa(r,function(t){return(i+(t-e)%i)%i+e})},wrapYoyo:function wrapYoyo(e,t,r){var i=t-e,n=2*i;return Z(e)?lb(e,wrapYoyo(0,e.length-1),t):Wa(r,function(t){return e+(i<(t=(n+(t-e)%n)%n||0)?n-t:t)})},distribute:eb,random:hb,snap:gb,normalize:function normalize(t,e,r){return Pt(t,e,0,1,r)},getUnit:Ya,clamp:function clamp(e,r,t){return Wa(t,function(t){return Ot(e,r,t)})},splitColor:Ab,toArray:Mt,selector:cb,mapRange:Pt,pipe:function pipe(){for(var t=arguments.length,e=new Array(t),r=0;r<t;r++)e[r]=arguments[r];return function(t){return e.reduce(function(t,e){return e(t)},t)}},unitize:function unitize(e,r){return function(t){return e(parseFloat(t))+(r||Ya(t))}},interpolate:function interpolate(e,i,t,n){var a=isNaN(e+i)?0:function(t){return(1-t)*e+t*i};if(!a){var s,o,u,h,l,f=r(e),d={};if(!0===t&&(n=1)&&(t=null),f)e={p:e},i={p:i};else if(Z(e)&&!Z(i)){for(u=[],h=e.length,l=h-2,o=1;o<h;o++)u.push(interpolate(e[o-1],e[o]));h--,a=function func(t){t*=h;var e=Math.min(l,~~t);return u[e](t-e)},t=i}else n||(e=yt(Z(e)?[]:{},e));if(!u){for(s in i)Wt.call(d,e,s,"get",i[s]);a=function func(t){return he(t,d)||(f?e.p:e)}}}return Wa(t,a)},shuffle:db},install:P,effects:_t,ticker:Rt,updateRoot:Xt.updateRoot,plugins:pt,globalTimeline:I,core:{PropTween:_e,globals:S,Tween:$t,Timeline:Xt,Animation:Ut,getCache:fa,_removeLinkedListItem:ya,reverting:function reverting(){return L},context:function context(t){return t&&l&&(l.data.push(t),t._ctx=l),l},suppressOverwrites:function suppressOverwrites(t){return F=t}}};ha("to,from,fromTo,delayedCall,set,killTweensOf",function(t){return Se[t]=$t[t]}),Rt.add(Xt.updateRoot),d=Se.to({},{duration:0});function Jc(t,e){for(var r=t._pt;r&&r.p!==e&&r.op!==e&&r.fp!==e;)r=r._next;return r}function Lc(t,a){return{name:t,rawVars:1,init:function init(t,n,e){e._onInit=function(t){var e,i;if(r(n)&&(e={},ha(n,function(t){return e[t]=1}),n=e),a){for(i in e={},n)e[i]=a(n[i]);n=e}!function _addModifiers(t,e){var r,i,n,a=t._targets;for(r in e)for(i=a.length;i--;)(n=(n=t._ptLookup[i][r])&&n.d)&&(n._pt&&(n=Jc(n,r)),n&&n.modifier&&n.modifier(e[r],t,a[i],r))}(t,n)}}}}var ze=Se.registerPlugin({name:"attr",init:function init(t,e,r,i,n){var a,s,o;for(a in this.tween=r,e)o=t.getAttribute(a)||"",(s=this.add(t,"setAttribute",(o||0)+"",e[a],i,n,0,0,a)).op=a,s.b=o,this._props.push(a)},render:function render(t,e){for(var r=e._pt;r;)L?r.set(r.t,r.p,r.b,r):r.r(t,r.d),r=r._next}},{name:"endArray",init:function init(t,e){for(var r=e.length;r--;)this.add(t,r,t[r]||0,e[r],0,0,0,0,0,1)}},Lc("roundProps",fb),Lc("modifiers"),Lc("snap",gb))||Se;$t.version=Xt.version=ze.version="3.12.5",o=1,x()&&Ft();function vd(t,e){return e.set(e.t,e.p,Math.round(1e4*(e.s+e.c*t))/1e4+e.u,e)}function wd(t,e){return e.set(e.t,e.p,1===t?e.e:Math.round(1e4*(e.s+e.c*t))/1e4+e.u,e)}function xd(t,e){return e.set(e.t,e.p,t?Math.round(1e4*(e.s+e.c*t))/1e4+e.u:e.b,e)}function yd(t,e){var r=e.s+e.c*t;e.set(e.t,e.p,~~(r+(r<0?-.5:.5))+e.u,e)}function zd(t,e){return e.set(e.t,e.p,t?e.e:e.b,e)}function Ad(t,e){return e.set(e.t,e.p,1!==t?e.b:e.e,e)}function Bd(t,e,r){return t.style[e]=r}function Cd(t,e,r){return t.style.setProperty(e,r)}function Dd(t,e,r){return t._gsap[e]=r}function Ed(t,e,r){return t._gsap.scaleX=t._gsap.scaleY=r}function Fd(t,e,r,i,n){var a=t._gsap;a.scaleX=a.scaleY=r,a.renderTransform(n,a)}function Gd(t,e,r,i,n){var a=t._gsap;a[e]=r,a.renderTransform(n,a)}function Jd(t,e){var r=this,i=this.target,n=i.style,a=i._gsap;if(t in ar&&n){if(this.tfm=this.tfm||{},"transform"===t)return dr.transform.split(",").forEach(function(t){return Jd.call(r,t,e)});if(~(t=dr[t]||t).indexOf(",")?t.split(",").forEach(function(t){return r.tfm[t]=yr(i,t)}):this.tfm[t]=a.x?a[t]:yr(i,t),t===pr&&(this.tfm.zOrigin=a.zOrigin),0<=this.props.indexOf(cr))return;a.svg&&(this.svgo=i.getAttribute("data-svg-origin"),this.props.push(pr,e,"")),t=cr}(n||e)&&this.props.push(t,e,n[t])}function Kd(t){t.translate&&(t.removeProperty("translate"),t.removeProperty("scale"),t.removeProperty("rotate"))}function Ld(){var t,e,r=this.props,i=this.target,n=i.style,a=i._gsap;for(t=0;t<r.length;t+=3)r[t+1]?i[r[t]]=r[t+2]:r[t+2]?n[r[t]]=r[t+2]:n.removeProperty("--"===r[t].substr(0,2)?r[t]:r[t].replace(hr,"-$1").toLowerCase());if(this.tfm){for(e in this.tfm)a[e]=this.tfm[e];a.svg&&(a.renderTransform(),i.setAttribute("data-svg-origin",this.svgo||"")),(t=Be())&&t.isStart||n[cr]||(Kd(n),a.zOrigin&&n[pr]&&(n[pr]+=" "+a.zOrigin+"px",a.zOrigin=0,a.renderTransform()),a.uncache=1)}}function Md(t,e){var r={target:t,props:[],revert:Ld,save:Jd};return t._gsap||ze.core.getCache(t),e&&e.split(",").forEach(function(t){return r.save(t)}),r}function Od(t,e){var r=De.createElementNS?De.createElementNS((e||"http://www.w3.org/1999/xhtml").replace(/^https/,"http"),t):De.createElement(t);return r&&r.style?r:De.createElement(t)}function Pd(t,e,r){var i=getComputedStyle(t);return i[e]||i.getPropertyValue(e.replace(hr,"-$1").toLowerCase())||i.getPropertyValue(e)||!r&&Pd(t,mr(e)||e,1)||""}function Sd(){(function _windowExists(){return"undefined"!=typeof window})()&&window.document&&(Ee=window,De=Ee.document,Re=De.documentElement,Le=Od("div")||{style:{}},Od("div"),cr=mr(cr),pr=cr+"Origin",Le.style.cssText="border-width:0;line-height:0;position:absolute;padding:0",Ye=!!mr("perspective"),Be=ze.core.reverting,Fe=1)}function Td(t){var e,r=Od("svg",this.ownerSVGElement&&this.ownerSVGElement.getAttribute("xmlns")||"http://www.w3.org/2000/svg"),i=this.parentNode,n=this.nextSibling,a=this.style.cssText;if(Re.appendChild(r),r.appendChild(this),this.style.display="block",t)try{e=this.getBBox(),this._gsapBBox=this.getBBox,this.getBBox=Td}catch(t){}else this._gsapBBox&&(e=this._gsapBBox());return i&&(n?i.insertBefore(this,n):i.appendChild(this)),Re.removeChild(r),this.style.cssText=a,e}function Ud(t,e){for(var r=e.length;r--;)if(t.hasAttribute(e[r]))return t.getAttribute(e[r])}function Vd(e){var r;try{r=e.getBBox()}catch(t){r=Td.call(e,!0)}return r&&(r.width||r.height)||e.getBBox===Td||(r=Td.call(e,!0)),!r||r.width||r.x||r.y?r:{x:+Ud(e,["x","cx","x1"])||0,y:+Ud(e,["y","cy","y1"])||0,width:0,height:0}}function Wd(t){return!(!t.getCTM||t.parentNode&&!t.ownerSVGElement||!Vd(t))}function Xd(t,e){if(e){var r,i=t.style;e in ar&&e!==pr&&(e=cr),i.removeProperty?("ms"!==(r=e.substr(0,2))&&"webkit"!==e.substr(0,6)||(e="-"+e),i.removeProperty("--"===r?e:e.replace(hr,"-$1").toLowerCase())):i.removeAttribute(e)}}function Yd(t,e,r,i,n,a){var s=new _e(t._pt,e,r,0,1,a?Ad:zd);return(t._pt=s).b=i,s.e=n,t._props.push(r),s}function _d(t,e,r,i){var n,a,s,o,u=parseFloat(r)||0,h=(r+"").trim().substr((u+"").length)||"px",l=Le.style,f=lr.test(e),d="svg"===t.tagName.toLowerCase(),c=(d?"client":"offset")+(f?"Width":"Height"),p="px"===i,_="%"===i;if(i===h||!u||gr[i]||gr[h])return u;if("px"===h||p||(u=_d(t,e,r,"px")),o=t.getCTM&&Wd(t),(_||"%"===h)&&(ar[e]||~e.indexOf("adius")))return n=o?t.getBBox()[f?"width":"height"]:t[c],ia(_?u/n*100:u/100*n);if(l[f?"width":"height"]=100+(p?h:i),a=~e.indexOf("adius")||"em"===i&&t.appendChild&&!d?t:t.parentNode,o&&(a=(t.ownerSVGElement||{}).parentNode),a&&a!==De&&a.appendChild||(a=De.body),(s=a._gsap)&&_&&s.width&&f&&s.time===Rt.time&&!s.uncache)return ia(u/s.width*100);if(!_||"height"!==e&&"width"!==e)!_&&"%"!==h||vr[Pd(a,"display")]||(l.position=Pd(t,"position")),a===t&&(l.position="static"),a.appendChild(Le),n=Le[c],a.removeChild(Le),l.position="absolute";else{var m=t.style[e];t.style[e]=100+i,n=t[c],m?t.style[e]=m:Xd(t,e)}return f&&_&&((s=fa(a)).time=Rt.time,s.width=a[c]),ia(p?n*u/100:n&&u?100/n*u:0)}function be(t,e,r,i){if(!r||"none"===r){var n=mr(e,t,1),a=n&&Pd(t,n,1);a&&a!==r?(e=n,r=a):"borderColor"===e&&(r=Pd(t,"borderTopColor"))}var s,o,u,h,l,f,d,c,p,_,m,g=new _e(this._pt,t.style,e,0,1,ue),v=0,y=0;if(g.b=r,g.e=i,r+="","auto"===(i+="")&&(f=t.style[e],t.style[e]=i,i=Pd(t,e)||i,f?t.style[e]=f:Xd(t,e)),Fb(s=[r,i]),i=s[1],u=(r=s[0]).match(rt)||[],(i.match(rt)||[]).length){for(;o=rt.exec(i);)d=o[0],p=i.substring(v,o.index),l?l=(l+1)%5:"rgba("!==p.substr(-5)&&"hsla("!==p.substr(-5)||(l=1),d!==(f=u[y++]||"")&&(h=parseFloat(f)||0,m=f.substr((h+"").length),"="===d.charAt(1)&&(d=ka(h,d)+m),c=parseFloat(d),_=d.substr((c+"").length),v=rt.lastIndex-_.length,_||(_=_||q.units[e]||m,v===i.length&&(i+=_,g.e+=_)),m!==_&&(h=_d(t,e,f,_)||0),g._pt={_next:g._pt,p:p||1===y?p:",",s:h,c:c-h,m:l&&l<4||"zIndex"===e?Math.round:0});g.c=v<i.length?i.substring(v,i.length):""}else g.r="display"===e&&"none"===i?Ad:zd;return nt.test(i)&&(g.e=0),this._pt=g}function de(t){var e=t.split(" "),r=e[0],i=e[1]||"50%";return"top"!==r&&"bottom"!==r&&"left"!==i&&"right"!==i||(t=r,r=i,i=t),e[0]=Tr[r]||r,e[1]=Tr[i]||i,e.join(" ")}function ee(t,e){if(e.tween&&e.tween._time===e.tween._dur){var r,i,n,a=e.t,s=a.style,o=e.u,u=a._gsap;if("all"===o||!0===o)s.cssText="",i=1;else for(n=(o=o.split(",")).length;-1<--n;)r=o[n],ar[r]&&(i=1,r="transformOrigin"===r?pr:cr),Xd(a,r);i&&(Xd(a,cr),u&&(u.svg&&a.removeAttribute("transform"),Or(a,1),u.uncache=1,Kd(s)))}}function ie(t){return"matrix(1, 0, 0, 1, 0, 0)"===t||"none"===t||!t}function je(t){var e=Pd(t,cr);return ie(e)?wr:e.substr(7).match(et).map(ia)}function ke(t,e){var r,i,n,a,s=t._gsap||fa(t),o=t.style,u=je(t);return s.svg&&t.getAttribute("transform")?"1,0,0,1,0,0"===(u=[(n=t.transform.baseVal.consolidate().matrix).a,n.b,n.c,n.d,n.e,n.f]).join(",")?wr:u:(u!==wr||t.offsetParent||t===Re||s.svg||(n=o.display,o.display="block",(r=t.parentNode)&&t.offsetParent||(a=1,i=t.nextElementSibling,Re.appendChild(t)),u=je(t),n?o.display=n:Xd(t,"display"),a&&(i?r.insertBefore(t,i):r?r.appendChild(t):Re.removeChild(t))),e&&6<u.length?[u[0],u[1],u[4],u[5],u[12],u[13]]:u)}function le(t,e,r,i,n,a){var s,o,u,h=t._gsap,l=n||ke(t,!0),f=h.xOrigin||0,d=h.yOrigin||0,c=h.xOffset||0,p=h.yOffset||0,_=l[0],m=l[1],g=l[2],v=l[3],y=l[4],T=l[5],b=e.split(" "),w=parseFloat(b[0])||0,x=parseFloat(b[1])||0;r?l!==wr&&(o=_*v-m*g)&&(u=w*(-m/o)+x*(_/o)-(_*T-m*y)/o,w=w*(v/o)+x*(-g/o)+(g*T-v*y)/o,x=u):(w=(s=Vd(t)).x+(~b[0].indexOf("%")?w/100*s.width:w),x=s.y+(~(b[1]||b[0]).indexOf("%")?x/100*s.height:x)),i||!1!==i&&h.smooth?(y=w-f,T=x-d,h.xOffset=c+(y*_+T*g)-y,h.yOffset=p+(y*m+T*v)-T):h.xOffset=h.yOffset=0,h.xOrigin=w,h.yOrigin=x,h.smooth=!!i,h.origin=e,h.originIsAbsolute=!!r,t.style[pr]="0px 0px",a&&(Yd(a,h,"xOrigin",f,w),Yd(a,h,"yOrigin",d,x),Yd(a,h,"xOffset",c,h.xOffset),Yd(a,h,"yOffset",p,h.yOffset)),t.setAttribute("data-svg-origin",w+" "+x)}function oe(t,e,r){var i=Ya(e);return ia(parseFloat(e)+parseFloat(_d(t,"x",r+"px",i)))+i}function ve(t,e,i,n,a){var s,o,u=360,h=r(a),l=parseFloat(a)*(h&&~a.indexOf("rad")?sr:1)-n,f=n+l+"deg";return h&&("short"===(s=a.split("_")[1])&&(l%=u)!==l%180&&(l+=l<0?u:-u),"cw"===s&&l<0?l=(l+36e9)%u-~~(l/u)*u:"ccw"===s&&0<l&&(l=(l-36e9)%u-~~(l/u)*u)),t._pt=o=new _e(t._pt,e,i,n,l,wd),o.e=f,o.u="deg",t._props.push(i),o}function we(t,e){for(var r in e)t[r]=e[r];return t}function xe(t,e,r){var i,n,a,s,o,u,h,l=we({},r._gsap),f=r.style;for(n in l.svg?(a=r.getAttribute("transform"),r.setAttribute("transform",""),f[cr]=e,i=Or(r,1),Xd(r,cr),r.setAttribute("transform",a)):(a=getComputedStyle(r)[cr],f[cr]=e,i=Or(r,1),f[cr]=a),ar)(a=l[n])!==(s=i[n])&&"perspective,force3D,transformOrigin,svgOrigin".indexOf(n)<0&&(o=Ya(a)!==(h=Ya(s))?_d(r,n,a,h):parseFloat(a),u=parseFloat(s),t._pt=new _e(t._pt,i,n,o,u-o,vd),t._pt.u=h||0,t._props.push(n));we(i,l)}var Ee,De,Re,Fe,Le,Ie,Be,Ye,qe=Lt.Power0,Ve=Lt.Power1,Ue=Lt.Power2,Xe=Lt.Power3,Ne=Lt.Power4,Ge=Lt.Linear,We=Lt.Quad,Qe=Lt.Cubic,Ke=Lt.Quart,Je=Lt.Quint,He=Lt.Strong,$e=Lt.Elastic,Ze=Lt.Back,tr=Lt.SteppedEase,er=Lt.Bounce,rr=Lt.Sine,ir=Lt.Expo,nr=Lt.Circ,ar={},sr=180/Math.PI,or=Math.PI/180,ur=Math.atan2,hr=/([A-Z])/g,lr=/(left|right|width|margin|padding|x)/i,fr=/[\s,\(]\S/,dr={autoAlpha:"opacity,visibility",scale:"scaleX,scaleY",alpha:"opacity"},cr="transform",pr=cr+"Origin",_r="O,Moz,ms,Ms,Webkit".split(","),mr=function _checkPropPrefix(t,e,r){var i=(e||Le).style,n=5;if(t in i&&!r)return t;for(t=t.charAt(0).toUpperCase()+t.substr(1);n--&&!(_r[n]+t in i););return n<0?null:(3===n?"ms":0<=n?_r[n]:"")+t},gr={deg:1,rad:1,turn:1},vr={grid:1,flex:1},yr=function _get(t,e,r,i){var n;return Fe||Sd(),e in dr&&"transform"!==e&&~(e=dr[e]).indexOf(",")&&(e=e.split(",")[0]),ar[e]&&"transform"!==e?(n=Or(t,i),n="transformOrigin"!==e?n[e]:n.svg?n.origin:kr(Pd(t,pr))+" "+n.zOrigin+"px"):(n=t.style[e])&&"auto"!==n&&!i&&!~(n+"").indexOf("calc(")||(n=br[e]&&br[e](t,e,r)||Pd(t,e)||ga(t,e)||("opacity"===e?1:0)),r&&!~(n+"").trim().indexOf(" ")?_d(t,e,n,r)+r:n},Tr={top:"0%",bottom:"100%",left:"0%",right:"100%",center:"50%"},br={clearProps:function clearProps(t,e,r,i,n){if("isFromStart"!==n.data){var a=t._pt=new _e(t._pt,e,r,0,0,ee);return a.u=i,a.pr=-10,a.tween=n,t._props.push(r),1}}},wr=[1,0,0,1,0,0],xr={},Or=function _parseTransform(t,e){var r=t._gsap||new Vt(t);if("x"in r&&!e&&!r.uncache)return r;var i,n,a,s,o,u,h,l,f,d,c,p,_,m,g,v,y,T,b,w,x,O,k,M,P,C,A,S,z,E,D,R,F=t.style,L=r.scaleX<0,I="deg",B=getComputedStyle(t),Y=Pd(t,pr)||"0";return i=n=a=u=h=l=f=d=c=0,s=o=1,r.svg=!(!t.getCTM||!Wd(t)),B.translate&&("none"===B.translate&&"none"===B.scale&&"none"===B.rotate||(F[cr]=("none"!==B.translate?"translate3d("+(B.translate+" 0 0").split(" ").slice(0,3).join(", ")+") ":"")+("none"!==B.rotate?"rotate("+B.rotate+") ":"")+("none"!==B.scale?"scale("+B.scale.split(" ").join(",")+") ":"")+("none"!==B[cr]?B[cr]:"")),F.scale=F.rotate=F.translate="none"),m=ke(t,r.svg),r.svg&&(M=r.uncache?(P=t.getBBox(),Y=r.xOrigin-P.x+"px "+(r.yOrigin-P.y)+"px",""):!e&&t.getAttribute("data-svg-origin"),le(t,M||Y,!!M||r.originIsAbsolute,!1!==r.smooth,m)),p=r.xOrigin||0,_=r.yOrigin||0,m!==wr&&(T=m[0],b=m[1],w=m[2],x=m[3],i=O=m[4],n=k=m[5],6===m.length?(s=Math.sqrt(T*T+b*b),o=Math.sqrt(x*x+w*w),u=T||b?ur(b,T)*sr:0,(f=w||x?ur(w,x)*sr+u:0)&&(o*=Math.abs(Math.cos(f*or))),r.svg&&(i-=p-(p*T+_*w),n-=_-(p*b+_*x))):(R=m[6],E=m[7],A=m[8],S=m[9],z=m[10],D=m[11],i=m[12],n=m[13],a=m[14],h=(g=ur(R,z))*sr,g&&(M=O*(v=Math.cos(-g))+A*(y=Math.sin(-g)),P=k*v+S*y,C=R*v+z*y,A=O*-y+A*v,S=k*-y+S*v,z=R*-y+z*v,D=E*-y+D*v,O=M,k=P,R=C),l=(g=ur(-w,z))*sr,g&&(v=Math.cos(-g),D=x*(y=Math.sin(-g))+D*v,T=M=T*v-A*y,b=P=b*v-S*y,w=C=w*v-z*y),u=(g=ur(b,T))*sr,g&&(M=T*(v=Math.cos(g))+b*(y=Math.sin(g)),P=O*v+k*y,b=b*v-T*y,k=k*v-O*y,T=M,O=P),h&&359.9<Math.abs(h)+Math.abs(u)&&(h=u=0,l=180-l),s=ia(Math.sqrt(T*T+b*b+w*w)),o=ia(Math.sqrt(k*k+R*R)),g=ur(O,k),f=2e-4<Math.abs(g)?g*sr:0,c=D?1/(D<0?-D:D):0),r.svg&&(M=t.getAttribute("transform"),r.forceCSS=t.setAttribute("transform","")||!ie(Pd(t,cr)),M&&t.setAttribute("transform",M))),90<Math.abs(f)&&Math.abs(f)<270&&(L?(s*=-1,f+=u<=0?180:-180,u+=u<=0?180:-180):(o*=-1,f+=f<=0?180:-180)),e=e||r.uncache,r.x=i-((r.xPercent=i&&(!e&&r.xPercent||(Math.round(t.offsetWidth/2)===Math.round(-i)?-50:0)))?t.offsetWidth*r.xPercent/100:0)+"px",r.y=n-((r.yPercent=n&&(!e&&r.yPercent||(Math.round(t.offsetHeight/2)===Math.round(-n)?-50:0)))?t.offsetHeight*r.yPercent/100:0)+"px",r.z=a+"px",r.scaleX=ia(s),r.scaleY=ia(o),r.rotation=ia(u)+I,r.rotationX=ia(h)+I,r.rotationY=ia(l)+I,r.skewX=f+I,r.skewY=d+I,r.transformPerspective=c+"px",(r.zOrigin=parseFloat(Y.split(" ")[2])||!e&&r.zOrigin||0)&&(F[pr]=kr(Y)),r.xOffset=r.yOffset=0,r.force3D=q.force3D,r.renderTransform=r.svg?zr:Ye?Sr:Mr,r.uncache=0,r},kr=function _firstTwoOnly(t){return(t=t.split(" "))[0]+" "+t[1]},Mr=function _renderNon3DTransforms(t,e){e.z="0px",e.rotationY=e.rotationX="0deg",e.force3D=0,Sr(t,e)},Pr="0deg",Cr="0px",Ar=") ",Sr=function _renderCSSTransforms(t,e){var r=e||this,i=r.xPercent,n=r.yPercent,a=r.x,s=r.y,o=r.z,u=r.rotation,h=r.rotationY,l=r.rotationX,f=r.skewX,d=r.skewY,c=r.scaleX,p=r.scaleY,_=r.transformPerspective,m=r.force3D,g=r.target,v=r.zOrigin,y="",T="auto"===m&&t&&1!==t||!0===m;if(v&&(l!==Pr||h!==Pr)){var b,w=parseFloat(h)*or,x=Math.sin(w),O=Math.cos(w);w=parseFloat(l)*or,b=Math.cos(w),a=oe(g,a,x*b*-v),s=oe(g,s,-Math.sin(w)*-v),o=oe(g,o,O*b*-v+v)}_!==Cr&&(y+="perspective("+_+Ar),(i||n)&&(y+="translate("+i+"%, "+n+"%) "),!T&&a===Cr&&s===Cr&&o===Cr||(y+=o!==Cr||T?"translate3d("+a+", "+s+", "+o+") ":"translate("+a+", "+s+Ar),u!==Pr&&(y+="rotate("+u+Ar),h!==Pr&&(y+="rotateY("+h+Ar),l!==Pr&&(y+="rotateX("+l+Ar),f===Pr&&d===Pr||(y+="skew("+f+", "+d+Ar),1===c&&1===p||(y+="scale("+c+", "+p+Ar),g.style[cr]=y||"translate(0, 0)"},zr=function _renderSVGTransforms(t,e){var r,i,n,a,s,o=e||this,u=o.xPercent,h=o.yPercent,l=o.x,f=o.y,d=o.rotation,c=o.skewX,p=o.skewY,_=o.scaleX,m=o.scaleY,g=o.target,v=o.xOrigin,y=o.yOrigin,T=o.xOffset,b=o.yOffset,w=o.forceCSS,x=parseFloat(l),O=parseFloat(f);d=parseFloat(d),c=parseFloat(c),(p=parseFloat(p))&&(c+=p=parseFloat(p),d+=p),d||c?(d*=or,c*=or,r=Math.cos(d)*_,i=Math.sin(d)*_,n=Math.sin(d-c)*-m,a=Math.cos(d-c)*m,c&&(p*=or,s=Math.tan(c-p),n*=s=Math.sqrt(1+s*s),a*=s,p&&(s=Math.tan(p),r*=s=Math.sqrt(1+s*s),i*=s)),r=ia(r),i=ia(i),n=ia(n),a=ia(a)):(r=_,a=m,i=n=0),(x&&!~(l+"").indexOf("px")||O&&!~(f+"").indexOf("px"))&&(x=_d(g,"x",l,"px"),O=_d(g,"y",f,"px")),(v||y||T||b)&&(x=ia(x+v-(v*r+y*n)+T),O=ia(O+y-(v*i+y*a)+b)),(u||h)&&(s=g.getBBox(),x=ia(x+u/100*s.width),O=ia(O+h/100*s.height)),s="matrix("+r+","+i+","+n+","+a+","+x+","+O+")",g.setAttribute("transform",s),w&&(g.style[cr]=s)};ha("padding,margin,Width,Radius",function(e,r){var t="Right",i="Bottom",n="Left",o=(r<3?["Top",t,i,n]:["Top"+n,"Top"+t,i+t,i+n]).map(function(t){return r<2?e+t:"border"+t+e});br[1<r?"border"+e:e]=function(e,t,r,i,n){var a,s;if(arguments.length<4)return a=o.map(function(t){return yr(e,t,r)}),5===(s=a.join(" ")).split(a[0]).length?a[0]:s;a=(i+"").split(" "),s={},o.forEach(function(t,e){return s[t]=a[e]=a[e]||a[(e-1)/2|0]}),e.init(t,s,n)}});var Er,Dr,Rr,Fr={name:"css",register:Sd,targetTest:function targetTest(t){return t.style&&t.nodeType},init:function init(t,e,i,n,a){var s,o,u,h,l,f,d,c,p,_,m,g,v,y,T,b,w=this._props,x=t.style,O=i.vars.startAt;for(d in Fe||Sd(),this.styles=this.styles||Md(t),b=this.styles.props,this.tween=i,e)if("autoRound"!==d&&(o=e[d],!pt[d]||!ac(d,e,i,n,t,a)))if(l=typeof o,f=br[d],"function"===l&&(l=typeof(o=o.call(i,n,t,a))),"string"===l&&~o.indexOf("random(")&&(o=ob(o)),f)f(this,t,d,o,i)&&(T=1);else if("--"===d.substr(0,2))s=(getComputedStyle(t).getPropertyValue(d)+"").trim(),o+="",Et.lastIndex=0,Et.test(s)||(c=Ya(s),p=Ya(o)),p?c!==p&&(s=_d(t,d,s,p)+p):c&&(o+=c),this.add(x,"setProperty",s,o,n,a,0,0,d),w.push(d),b.push(d,0,x[d]);else if("undefined"!==l){if(O&&d in O?(s="function"==typeof O[d]?O[d].call(i,n,t,a):O[d],r(s)&&~s.indexOf("random(")&&(s=ob(s)),Ya(s+"")||"auto"===s||(s+=q.units[d]||Ya(yr(t,d))||""),"="===(s+"").charAt(1)&&(s=yr(t,d))):s=yr(t,d),h=parseFloat(s),(_="string"===l&&"="===o.charAt(1)&&o.substr(0,2))&&(o=o.substr(2)),u=parseFloat(o),d in dr&&("autoAlpha"===d&&(1===h&&"hidden"===yr(t,"visibility")&&u&&(h=0),b.push("visibility",0,x.visibility),Yd(this,x,"visibility",h?"inherit":"hidden",u?"inherit":"hidden",!u)),"scale"!==d&&"transform"!==d&&~(d=dr[d]).indexOf(",")&&(d=d.split(",")[0])),m=d in ar)if(this.styles.save(d),g||((v=t._gsap).renderTransform&&!e.parseTransform||Or(t,e.parseTransform),y=!1!==e.smoothOrigin&&v.smooth,(g=this._pt=new _e(this._pt,x,cr,0,1,v.renderTransform,v,0,-1)).dep=1),"scale"===d)this._pt=new _e(this._pt,v,"scaleY",v.scaleY,(_?ka(v.scaleY,_+u):u)-v.scaleY||0,vd),this._pt.u=0,w.push("scaleY",d),d+="X";else{if("transformOrigin"===d){b.push(pr,0,x[pr]),o=de(o),v.svg?le(t,o,0,y,0,this):((p=parseFloat(o.split(" ")[2])||0)!==v.zOrigin&&Yd(this,v,"zOrigin",v.zOrigin,p),Yd(this,x,d,kr(s),kr(o)));continue}if("svgOrigin"===d){le(t,o,1,y,0,this);continue}if(d in xr){ve(this,v,d,h,_?ka(h,_+o):o);continue}if("smoothOrigin"===d){Yd(this,v,"smooth",v.smooth,o);continue}if("force3D"===d){v[d]=o;continue}if("transform"===d){xe(this,o,t);continue}}else d in x||(d=mr(d)||d);if(m||(u||0===u)&&(h||0===h)&&!fr.test(o)&&d in x)u=u||0,(c=(s+"").substr((h+"").length))!==(p=Ya(o)||(d in q.units?q.units[d]:c))&&(h=_d(t,d,s,p)),this._pt=new _e(this._pt,m?v:x,d,h,(_?ka(h,_+u):u)-h,m||"px"!==p&&"zIndex"!==d||!1===e.autoRound?vd:yd),this._pt.u=p||0,c!==p&&"%"!==p&&(this._pt.b=s,this._pt.r=xd);else if(d in x)be.call(this,t,d,s,_?_+o:o);else if(d in t)this.add(t,d,s||t[d],_?_+o:o,n,a);else if("parseTransform"!==d){Q(d,o);continue}m||(d in x?b.push(d,0,x[d]):b.push(d,1,s||t[d])),w.push(d)}T&&pe(this)},render:function render(t,e){if(e.tween._time||!Be())for(var r=e._pt;r;)r.r(t,r.d),r=r._next;else e.styles.revert()},get:yr,aliases:dr,getSetter:function getSetter(t,e,r){var i=dr[e];return i&&i.indexOf(",")<0&&(e=i),e in ar&&e!==pr&&(t._gsap.x||yr(t,"x"))?r&&Ie===r?"scale"===e?Ed:Dd:(Ie=r||{})&&("scale"===e?Fd:Gd):t.style&&!u(t.style[e])?Bd:~e.indexOf("-")?Cd:ne(t,e)},core:{_removeProperty:Xd,_getMatrix:ke}};ze.utils.checkPrefix=mr,ze.core.getStyleSaver=Md,Rr=ha((Er="x,y,z,scale,scaleX,scaleY,xPercent,yPercent")+","+(Dr="rotation,rotationX,rotationY,skewX,skewY")+",transform,transformOrigin,svgOrigin,force3D,smoothOrigin,transformPerspective",function(t){ar[t]=1}),ha(Dr,function(t){q.units[t]="deg",xr[t]=1}),dr[Rr[13]]=Er+","+Dr,ha("0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY",function(t){var e=t.split(":");dr[e[1]]=Rr[e[0]]}),ha("x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective",function(t){q.units[t]="px"}),ze.registerPlugin(Fr);var Lr=ze.registerPlugin(Fr)||ze,Ir=Lr.core.Tween;e.Back=Ze,e.Bounce=er,e.CSSPlugin=Fr,e.Circ=nr,e.Cubic=Qe,e.Elastic=$e,e.Expo=ir,e.Linear=Ge,e.Power0=qe,e.Power1=Ve,e.Power2=Ue,e.Power3=Xe,e.Power4=Ne,e.Quad=We,e.Quart=Ke,e.Quint=Je,e.Sine=rr,e.SteppedEase=tr,e.Strong=He,e.TimelineLite=Xt,e.TimelineMax=Xt,e.TweenLite=$t,e.TweenMax=Ir,e.default=Lr,e.gsap=Lr;if (typeof(window)==="undefined"||window!==e){Object.defineProperty(e,"__esModule",{value:!0})} else {delete e.default}});
+
+</script>
+</head>
+<body>
+<main id="stage" data-composition-id="anchoring-v5" data-width="1080" data-height="1920" data-duration="60" data-fps="60">
+<canvas id="cinemaCanvas" width="1080" height="1920"></canvas>
+    <div class="editorial-frame"></div>
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+
+    <div class="hud-top">
+      <span class="series-mark">1分钟心理学</span><span class="clock" id="tc">00:00.0</span>
+      <span class="beat-rack">
+        <span>REPRISE</span>
+        <span class="b-led" id="bl0"></span>
+        <span class="b-led" id="bl1"></span>
+        <span class="b-led" id="bl2"></span>
+        <span class="b-led" id="bl3"></span>
+      </span>
+    </div>
+
+    <div class="text-layer">
+      
+      <div class="copy-block top-zone" id="c1">
+        <div class="eyebrow">原价参照  /  PRICE TAG</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c1-m">先看见原价 ¥2,999</span></span>
+          <span class="mask-line"><span class="mask-inner c1-m">再看 ¥999，<span class="hl hl-gold" id="hl1">划算吗？</span></span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b1">
+        <div class="punch-pill">
+          <span class="p-tag">把原价遮住</span>
+          <div class="p-main">只看 ¥999，你还觉得便宜吗？</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b2">
+        <div class="punch-pill red">
+          <span class="p-tag red">价格参照</span>
+          <div class="p-main">先出现的标价，成了你的参照。</div>
+        </div>
+      </div>
+
+      
+      <div class="copy-block top-zone" id="c2">
+        <div class="eyebrow red">TVERSKY &amp; KAHNEMAN  /  1974</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c2-m">两组人，看到<span class="hl hl-red" id="hl2">不同数字</span></span></span>
+          <span class="mask-line"><span class="mask-inner c2-m">却要猜同一个比例</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="punch-pill">
+          <span class="p-tag">转盘给的数字 · 10 / 65</span>
+          <div class="p-main">联合国里，非洲国家占多少？<br>先比高低，再估比例。</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="punch-pill red">
+          <span class="p-tag red">两组估计的中位数</span>
+          <div class="p-main">同一道题，相差 <span class="c-gold">20 个百分点</span>。</div>
+        </div>
+      </div>
+
+      
+      <div class="copy-block top-zone" id="c3">
+        <div class="eyebrow red">ANCHORING EFFECT</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c3-m">这就是<span class="hl hl-red" id="hl3">锚定效应</span></span></span>
+          <span class="mask-line"><span class="mask-inner c3-m">起点拉偏了判断</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b">
+        <div class="punch-pill red">
+          <span class="p-tag red">判断会被起点牵引</span>
+          <div class="p-main">哪怕那个数字和问题无关。</div>
+        </div>
+      </div>
+
+      
+      <div class="copy-block top-zone" id="c4">
+        <div class="eyebrow red">IN EVERYDAY LIFE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c4-m">生活里的<span class="hl hl-red" id="hl4">三个数字锚</span></span></span>
+          <span class="mask-line"><span class="mask-inner c4-m">谁先替你定了起点？</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4v1">
+        <div class="punch-pill">
+          <span class="p-tag">咖啡价目表</span>
+          <div class="p-main">先看 ¥37，¥34 就显得便宜。</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4v2">
+        <div class="punch-pill red">
+          <span class="p-tag red">看房顺序</span>
+          <div class="p-main">先看 500 万，480 万就像折扣。</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4v3">
+        <div class="punch-pill">
+          <span class="p-tag">谈薪的第一份报价</span>
+          <div class="p-main">后面的议价，可能围着第一个数转。</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4v4">
+        <div class="punch-pill red">
+          <span class="p-tag red">原来的数字</span>
+          <div class="p-main">它一直在拉着你的判断。</div>
+        </div>
+      </div>
+
+      
+      <div class="copy-block top-zone" id="c5">
+        <div class="eyebrow cyan">RESET THE REFERENCE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c5-m">先把<span class="hl hl-cyan" id="hl5">估价的尺</span></span></span>
+          <span class="mask-line"><span class="mask-inner c5-m">拿回自己手里</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="punch-pill cyan">
+          <span class="p-tag cyan">第一步 · 先定预算</span>
+          <div class="p-main">看标价前，先写下你愿意出多少。</div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="punch-pill">
+          <span class="p-tag">第二步 · 换个参照</span>
+          <div class="p-main">找同款、同条件的实际成交价。</div>
+        </div>
+      </div>
+
+      
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif">
+          <span class="mask-line"><span class="mask-inner c6-m">先找依据，</span></span>
+          <span class="mask-line"><span class="mask-inner c6-m">再给<span class="hl hl-gold" id="hl6">数字。</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">锚定效应  /  ANCHORING EFFECT</div>
+      </div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+<div id="guides" aria-hidden="true"><div class="bottom-guide">底部遮挡参考 · 470 px</div><div class="right-guide">右侧遮挡参考 · 135 px</div></div>
+  <div id="startOverlay">
+    <header class="cover-rule">1分钟心理学 <span>ANCHORING EFFECT</span></header>
+    <div class="cover-gauge" aria-hidden="true"></div>
+    <h1 class="cover-title">锚定效应</h1>
+    <p class="cover-copy">划掉的原价，会留在你的判断里。</p>
+    <button id="begin">播放 60 秒</button>
+    <p id="status" aria-live="polite">《沉没成本》配乐改编</p>
+  </div>
+</main>
+<div class="controls" aria-label="播放控制">
+  <div class="scrub"><input type="range" id="time" min="0" max="60" step=".01" value="0" disabled aria-label="播放位置"><output id="timeText" for="time">00:00.0</output></div>
+  <div class="buttons"><button id="pause" disabled>暂停</button><button id="replay" disabled>重播</button><button id="sound" aria-pressed="false">静音</button><button id="safe" aria-pressed="false">安全区</button></div>
+</div>
+<script id="energyMap" type="application/octet-stream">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8elZ6fdV8fdN7/dF6PM+8t417PMp7fow8/VC6fVw7uWM8OyD6Ph08PRp7fZd6PJP8d1E6vI77PpE8fZI5/dK7+RN7+lB6PlD8fdE7PxC6fU+8uAz6vQo7/0r8/Ys6fQ18Nxs7O2Q5vmI7/Z46fpt6fNi8eBV6fNH7/lD8PdK5vRT7tp36PHD4/nO6/K45fej6e2P8Od86PZt8fdk8fhq6fV58tpy7fFn7Pxm8/ho6fdh7eZQ8exC6fk68vc37/cy6vMu9N0x7fJA7flQ8vRt5/Nr7txd8O9R6ftI8vY+7vc26/Ex9OE07PRC7vhr8PKI5vGB79Zq7+9c6/xT9PVI7vU87eo39Og/6/hM8fhk8fBe5+tM8OFH7vRD6vU+8u836vAu7ecm8u0h6fce7/Iq7u5i5uqK79yC6vFt6vRe8OxT5+1G7Ns78Oo36PZA7+1J6+1m5umN7t+P5/J/6vRy7+1m5u5a7thN7+1F6fhN8u1V6+tP6uBG8eJM6fNV7u9R8OlG5ug879g07uws6fIl8ugi6eky39Nzs8KrzseQ67Z9yIF4x4Fx0ntr3otg5oxc9Zdt+Jlq/IVV+pZL935E9pJC8Xs+8ZA47nwx8ZQo8Jcl95Qi95wd+nYi+Yxa9H6l8Yy36oib6pGD6nd17o9q7pZc9o1R95RZ+nNm+Ylh9nVM9YlB728774027X0x8JQp8JUl94gb95Me+nEZ+Ykl9nJT845o64KD6pd/6Ixh7JlG7ZY89Ikz9ZMw+XAq+Yc19XBB8od/6nuU6oyI6H597JFu7ZNi9IlT9ZJK+XJG+IhX9XBY84pk7IqI66aZ6Jd26qNU6aND8JU48KI29Xky9o5A9HxT84xb7H6P6Zud4o2D46Bp5Jte7JJT7phJ9HY+9YxA83hR8o5h63uU56PR3qHM36W14J2m6Jqa65mM8nl3845t8XeC8I2B6nhv6o9m53dr6Y5k6IVU75VI8Js99XE29okw9nAn9oYk8G0s74lI6Xl76JSV5ox/7Jtt7Jtf83ZR9ItE9XA49YY3721K7old6HeT6JCi54CW7ZeE7ppv9ntf9otP93FG9odI8XBY8Ihc6nNx6pl95KB55q9q5qpR75dF8p0+9YM29Y8z8Hc77o9I6XdM6ZKH54yd65iC65Jn84xU85VI9nU+9ok38nI/8YRS7Gxe7IaF6Heu6oyv6ZaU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TrO/t9LW27jG36if4JmI3aFz7Ztk9YFU+41T+Hpn9I5y7YBn5oVc84tW9m9e+4ZT+mo/94Ux7W4p5oIm8WQk9E0q+342/GFJ+odn64CQ36S85Jev5ZKX8ZiM9HWB9o117Gxq5oto53J253J09YRi+Glc+oZq8G136oJm5mVK5Xo79XAt+VAn+3km9lsi8noz6GBE5IBg73N98W+G9ZGN8X5474lk5mpV4X9K615A7lpJ+H1I+GZK9n5N62NQ44aR446x4Iqm7IqZ8G+I9YJ77Wdt53xc5l1X5Gl38Xlt9WJh+INr73pv5YVv339Z23xI6nY472Yx9nwu8mgp8IIr5nUv4Ic563No7nOi9KTA8Zat7puX432P3Y9/52lw6mVr9YR09XGG84x66HBk4Yp645G54ZW77JKq7n2c8oiO6muA5Xxx5F1n42t08Hx/82dy9oN47m+E6YSR42uI33ly7nBX81BG+nU69lc38ndB6F1A4npB72dO8mFx+Jxz859t7q1n44Vg3aFW6H5I62869pE69nVD9pRE6n1G45ZP6IOD5pW48KSo8YuY85mI6nh55YZu5mVf5GNa839v9mhr+IRd8Gpj6XaC44GL3oJw7HxP8Hg79nwx82Io8Hoo51wr4WQ27XBC8Gdh+IWQ84e77o+x4nuX3ICM6GV+605u93Jm+GBt9neA6mp543lh6Wpr6Hi385G584Ol9IiZ626O5nZ+6Fpw5lFk9nBp+WN9+nd18l5z7HR653aI3ZiLsoV3YERjLyxTHSRIEx1GChxVByhZAzFcAzVoDlygWqvSx+7n4Pvc7O7N6fO95/ar8uyf7fmZ8Pua9e+j7POg9OWU9vWL7/2J9/SD9Pt88Pdy+OZs8vZl9f1e+fdd7/Vb9+Be9/Nn7v1/9PiS6/y55vq97uir5/aj6vqU7vqN5feC7uF87vN66f5/8/517P5w6/Vq8uZn6fZz7ftk8fpT5/ZJ8N1D7/E96v098/g/7PpE7PFV8uVv6PV07faI7feX5PV+7txc6+5J6fpC8vVA6fhB7OxA8eVM6PZM7/dM7vhk4fis5uiz4PSa4fiJ6vN54vVu6eZl7uVW5vZV7fRe6vNe5e9n8Nx56fN36f9s8P9b5/xC7+4z8vUu6/0r8/0t7/4z6/lD8uZT6PZn6v567vq35PW27Nyd7vKP6P6B8vhy6/lt6fJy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76Nm84iS75a06YSr6o6S6H546Y5n5nNb6o9P64dK8ZJl8Zdu9XVj9Ydz8I537JZh5ZFL5ZdA5Ik36Iwv6IEw74g08JU49X879JY78oFk7pLD5Yzp5ZDG5Hec6IyA6H5w7pJi75VY94Ji9ot+9Xl6841u63eq5ozk4H/e44y45XeW7I+G7Y519IFm9IZd9HNw83957W1u7YJ26Wt364Bh6mpQ8IRK8IQ/94A09oYu928x939D8WxF8IQ+6Itx1qnOu7Df1LW39a+V9p5586Fs7IZc6o9N83Re83N8+pRy+nVb+4pN8XJH7IdA7Gs06WYs+IQl+2Mh/X8e+WAh9H0h7WEe53lA84qo9Ijn9qjc8oOs75iV5naF4ZFy73Be9FJa+oVo921q9IVc6GhU44V663Kc7W5794JM+Fw3+Xw17l0v6Hsu7Fk27GRV+H1a+l5c+oBu8GVe6n5D6GA65nY39XUv+FEn+3so9lwq8Hw16GM1439B8HmF8oXc85ve7H+u6YqE4Wpp3oFe6llM7khM935x9WuL8oF252ht4Jia5pav5Z+N8J5d9IxC95w77oEu6I4v6W436HlU9I9Z9XJo9ZSg6omz5Jan4XWJ34N0735h9F5P+oFG9GRR739p5mZi4X9m7oS48Ijz86j07ofK7JOo4nCS3Yd/6WJx7VJu9oOI9GyK8oZ552p24X916Fpp6WBS9ntD+FY7+Xg17lks53cu6VY66F469nw5+GNk9piX6Zus4bSS3X9p3JlQ7ZlE83E9+ZY383VD7ZBe5Hhn35Bd7n6L8IDJ9J3O74Ko7Y6F5G9u34Nb7GBO71BO+H1l9mhy84Fo6HBs4Ytx6INg6Y1T9JhI9Yg+9pQ563005Yky52Y75W1A8n859GhX9Yqg6ZLG4JCu3W+L22tx63pe8WBU+HdF8lxD7nZs5mZ44W5o73aV8nS994Sy8W6c7neR5WCF4G1y7WJe8U1W+XFs+F9t9XVk6WJ44XKB6mRt7E9X+G5F+lM3+2wv71Mr6Gsq7Fg560s/+G83+Wxa+Lur68TJw62wy6mS0pl71q9u7LRj8p1d7bdv9LiI+ad/7rhg7LdL+KJB87Q26LEt9qkk97Ih6Zwe87IZ+rYd7pQf77Qd+bpA8KGv4sHu58fc6p+64r6f5cKO8ZV76rlt4r9o7qB07Lx83rpy6rBl8bp95Kah57mF871Z7JtC6LY287o09JEu6rU17rlU9ZBf67Jo57h785Vx769X5bNG86I597A56aY18K4q+bQ77ZxF7LM797VH8ZWM5bPN6bjL7paq5a+V57OC9JBx7axl5rRd9J1m86985K1076tl9L2L4bak3rmG57hm4qBU3rNG67VA7pY45bNE6bZb8pVg6K5u47C68KPd7LDL4aq37qqk87CT5ZyC67Bw9rRs7Jdt6LFm87Zv75vF3rn43cL75Z/l3rPI3rat7pSV7K2E4rF+8J+W8qmW45x/6q5+9LF96pVv6bBf9bNU8o9H6rBA8rU3+I8x7a9B7LZE+JFI8a1+5r2p77nB7L+p37iD6rxs9Ldj6Zxa67dU9rlh75pr57to779n8ZyX47vO4sDJ7Z6y5rKm4bSY8ZqL8ap35aFt8K5g9rJU6ZJZ7LF39biG7LBu5r1Z8bhL8qFE6LM77bY395k67bBB57VF9JtD8LBm4rS66LHZ6rC63ZWY5ayD8qxy6pBm56la86tb8Y5x5ql97K579JSv5arq4K3t7pnT66W44Zui8KSN9Kd954l07ql09qt66o1v56h486d68Ixm56dO76c/9ow266Mu6qIn95Up8KI55pZB9KA/8rRp2Oq+z/PZ3My/55ui7qaR7o5/9Jpp9IJa9pVk9IeA9JeF9H9s9I9d93dW9olM+XFB9oQ4+mww9oEr+mom9X0o+XYk9nQl+oA/9W6L9Irk7Y/07Y7U7HWv8IaW7myF8YR372l08oSG8G2O84R372Vl8oR87nSk74mP7Wdf8YBC72Iy8X4t8GEn8H4y8GdM7oFd7mdo64CL7G+E6YVp7mpU7IJL8W1A7oM783Q3739O84FZ73xS84dJ8IJz8JPC6obE6o+Z6W+F7oWE7WeL7pjT5qX64q363qTy4Ljr3qnk37Tm27Tq3bzg3Knk4LHf3qrW3afL26bL3KzU3qvV3bDV4azi36/h363o2a7d3aDL26PB45i84qPA6Jqr55al656g6oud7ZWd6oDB6JTx35L44Jnp4n3N6I2z53Wh64iW6XGa7Imv6Hm564yl6Xqb6ouP6HqI6op76nR564Rs6m1n6IFy6mps6IFu7Gxp6oBr7nSQ6Ziq6o7D4qC15aGL45Zu6Z1d541g6pRf6IBw65J76YaE65F56XqP6pHL5o7a54635Gub6YCM6Gh/7Htv6mNu7nx97GyM7n+F7HCH7JyX6YqF5Ztn5nlT5I9E6HFE5odJ621G6YRG73RJ64VF735l6oa165Pc5IzS54y75nin7H+W7GWD8Hpx72N18nyX8WmX9H+N8G648IXv6nzz7ILT6We37Xmf62KH73d37mRw73l47m5/7X567XGN64GT7HF76nxh72lP7HVG8mw97m0183M172RI9HVL8WJG9ZBu6+C90uDc2tbK67Sl77yI7rl4+Zhp+6tY/Ypg/JuB9Yp/85dv7nxm75xT74dA9aYy9akr+4Yj+5Qf+3kd+ZEg9HUi85Al73Q77piJ6Z/X67fT7La19ZOh95+T+H6H+JV29Hhq85Rg7n5T75ZI7ohQ8pxu8aSW9YWK9pNf+HVE+IpD83A68okr7m4q7o1G7YNY8Zha8Z9w9n1k9Y5X93NO94hM829C8oY/7ms47o1C7YlM8ZZD8ptE+Hpi9ZHC74nT7ZKs6naO7It46HFn6oxd6oVW75Vm75l5831s8pJp84mL7qSp5pyO56dl5ItR5pdI5olC7Jw+7aJF8oJf8Z5p8oFg8ZSR7Ia07JCg6HiI6Jd85otx65ph7Z1S9INO9I9q9nNt9Y5n8ICa6qTl3qPs3KnP3Ji2452o5puS74p+8JRu9Hp68Y+G7Xx47I5/6HOA6Yx553xr65Bd7JZO84ZB9JE4928y94Y5828+8oZE7G1r6Y6l4pu447ed5K1/7Zxj76VW8n5K8pdH8HpX8JJq6oFr6ote53t26Je25JzG6aGn7KGH83p39Ihq83Fa84ZS7HBj7Ip36HVz6ox054h37JZn649S8INH8YU/8Ho28Igy64Ex7Ioz6XU87Ik57HpZ8JGr7J7o7orY7ZGv7nuR8Id67Wlr7X5f6mtg64SF6neR8JB77pSN8InS7ZTb7X+x74mX7HCE7IJ26Wll64Fc629k8Yl68It394KH9oeT9XN/9IFk8G1P8H5E62I57Xou7GQs8YI/8YVN+IBI95xq7t7OueHour7M4ZOi94WG+4ts8G1d7IFQ7mdQ7Wdp+X14+3Vq/IFe+GxM9Hs87Wgz6G8v9XAo+Fkh/Hgf/F4h+Xcm714i53gy8Why8HG/9JXC736j7IuQ4ml53oFl52Bb62Na+YZn+ml3+IZ27GZh5YRw53Se53qS9INi+F5A+n4z810p7Xso6l4s6HRI9XJa+FRb+n9y82x27oFk5mJQ4nxG8Fw49Ecw+noy+Vsw9XxB6mBI5H1E7V1Q7WuX8pa87oSp7I6Q5HB/4IVr5l9X6G9R9YJR+GZc+IZl7Wde5YSI44a14Jef7IJs8HRN9Yo98G0v64Qw5mwx4oBR7npd8WxS9o9z8YWb7JOY5HWL34N67Gdq8Vxh+X5U9mNO83te6GdV4XxN62Z16nva7Zjv54PK5oep3m2X2n2H4lt45GBs8nx29WaJ9YB76mFv43pv5Fhn419a83hI91U8+nY281gu7ncr6Fou5G8u8nEs9VJD+YOK8Iyu6qui3oF52JRi55JS7W9E95I79XA88YZL425g3YZW53Vh6Xmt8Zi88H2a8YqD6Glt439c6mBQ6l1L931f+WVz+X9p7mlm54R25nZq4oZP7Y5F8Hs/9Io47Wgx6IUs5Gcy4XM78Is19HVI+IyU8IjP6pXL4Xyl3XyF7Hhz8F1g+XpU9mJZ83pz5mh433Zp6nCB6nW98YLH72uq73aR52KE4m916Vth61NV925g+Vxk+XFa7llk5nF46GBx51Ra9m5L+VI/+2wx9FEn7mol61kx5lA49W019WVW18avhMbhvLfI8qqq6omL3Zl35YVf6YFU+Y5O/ntu/JV88YRt6pRe7npP7HU++Ioy/GUp/YUl+Gkh8oYe7moc6Xcb94AY+1Yi/IRe9YC57ZXR4oa53Yuc7HqB8mJr+oRd+GVW9IBr52mE4YJ+7F1o8FJu+YWY93OS9YNi6mBA5Xs17Fgu72Mr+Xoq+1dE+3pb72Bc6YKE6XCE6Htl9n5P+VpD+3899V808H0x6mIw5XlE8mhG9Uw9+n9Y9Hqr7ZXA4YKZ24t76Gdw7VJw931l911Y9Xxn6Wh64H9z6GBo6m2F9Jqu852j8Jpy53xL4o8353Ex6HYy9og6+XFW+Ydp7nJk5oqC4Iet3Iio6omH73Bx9YRh72tS6oFI5GhE4Xxf7m1m8VZd94198JHc6KTx3IrP15m35nGd7F6F9oh19Wdo8oJt5muA3oKD52J06WJz9IFp9WBT9XxH6l4+5Xoz6Vcr6V8q93o0+VY7+nc48FlE6XyB5Ian34ej64t+73Fd9IFN8GlF7H475mg44mpO8IRg83VX+Ypi84S07JHZ33242YWP53N47F9i9nxS9WNO83pc52Jz4Hts6Wtj6mh49Idx9IxZ9I9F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</script>
+<script>
+"use strict";
+
+  const LENGTH = 60;
+  const SAMPLE_RATE = 48000;
+  const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+  const clock = t => {
+    const n = Math.floor(clamp(t, 0, LENGTH) * 10 + 1e-7);
+    return String(Math.floor(n / 600)).padStart(2, "0") + ":" +
+      String(Math.floor(n / 10) % 60).padStart(2, "0") + "." + n % 10;
+  };
+  const BEAT_DUR = 60 / 128;
+  const BAR_DUR = 4 * BEAT_DUR;
+    const canvas = document.getElementById("cinemaCanvas");
+    const ctx = canvas.getContext("2d", { alpha:false });
+    const W = 1080, H = 1920;
+    let canvasDensity=1;
+    function fitCanvas(density){
+      const rw=Math.round(W*density),rh=Math.round(H*density);
+      if(canvas.width!==rw || canvas.height!==rh){
+        canvas.width=rw;canvas.height=rh;
+      }
+      canvasDensity=rw/W;
+      ctx.setTransform(canvasDensity,0,0,rh/H,0,0);
+    }
+
+    let seed=190271;
+    const random=()=>{
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      return seed/4294967296;
+    };
+    const palette=["#F4C97A","#76E7F1","#F75676","#6FEBC7","#FFF1D9"];
+    const stars=Array.from({length:214},(_,i)=>({
+      x:(random()-.5)*1670,y:(random()-.5)*1920,z:random()*1450,
+      r:1.1+random()*2.2,col:palette[i%palette.length],ph:random()*Math.PI*2
+    }));
+
+    // 72 颗斩断重锚后磁吸重组为游标尺的青金光粒
+    const caliperShards = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      caliperShards.push({
+        a, dist: 150 + (i % 6) * 85,
+        barX: ((i / 71) - 0.5) * 760,
+        sz: 6 + (i % 4) * 3.5,
+        col: i % 2 === 0 ? "#00E5FF" : "#F4C97A"
+      });
+    }
+
+    // 矢量绘制高定极简几何“精工铁锚”
+    function drawLuxuryAnchor(x, y, size, col, glow = 26) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(4, size * 0.085);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.shadowColor = col; ctx.shadowBlur = (glow) * canvasDensity;
+
+      // 顶部圆环
+      ctx.beginPath(); ctx.arc(0, -size * 0.62, size * 0.16, 0, Math.PI * 2); ctx.stroke();
+      // 主轴
+      ctx.beginPath(); ctx.moveTo(0, -size * 0.46); ctx.lineTo(0, size * 0.68); ctx.stroke();
+      // 精密横杆
+      ctx.beginPath(); ctx.moveTo(-size * 0.36, -size * 0.18); ctx.lineTo(size * 0.36, -size * 0.18); ctx.stroke();
+      // 底部弯月锚爪
+      ctx.beginPath(); ctx.arc(0, size * 0.12, size * 0.56, Math.PI * 0.14, Math.PI * 0.86); ctx.stroke();
+      // 两侧菱形爪尖
+      const lx = Math.cos(Math.PI * 0.86) * size * 0.56, ly = size * 0.12 + Math.sin(Math.PI * 0.86) * size * 0.56;
+      const rx = Math.cos(Math.PI * 0.14) * size * 0.56, ry = size * 0.12 + Math.sin(Math.PI * 0.14) * size * 0.56;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(lx, ly, size * 0.07, 0, Math.PI * 2); ctx.arc(rx, ry, size * 0.07, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const S = {
+      bgR: 34, bgG: 24, bgB: 18,
+      camX: 0, camY: 0, camScale: 1.0,
+      starSpeed: 1.0,
+      ribbonAlpha: 0, ribbonProg: 0,
+
+      // ACT 1 (0-7.5s): 奢侈品标价牌 ¥2999 划掉 -> ¥999 -> 重锚砸弯价格地平线 -> 形变为转盘！
+      s1Alpha: 0, s1Scale: 0.9, strikeProg: 0, anchorDrop1: 0, tagToWheel: 0,
+
+      // ACT 2A (7.5-13.125s): 1974 瑞士精工幸运转盘 (10 vs 65)
+      s2aAlpha: 0, wheelSpin: 0, wheelLock: 0,
+
+      // ACT 2B (13.125-18.75s): 25% vs 45% 双仪表对比
+      s2bAlpha: 0, s2bX: 0, gauge10: 0, gauge65: 0,
+
+      // ACT 3 (18.75-30s): 副歌高潮 —— 实时 3D 空间引力锚点变形网格！
+      s3Alpha: 0, s3X: 300, s3Scale: 0.9, gravityDepth: 0, haloIris: 0,
+
+      // ACT 4 (30-41.25s): 4 大商业抛锚术横向走廊 + 32分重锚锁链蓄力
+      s4Alpha: 0, carouselPos: 0,
+      cupFocus: 0, houseReveal: 0, negoShift: 0, chainTighten: 0,
+
+      // ACT 5 (41.25-52.5s): BIG DROP 斩断锚链 -> 5A 归零游标卡尺 -> 5B 反向先抛高锚！
+      anchorBurst: 0, caliperReform: 0,
+      s5aAlpha: 0, s5aScale: 0.88, maskOrig: 0, caliperMorph: 0,
+      s5bAlpha: 0, counterLaunch: 0,
+
+      // ACT 6 (52.5-60s): 瑞士精工天象仪终章
+      s6Alpha: 0, s6HaloGrow: 0, flash: 0
+    };
+
+    function renderFrame(t,realT) {
+      const rest=realT>=40.66 && realT<41.375;
+      const low=energyAt(realT,0);
+      const kick=rest?0:Math.pow(low,1.25);
+      const snare=rest?0:energyAt(realT,2)*.90;
+      const pulseNumber=Math.max(0,Math.floor((realT+.035)/.717));
+      const beatInBar=pulseNumber%4;
+      const light=rest?"":realT>=41.375?"lit-c":realT>=19.136?"lit-r":"lit-g";
+      lanterns.forEach((el,i)=>{
+        const css="b-led"+(i===beatInBar && light && (kick>.38 || snare>.53)?" "+light:"");
+        if(el.className!==css)el.className=css;
+      });
+
+      const cx = 516, cy = 844;
+
+      // 1. 丝滑渐变黑金/深海底色
+      const bg = ctx.createRadialGradient(cx + S.camX * 0.25, cy + S.camY * 0.25, 40, cx, cy, 1300);
+      const boost = rest ? 0.63 : 1 + kick * 0.32;
+      bg.addColorStop(0, `rgb(${Math.min(255, Math.round(S.bgR * boost))}, ${Math.min(255, Math.round(S.bgG * boost))}, ${Math.min(255, Math.round(S.bgB * boost))})`);
+      bg.addColorStop(0.55, `rgb(${Math.round(S.bgR * 0.4)}, ${Math.round(S.bgG * 0.4)}, ${Math.round(S.bgB * 0.4)})`);
+      bg.addColorStop(1, "#04060D");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // 2. 3D 荧光穿梭微粒
+      const travel=driftDistance(realT);
+      const streak=13+S.starSpeed*15+kick*24;
+      ctx.save();ctx.globalCompositeOperation="lighter";
+      for(const st of stars){
+        const z=((st.z-travel)%1450+1450)%1450;
+        const depth=560/(560+z), tail=560/(560+z+streak);
+        const px=cx+st.x*depth, py=cy+st.y*depth;
+        const appear=Math.min(1,z/45,(1450-z)/90);
+        const a=appear*(.22+.35*depth)*(.74+.26*Math.sin(t*2.8+st.ph))*(rest?.35:1);
+        ctx.globalAlpha=a; ctx.beginPath();
+        if(streak>35 && !rest){
+          ctx.strokeStyle=st.col;ctx.lineWidth=Math.max(.8,st.r*depth);
+          ctx.moveTo(cx+st.x*tail,cy+st.y*tail);ctx.lineTo(px,py);ctx.stroke();
+        }else{
+          ctx.fillStyle=st.col;ctx.arc(px,py,Math.max(.9,st.r*depth*1.35),0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // 全局摄影机变换（随底鼓产生强弹跳微呼吸）
+      ctx.save();
+      const finalScale = S.camScale * (1 + (rest?0:kick*.020));
+      ctx.translate(cx + S.camX, cy + S.camY); ctx.scale(finalScale, finalScale); ctx.translate(-cx, -cy);
+
+      // 瑞士精工参考经纬微线
+      ctx.strokeStyle = `rgba(244, 201, 122, ${0.042 + snare * 0.025})`; ctx.lineWidth = 1;
+      for (let gx = 140; gx < W; gx += 160) {
+        ctx.beginPath(); ctx.moveTo(gx, 140); ctx.lineTo(gx, H - 140); ctx.stroke();
+      }
+
+      // ------------------------------------------
+      // ACT 1 (0s - 7.5s): 奢侈品标价牌 ¥2999 -> ¥999 -> 重锚砸弯地平线 -> 形变为圆形转盘！
+      // ------------------------------------------
+      if (S.s1Alpha > 0.01) {
+        ctx.save(); ctx.globalAlpha = S.s1Alpha;
+        ctx.translate(cx, cy); ctx.scale(S.s1Scale, S.s1Scale); ctx.translate(-cx, -cy);
+        const tw = S.tagToWheel;
+
+        // 标价牌容器（退场时边角半径从 36 平滑形变为 320 正圆，无缝衔接 Act 2A 转盘！）
+        const cw = 760 * (1 - tw * 0.24), ch = 580 * (1 + tw * 0.02);
+        const rad = 36 + tw * 260;
+        const cardG = ctx.createLinearGradient(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2);
+        cardG.addColorStop(0, "rgba(22, 20, 32, 0.90)");
+        cardG.addColorStop(1, "rgba(10, 12, 22, 0.94)");
+        ctx.fillStyle = cardG;
+        ctx.strokeStyle = tw > 0.4 ? "#00E5FF" : "#F4C97A";
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = (26) * canvasDensity;
+        ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, rad); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 顶部扫光高光条
+        if (tw < 0.5) {
+          const contentA = Math.max(0, 1 - tw * 2.2);
+          ctx.save(); ctx.globalAlpha = S.s1Alpha * contentA;
+
+          // 原价 ¥2999 + 猩红激光斜切划线
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '800 32px ui-monospace, Menlo, monospace'; ctx.fillStyle = "rgba(247,245,240,0.48)";
+          ctx.fillText("FIRST PRICE", cx, cy - 200);
+
+          ctx.font = '900 84px ui-monospace, Menlo, monospace'; ctx.fillStyle = "rgba(244,201,122,0.52)";
+          ctx.fillText("¥2,999", cx, cy - 32 - S.strikeProg*76);
+
+          // 猩红斜划删除线
+          if (S.strikeProg > 0.02) {
+            ctx.strokeStyle = "#FF3358"; ctx.lineWidth = 9; ctx.lineCap = "round";
+            ctx.shadowColor = "#FF3358"; ctx.shadowBlur = (22) * canvasDensity;
+            ctx.beginPath();
+            ctx.moveTo(cx - 180, cy - 82);
+            ctx.lineTo(cx - 180 + 360 * S.strikeProg, cy - 82 - 58 * S.strikeProg);
+            ctx.stroke(); ctx.shadowBlur = 0;
+          }
+
+          // 巨型闪耀秒杀价 ¥999
+          const pSc = 1 + kick * 0.045;
+          ctx.save(); ctx.globalAlpha*=Math.min(1,S.strikeProg*1.22);ctx.translate(cx,cy+61+(1-S.strikeProg)*24);ctx.scale(pSc,pSc);
+          const pg = ctx.createLinearGradient(-180, -40, 180, 40);
+          pg.addColorStop(0, "#FFE7B3"); pg.addColorStop(0.5, "#F4C97A"); pg.addColorStop(1, "#FF8C42");
+          ctx.font = '900 132px ui-monospace, Menlo, monospace'; ctx.fillStyle = pg;
+          ctx.fillText("¥999", 0, 0);
+          ctx.restore();
+
+          // 右上「血赚 ¥2000」浮章
+          if (S.strikeProg > 0.5) {
+            ctx.save(); ctx.translate(cx + 225, cy - 110); ctx.rotate(0.12);
+            ctx.fillStyle = "rgba(255, 51, 88, 0.24)"; ctx.strokeStyle = "#FF3358"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-105, -34, 210, 68, 16); ctx.fill(); ctx.stroke();
+            ctx.font = '900 30px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FF7591";
+            ctx.fillText("−¥2,000", 0, 0);
+            ctx.restore();
+          }
+
+          // Bar 2 (3.75s): 鎏金重锚砸落，将卡片底部的估值标尺猛然压弯！
+          if (S.anchorDrop1 > 0.02) {
+            const ad = S.anchorDrop1;
+            const bendY = cy + 185 + ad * 62;
+            ctx.strokeStyle = "#FF3358"; ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 320, cy + 185);
+            ctx.quadraticCurveTo(cx, bendY + 38 * ad, cx + 320, cy + 185);
+            ctx.stroke();
+            drawLuxuryAnchor(cx, cy + 125 + ad * 70, 66 * ad, "#FF3358", 24);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ------------------------------------------
+      // ACT 2A (7.5s - 13.125s): 1974 瑞士精工幸运转盘（特制停在 10 或 65！）
+      // ------------------------------------------
+      if (S.s2aAlpha > 0.01) {
+        ctx.save(); ctx.globalAlpha = S.s2aAlpha;
+        const R = 285 * (1 + kick * 0.025);
+
+        // 外圈 36 枚瑞士表盘刻度
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const maj = i % 3 === 0;
+          ctx.strokeStyle = maj ? "#F4C97A" : "rgba(255,255,255,0.2)";
+          ctx.lineWidth = maj ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (R + 14), cy + Math.sin(a) * (R + 14));
+          ctx.lineTo(cx + Math.cos(a) * (R + (maj ? 32 : 22)), cy + Math.sin(a) * (R + (maj ? 32 : 22)));
+          ctx.stroke();
+        }
+
+        // 旋转转盘本体（12 扇区，重点高亮 10 青色 & 65 猩红！）
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(S.wheelSpin);
+        const vals = ["65", "22", "80", "35", "10", "90", "10", "48", "65", "15", "72", "30"];
+        for (let i = 0; i < 12; i++) {
+          const a0 = (i / 12) * Math.PI * 2 - Math.PI / 2 - Math.PI / 12;
+          const a1 = a0 + (Math.PI * 2) / 12;
+          const is65 = vals[i] === "65", is10 = vals[i] === "10";
+          ctx.fillStyle = is65 ? "rgba(255, 51, 88, 0.34)" : (is10 ? "rgba(0, 229, 255, 0.28)" : (i % 2 === 0 ? "rgba(18,22,38,0.9)" : "rgba(12,15,28,0.9)"));
+          ctx.strokeStyle = is65 ? "#FF3358" : (is10 ? "#00E5FF" : "rgba(244,201,122,0.22)");
+          ctx.lineWidth = (is65 || is10) ? 3.5 : 1.5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a0, a1); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          const mid = (a0 + a1) * 0.5;
+          ctx.save();
+          ctx.rotate(mid + Math.PI / 2);
+          ctx.font = (is65 || is10) ? '900 44px ui-monospace, Menlo, monospace' : '700 30px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = is65 ? "#FF5C7E" : (is10 ? "#00E5FF" : "rgba(255,255,255,0.45)");
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(vals[i], 0, -R * 0.72);
+          ctx.restore();
+        }
+        // 中央金属轴承
+        ctx.fillStyle = "#0B0E1A"; ctx.strokeStyle = "#F4C97A"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '800 24px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#F4C97A";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("0–100", 0, 0);
+        ctx.restore();
+
+        // 顶部鎏金机械指针
+        ctx.fillStyle = "#F4C97A"; ctx.shadowColor = "#F4C97A"; ctx.shadowBlur = (18) * canvasDensity;
+        ctx.beginPath(); ctx.moveTo(cx, cy - R + 24); ctx.lineTo(cx - 22, cy - R - 34); ctx.lineTo(cx + 22, cy - R - 34); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // 锁定状态双锚徽标
+        if (S.wheelLock > 0.05) {
+          ctx.save(); ctx.globalAlpha = S.s2aAlpha * S.wheelLock;
+          ctx.font = '900 36px ui-monospace, Menlo, monospace'; ctx.textAlign = "center";
+          ctx.fillStyle = "#00E5FF"; ctx.fillText("A 组  10", cx - 205, cy + R + 27);
+          ctx.fillStyle = "#FF5C7E"; ctx.fillText("B 组  65", cx + 205, cy + R + 27);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ------------------------------------------
+      // ACT 2B (13.125s - 18.75s): 诺奖实测对比双弧表 (25% vs 45%)
+      // ------------------------------------------
+      if (S.s2bAlpha > 0.01) {
+        ctx.save(); ctx.globalAlpha = S.s2bAlpha; ctx.translate(S.s2bX, 0);
+        const drawDial = (dx, anchorTxt, pctVal, maxPct, col, sub) => {
+          const dr = 175 * (1 + kick * 0.025);
+          ctx.fillStyle = "rgba(12, 16, 28, 0.86)"; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(dx - 200, cy - 265, 400, 520, 34); ctx.fill(); ctx.stroke();
+
+          ctx.font = '800 26px ui-monospace, Menlo, monospace'; ctx.textAlign = "center";
+          ctx.fillStyle = col; ctx.fillText(anchorTxt, dx, cy - 195);
+
+          // 精密半圆/环形表盘
+          ctx.strokeStyle = "rgba(255,255,255,0.09)"; ctx.lineWidth = 18; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(dx, cy + 5, dr * 0.72, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
+
+          ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = (22) * canvasDensity;
+          const endA = Math.PI * 0.75 + Math.PI * 1.5 * (Math.min(1,pctVal)*(maxPct/100));
+          ctx.beginPath(); ctx.arc(dx, cy + 5, dr * 0.72, Math.PI * 0.75, endA); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.font = '900 76px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FFFFFF"; ctx.textBaseline = "middle";
+          ctx.fillText(Math.round(Math.min(1,Math.max(0,pctVal))*maxPct) + "%", dx, cy + 8);
+          ctx.font = '700 28px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "rgba(247,245,240,0.72)";
+          ctx.fillText(sub, dx, cy + 190);
+        };
+
+        drawDial(298, "A 组 · 先见 10", S.gauge10, 25, "#53E3EA", "估计中位数");
+        drawDial(738, "B 组 · 先见 65", S.gauge65, 45, "#FF688A", "估计中位数");
+        ctx.restore();
+      }
+
+      // ------------------------------------------
+      // ACT 3 (18.75s - 30.00s): 副歌高潮 FLAGSHIP SHOWPIECE — 实时 3D 引力铁锚变形网格！
+      // ------------------------------------------
+      if (S.s3Alpha > 0.01) {
+        ctx.save(); ctx.globalAlpha = S.s3Alpha;
+        ctx.translate(cx + S.s3X, cy); ctx.scale(S.s3Scale, S.s3Scale);
+
+        const gd = S.gravityDepth; // 0 -> 1 空间网格随铁锚砸落实时向下弯曲！
+        const wellForce = (175 + kick * 36) * gd;
+
+        // 实时弯曲变形的 13×9 价值坐标网格（真实引力势阱公式！）
+        const cols = 12, rows = 8;
+        const gridW = 840, gridH = 540;
+        const deform = (gx, gy) => {
+          const dist = Math.hypot(gx, gy);
+          const pull = Math.exp(-Math.pow(dist / 235, 2));
+          // 向心吸引 + 视觉向下凹陷（创造强烈的立体重力井透视！）
+          const nx = gx * (1 - pull * 0.34 * gd);
+          const ny = gy * (1 - pull * 0.24 * gd) + pull * wellForce;
+          return [nx, ny, pull];
+        };
+
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        // 绘制横线
+        for (let r = 0; r <= rows; r++) {
+          const gy = (r / rows - 0.5) * gridH;
+          ctx.beginPath();
+          for (let c = 0; c <= 48; c++) {
+            const gx = (c / 48 - 0.5) * gridW;
+            const [px, py] = deform(gx, gy);
+            c === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          const isMid = r === Math.floor(rows / 2);
+          ctx.strokeStyle = isMid ? "rgba(244, 201, 122, 0.72)" : "rgba(0, 229, 255, 0.34)";
+          ctx.lineWidth = isMid ? 3.5 : 1.8;
+          ctx.stroke();
+        }
+        // 绘制纵线
+        for (let c = 0; c <= cols; c++) {
+          const gx = (c / cols - 0.5) * gridW;
+          ctx.beginPath();
+          for (let r = 0; r <= 36; r++) {
+            const gy = (r / 36 - 0.5) * gridH;
+            const [px, py] = deform(gx, gy);
+            r === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          const isMid = c === Math.floor(cols / 2);
+          ctx.strokeStyle = isMid ? "rgba(255, 51, 88, 0.72)" : "rgba(0, 229, 255, 0.28)";
+          ctx.lineWidth = isMid ? 3.5 : 1.6;
+          ctx.stroke();
+        }
+
+        // 「调整不足」虚线锁死半径 + 4 颗试图逃逸却被弹回的判断光球！
+        const limitR = 175 * (1 + kick * 0.04) + S.haloIris * 680;
+        ctx.setLineDash([14, 10]);
+        ctx.strokeStyle = "#F4C97A"; ctx.lineWidth = 3.5 + S.haloIris * 5;
+        ctx.shadowColor = "#F4C97A"; ctx.shadowBlur = (22) * canvasDensity;
+        ctx.beginPath(); ctx.arc(0, wellForce * 0.42, limitR, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (S.haloIris < 0.2) {
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2 + t * 0.85;
+            const stretch = 135 + Math.sin(t * 5 + k * 1.5) * 42;
+            const bx = Math.cos(a) * stretch, by = wellForce * 0.42 + Math.sin(a) * stretch * 0.65;
+            ctx.strokeStyle = "rgba(255, 51, 88, 0.65)"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(0, wellForce * 0.42); ctx.lineTo(bx, by); ctx.stroke();
+            ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 中心重磅精工铁锚本体（随底鼓呼吸发光！）
+        drawLuxuryAnchor(0, wellForce * 0.35 - 10, 108 * (1 + kick * 0.06), "#FF3358", 34);
+
+        ctx.font = '800 28px ui-monospace, Menlo, monospace'; ctx.textAlign = "center";
+        ctx.fillStyle = "#F4C97A"; ctx.fillText("先出现的数字", 0, -289);
+        ctx.restore();
+      }
+
+      // ------------------------------------------
+      // ACT 4 (30s - 41.25s): 4 大商业抛锚术横向滑动走廊
+      // ------------------------------------------
+      if (S.s4Alpha > 0.01) {
+        const spacing = 1040;
+        const drawPanel = (index, drawFn) => {
+          const offset = (index - S.carouselPos) * spacing;
+          const distNorm = Math.abs(index - S.carouselPos);
+          if (distNorm > 1.25) return;
+          const localA = Math.max(0, 1 - distNorm * 1.15) * S.s4Alpha;
+          const localSc = 1 - Math.min(0.18, distNorm * 0.16);
+          ctx.save(); ctx.globalAlpha = localA;
+          ctx.translate(cx + offset, cy); ctx.scale(localSc, localSc);
+          drawFn(); ctx.restore();
+        };
+
+        // Panel 0: 咖啡中/大/超大杯诱饵锚（¥30 / ¥34 / ¥37）
+        drawPanel(0, () => {
+          ctx.fillStyle = "rgba(16, 16, 28, 0.90)"; ctx.strokeStyle = "rgba(244,201,122,0.5)"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(-360, -215, 720, 430, 32); ctx.fill(); ctx.stroke();
+
+          const cups = [
+            { x: -215, w: 96, h: 120, name: "中杯", price: "¥30", hot: false },
+            { x: 0,    w: 112, h: 155, name: "大杯", price: "¥34", hot: false },
+            { x: 215,  w: 128, h: 192, name: "超大杯", price: "¥37", hot: true }
+          ];
+          cups.forEach(c => {
+            const isTarget = c.hot && S.cupFocus > 0.3;
+            ctx.save();
+            const sc = isTarget ? (1 + S.cupFocus * 0.08 + kick * 0.04) : 1;
+            ctx.translate(c.x, 85); ctx.scale(sc, sc);
+            ctx.fillStyle = isTarget ? "rgba(244, 201, 122, 0.25)" : "rgba(255,255,255,0.06)";
+            ctx.strokeStyle = isTarget ? "#F4C97A" : "rgba(255,255,255,0.32)";
+            ctx.lineWidth = isTarget ? 5 : 2.5;
+            if (isTarget) { ctx.shadowColor = "#F4C97A"; ctx.shadowBlur = (28) * canvasDensity; }
+            ctx.beginPath(); ctx.roundRect(-c.w / 2, -c.h, c.w, c.h, [10, 10, 26, 26]); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0; ctx.textAlign = "center";
+            ctx.font = '800 36px ui-monospace, Menlo, monospace'; ctx.fillStyle = isTarget ? "#F4C97A" : "#FFFFFF";
+            ctx.fillText(c.price, 0, -c.h * 0.42);
+            ctx.font = '700 28px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "rgba(255,255,255,0.75)";
+            ctx.fillText(c.name, 0, 46);
+            ctx.restore();
+          });
+          if (S.cupFocus > 0.4) {
+            ctx.font = '900 34px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = "center"; ctx.fillStyle = "#FF5C7E";
+            ctx.fillText("先看到 ¥37", 118, -150);
+          }
+        });
+
+        // Panel 1: 房产中介先看高价烂房（对比锚）
+        drawPanel(1, () => {
+          ctx.fillStyle = "rgba(18, 14, 28, 0.92)"; ctx.strokeStyle = "#FF3358"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(-360, -215, 720, 430, 32); ctx.fill(); ctx.stroke();
+
+          // 左侧：暗红歪斜烂房 ¥500万（锚点）
+          ctx.save(); ctx.translate(-175, 10); ctx.rotate(-0.04);
+          ctx.strokeStyle = "#FF3358"; ctx.fillStyle = "rgba(255,51,88,0.14)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-115, -40); ctx.lineTo(0, -130); ctx.lineTo(115, -40); ctx.lineTo(115, 95); ctx.lineTo(-115, 95); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "center"; ctx.font = '800 32px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FF7591";
+          ctx.fillText("先看这套", 0, -10);
+          ctx.font = '900 42px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FF3358"; ctx.fillText("¥500万", 0, 48);
+          ctx.restore();
+
+          // 右侧：普通房 ¥480万（经对比瞬间闪耀金光！）
+          const hr = S.houseReveal;
+          ctx.save(); ctx.translate(175, 10); ctx.scale(0.85 + hr * 0.2, 0.85 + hr * 0.2);
+          ctx.strokeStyle = "#F4C97A"; ctx.fillStyle = "rgba(244,201,122,0.22)"; ctx.lineWidth = 5;
+          ctx.shadowColor = "#F4C97A"; ctx.shadowBlur = (28 * hr) * canvasDensity;
+          ctx.beginPath(); ctx.moveTo(-115, -40); ctx.lineTo(0, -130); ctx.lineTo(115, -40); ctx.lineTo(115, 95); ctx.lineTo(-115, 95); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0; ctx.textAlign = "center";
+          ctx.font = '800 32px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FFFFFF"; ctx.fillText("后看这套", 0, -10);
+          ctx.font = '900 42px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#F4C97A"; ctx.fillText("¥480万", 0, 48);
+          if (hr > 0.5) {
+            ctx.font = '900 30px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#10E8A5";
+            ctx.fillText("看起来低了", 0, 140);
+          }
+          ctx.restore();
+        });
+
+        // Panel 2: 谈判先报价锁定成交带
+        drawPanel(2, () => {
+          ctx.fillStyle = "rgba(14, 18, 30, 0.92)"; ctx.strokeStyle = "#F4C97A"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(-360, -210, 720, 420, 32); ctx.fill(); ctx.stroke();
+
+          ctx.font = '800 32px ui-monospace, Menlo, monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#F4C97A";
+          ctx.fillText("报价影响议价起点", 0, -128);
+
+          // 价格标尺
+          ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 8; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-290, 15); ctx.lineTo(290, 15); ctx.stroke();
+
+          // 成交高亮区随先报价锚点向右大幅拉升！
+          const shift = -140 + S.negoShift * 240;
+          ctx.fillStyle = "rgba(244, 201, 122, 0.25)"; ctx.strokeStyle = "#F4C97A"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(shift - 110, -24, 220, 78, 18); ctx.fill(); ctx.stroke();
+
+          ctx.font = '900 40px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(S.negoShift > 0.5 ? "22K ~ 25K" : "12K ~ 15K", shift, 28);
+
+          ctx.font = '700 28px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#00E5FF";
+          ctx.fillText(S.negoShift > 0.5 ? "先听到 25K" : "先听到 15K",0,130);
+        });
+
+        // Panel 3: 重锚锁链极速收紧蓄力（32分军鼓滚奏！）
+        drawPanel(3, () => {
+          const ct = S.chainTighten;
+          const vib = ct * Math.sin(t * 62) * 7;
+          for (let k = 0; k < 5; k++) {
+            const r = (340 - k * 48) * (1 - ct * 0.42) * (1 + kick * 0.04);
+            ctx.strokeStyle = k % 2 === 0 ? "#FF3358" : "#F4C97A";
+            ctx.lineWidth = k === 4 ? 7 : 3.5;
+            ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = (24) * canvasDensity;
+            ctx.setLineDash([28, 16]);
+            ctx.beginPath(); ctx.arc(vib, 0, Math.max(55, r), t * (0.4 + ct) * (k % 2 ? -1 : 1), t * (0.4 + ct) * (k % 2 ? -1 : 1) + Math.PI * 2); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          drawLuxuryAnchor(vib, 0, 105 * (1 + ct * 0.22 + kick * 0.08), "#FF3358", 34);
+        });
+      }
+
+      // ------------------------------------------
+      // ACT 5 (41.25s - 52.50s): BIG DROP 斩断锚链 -> 5A 归零游标卡尺 -> 5B 反向先抛高锚！
+      // ------------------------------------------
+      if (S.anchorBurst > 0.01 && S.anchorBurst < 0.99) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const ref = S.caliperReform;
+        caliperShards.forEach(sh => {
+          const ex = cx + Math.cos(sh.a) * sh.dist * S.anchorBurst * 1.45;
+          const ey = cy + Math.sin(sh.a) * sh.dist * S.anchorBurst * 1.45;
+          const px = ex * (1 - ref) + (cx + sh.barX) * ref;
+          const py = ey * (1 - ref) + (cy + 80) * ref;
+          ctx.fillStyle = sh.col; ctx.globalAlpha = Math.max(0, 1 - S.anchorBurst * 0.85);
+          ctx.beginPath(); ctx.arc(px, py, sh.sz, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      // 5A: 遮住原价 + 独立估值游标尺（空间网格瞬间拉直还原！）
+      if (S.s5aAlpha > 0.01) {
+        ctx.save(); ctx.globalAlpha = S.s5aAlpha;
+        ctx.translate(cx, cy); ctx.scale(S.s5aScale, S.s5aScale); ctx.translate(-cx, -cy);
+        const mo = S.maskOrig;
+
+        // 上方：被彻底模糊/遮蔽的虚假原价标签
+        ctx.fillStyle = "rgba(14, 18, 30, 0.86)";
+        ctx.strokeStyle = mo > 0.5 ? "rgba(0, 229, 255, 0.6)" : "#FF3358"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(cx - 280, cy - 230, 560, 118, 24); ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if (mo < 0.5) {
+          ctx.font = '800 44px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FF5C7E";
+          ctx.fillText("吊牌价 ¥2,999", cx, cy - 171);
+        } else {
+          ctx.font = '800 38px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#00E5FF";
+          ctx.fillText("遮住吊牌价", cx, cy - 171);
+        }
+
+        // 下方：瑞士精工独立估值游标标尺（0 -> ¥600 真实内在价值）
+        const rY = cy + 80;
+        ctx.strokeStyle = "#00E5FF"; ctx.lineWidth = 5; ctx.shadowColor = "#00E5FF"; ctx.shadowBlur = (20) * canvasDensity;
+        ctx.beginPath(); ctx.moveTo(150, rY); ctx.lineTo(930, rY); ctx.stroke(); ctx.shadowBlur = 0;
+
+        for (let i = 0; i <= 20; i++) {
+          const tx = 150 + (i / 20) * 780;
+          const maj = i % 5 === 0;
+          ctx.strokeStyle = maj ? "#10E8A5" : "rgba(0,229,255,0.4)";
+          ctx.lineWidth = maj ? 3 : 1.5;
+          ctx.beginPath(); ctx.moveTo(tx, rY - (maj ? 22 : 10)); ctx.lineTo(tx, rY + (maj ? 22 : 10)); ctx.stroke();
+        }
+
+        // 游标指针精准锁定内在真实价值 ¥600
+        const curX = 150 + 780 * (0.77 - mo * 0.37);
+        ctx.fillStyle = "#10E8A5"; ctx.shadowColor = "#10E8A5"; ctx.shadowBlur = (24) * canvasDensity;
+        ctx.beginPath(); ctx.moveTo(curX, rY - 26); ctx.lineTo(curX - 20, rY - 64); ctx.lineTo(curX + 20, rY - 64); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.font = '900 46px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(mo > 0.5 ? "预算 ¥600 · 示例" : "当前报价 ¥999", curX, rY + 86);
+        ctx.restore();
+      }
+
+
+      if (S.s5bAlpha > 0.01) {
+        ctx.save(); ctx.globalAlpha=S.s5bAlpha;
+        const barY=cy+57, begin=158, end=900;
+        const axis = v=>begin+(v-400)*(end-begin)/600;
+        const rangeMin=axis(549), rangeMax=axis(649), asking=axis(999);
+        const track=(1-Math.exp(-4*S.counterLaunch));
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.font='600 29px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle="#7CF4DE"; ctx.fillText("同款成交样本",cx,cy-204);
+        ctx.font='500 21px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle="#d4c1a9"; ctx.fillText("示意价格",cx,cy-160);
+        ctx.strokeStyle="#15d8c39c";ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(begin,barY);ctx.lineTo(end,barY);ctx.stroke();
+        for(let value=400;value<=1000;value+=25){
+          const x=axis(value), major=value%100===0;
+          ctx.strokeStyle=major?"#97f1e2c0":"#53bba673";ctx.lineWidth=major?2.5:1.5;
+          ctx.beginPath();ctx.moveTo(x,barY-(major?18:9));ctx.lineTo(x,barY+(major?18:9));ctx.stroke();
+        }
+        ctx.save();ctx.globalAlpha*=track;ctx.strokeStyle="#79f0d8";ctx.shadowColor="#28e1c2";ctx.shadowBlur = (24) * canvasDensity;ctx.lineWidth=6;
+        ctx.beginPath();ctx.moveTo(rangeMin,barY);ctx.lineTo(rangeMin+(rangeMax-rangeMin)*track,barY);ctx.stroke();ctx.restore();
+        const samples=[[549,46.870,-125],[599,47.585,-57],[649,48.30,-125]];
+        for(const [value,cue,offsetY] of samples){
+          if(realT<cue)continue;
+          const u=Math.min(1,(realT-cue)/.35), progress=1-(1-u)**3, x=axis(value);
+          const y=barY+offsetY-(1-progress)*46;
+          ctx.save();ctx.globalAlpha*=.38+.62*progress;
+          ctx.strokeStyle="#7cf4debe"; ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+15);ctx.lineTo(x,barY);ctx.stroke();
+          ctx.fillStyle="#bafbf2";ctx.shadowColor="#0ff6cb";ctx.shadowBlur = (14) * canvasDensity;
+          ctx.beginPath();ctx.arc(x,barY,7,0,Math.PI*2);ctx.fill();
+          ctx.shadowBlur=0;ctx.fillStyle="#f2fff9";ctx.font='750 34px "Bahnschrift", Consolas, monospace';
+          ctx.fillText("¥"+value,x,y-11);ctx.restore();
+        }
+        ctx.strokeStyle="#fbb57c";ctx.lineWidth=3;ctx.setLineDash([8,9]);
+        ctx.beginPath();ctx.moveTo(asking,barY-61);ctx.lineTo(asking,barY+20);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="#fbd5a7";ctx.font='750 43px "Bahnschrift", Consolas, monospace';ctx.fillText("¥999",asking-24,barY+62);
+        ctx.font='600 24px "Microsoft YaHei", sans-serif';ctx.fillStyle="#d8b796";ctx.fillText("当前报价",asking-24,barY+103);
+        ctx.restore();
+      }
+
+      // ------------------------------------------
+      // ACT 6 (52.5s - 60s): 瑞士精工天象仪终章
+      // ------------------------------------------
+      if (S.s6Alpha > 0.01) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = S.s6Alpha * 0.52;
+        const r = 378 * (1 + Math.sin(t * 1.4) * 0.015);
+        const fg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        fg.addColorStop(0, "#F4C97A"); fg.addColorStop(0.5, "#FFFFFF"); fg.addColorStop(1, "#00E5FF");
+        ctx.strokeStyle = fg; ctx.lineWidth = 5; ctx.shadowColor = "#F4C97A"; ctx.shadowBlur = (34) * canvasDensity;
+        ctx.beginPath(); ctx.arc(cx, cy + 10, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * S.s6HaloGrow); ctx.stroke();
+
+        // 精密内圈天象刻度
+        ctx.lineWidth = 2; ctx.setLineDash([8, 16]);
+        ctx.beginPath(); ctx.arc(cx, cy + 10, r * 0.86, t * 0.15, t * 0.15 + Math.PI * 2 * S.s6HaloGrow); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // The price plate develops rotary tick marks before it becomes the wheel.
+      if(S.tagToWheel>.12 && S.s1Alpha>.014){
+        ctx.save();ctx.translate(cx,cy);
+        const k=S.tagToWheel,r=208+68*k;
+        ctx.globalAlpha=S.s1Alpha*k*.62;
+        ctx.strokeStyle="#75E9E9";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();
+        for(let j=0;j<30;j++){
+          const a=j*Math.PI/15-.70*(1-k);
+          ctx.strokeStyle=j%5?"#8cdae360":"#ffce83";
+          ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+          ctx.lineTo(Math.cos(a)*(r-(j%5?9:21)),Math.sin(a)*(r-(j%5?9:21)));ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 过场光学缎带
+      if (S.ribbonAlpha > 0.01) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = S.ribbonAlpha;
+        const rx = -200 + S.ribbonProg * 1480;
+        const rg = ctx.createLinearGradient(rx - 220, 0, rx + 220, 0);
+        rg.addColorStop(0, "rgba(244,201,122,0)"); rg.addColorStop(0.5, "rgba(244,201,122,0.48)"); rg.addColorStop(1, "rgba(0,229,255,0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.moveTo(rx - 140, 440); ctx.lineTo(rx + 260, 440); ctx.lineTo(rx + 60, 1400); ctx.lineTo(rx - 340, 1400); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for(const [when,col,width,size] of strikes){
+        const age=realT-when;
+        if(age<0||age>.57)continue;
+        const p=age/.57;
+        const r=35+(size-35)*Math.pow(p,.72);
+        ctx.strokeStyle=col;ctx.globalAlpha=.78*(1-p)**2;ctx.lineWidth=width*(1-p*.43);
+        ctx.shadowColor=col;ctx.shadowBlur = (18*(1-p)) * canvasDensity;
+        ctx.beginPath();ctx.ellipse(cx,cy,r,r*.80,-.06,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.restore();
+      ctx.restore();
+
+      if (S.flash > 0.005) {
+        const fg = ctx.createRadialGradient(cx, cy, 20, cx, cy, 1120);
+        fg.addColorStop(0, `rgba(255,250,240,${S.flash * 0.52})`);
+        fg.addColorStop(0.5, `rgba(244,201,122,${S.flash * 0.23})`);
+        fg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // ==========================================
+    // 4. 60 秒 128 BPM (32 Bars) 对齐主时间轴
+    // ==========================================
+    const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+    const b = n => n * BAR_DUR;
+
+    function punchHL(sel, atT) {
+      tl.fromTo(sel, { "--sw": 0, scale: 0.92 }, { "--sw": 1, scale: 1.07, duration: 0.36, ease: "back.out(2.2)" }, atT)
+        .to(sel, { scale: 1.0, duration: 0.28, ease: "power2.out" }, atT + 0.36);
+    }
+    function swipeRibbon(atT) {
+      tl.fromTo(S, { ribbonAlpha: 0.72, ribbonProg: 0 }, { ribbonAlpha: 0, ribbonProg: 1, duration: 0.62, ease: "power2.inOut" }, atT);
+    }
+
+
+
+    // ACT 1 (Bars 0-3 | 0.00s - 7.50s): 黄金 3 秒标价冲击！
+    tl.to(S, { s1Alpha: 1, s1Scale: 1, duration: 0.55 }, b(0))
+      .to(S, { strikeProg: 1, duration: 0.55, ease: "expo.out" }, 1.1)
+      .set("#c1", { opacity: 1 }, b(0))
+      .from("#c1 .eyebrow", { y: 16, opacity: 0, duration: 0.4 }, b(0))
+      .from(document.querySelectorAll(".c1-m")[0], { yPercent: 115, duration:.45 }, 0)
+      .from(document.querySelectorAll(".c1-m")[1], { yPercent: 115, duration:.42 }, 1.1);
+    punchHL("#hl1", 1.1);
+
+    tl.fromTo("#c1b1", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45 }, b(0) + BEAT_DUR * 2)
+      // Bar 2 (3.75s): 砸下猩红重锚 + 反转点题！
+      .to("#c1b1", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.28, ease: "power2.in" }, b(2) - 0.30)
+      .to(S, { anchorDrop1: 1, bgR: 46, bgG: 14, bgB: 24, duration: 0.50, ease: "back.out(1.6)" }, b(2))
+      .fromTo(S, { camScale: 1.05 }, { camScale: 1.0, duration: 0.44 }, b(2))
+      .fromTo("#c1b2", { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.4)" }, b(2))
+      // 矩形标价牌平滑形变为正圆转盘！
+      .to(S, { tagToWheel: 1, duration: 0.65, ease: "expo.inOut" }, b(4) - 0.65)
+      .to(["#c1", "#c1b2"], { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.38, ease: "power2.in" }, b(4) - 0.48)
+      .to(S, { s1Alpha: 0, duration: 0.22 }, b(4) - 0.16);
+    swipeRibbon(b(4) - 0.36);
+
+    // ACT 2 (Bars 4-9 | 7.50s - 18.75s): 2A 幸运转盘 -> 2B 25% vs 45% 双仪表
+    tl.to(S, { s2aAlpha: 1, bgR: 16, bgG: 26, bgB: 44, duration: 0.55 }, b(4))
+      .to(S, { wheelSpin: Math.PI * 6.0, duration: 4.1, ease: "power3.out" }, b(4) + 0.1)
+      .to(S, { wheelLock: 1, duration: 0.5 }, b(6))
+      .set("#c2", { opacity: 1 }, b(4))
+      .from("#c2 .eyebrow", { y: 16, opacity: 0, duration: 0.4 }, b(4))
+      .from(".c2-m", { yPercent: 115, duration: 0.55, stagger: BEAT_DUR }, b(4));
+    punchHL("#hl2", b(4) + BEAT_DUR);
+
+    tl.fromTo("#c2b1", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.50 }, b(4) + BEAT_DUR * 2)
+      // Bar 7 (13.125s): 切入 2B 诺奖双仪表实测！
+      .to(S, { s2aAlpha: 0, duration: 0.42 }, b(7) - 0.40)
+      .to("#c2b1", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.32, ease: "power2.in" }, b(7) - 0.34)
+      .to(S, { s2bAlpha: 1, duration: 0.45 }, b(7))
+      .to(S, { gauge10: 1, duration: .88, ease: "expo.out" }, b(7))
+      .to(S, { gauge65: 1, duration: .52, ease: "power3.out" }, b(7) + 0.25)
+      .fromTo("#c2b2", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.38 }, b(7) + .75)
+      .to(S, { s2bX: -320, s2bAlpha: 0, duration: 0.65, ease: "power3.inOut" }, b(10) - 0.48)
+      .to(["#c2", "#c2b2"], { opacity: 0, x: -50, filter: "blur(8px)", duration: 0.42, ease: "power2.in" }, b(10) - 0.48);
+
+    // ACT 3 (Bars 10-15 | 18.75s - 30.00s): 副歌高潮 —— 3D 引力铁锚变形网格！
+    tl.fromTo(S, { flash: 0.80 }, { flash: 0, duration: 0.65 }, b(10))
+      .to(S, { bgR: 46, bgG: 14, bgB: 26, s3Alpha: 1, s3X: 0, s3Scale: 1, starSpeed: 1.8, duration: 0.72, ease: "expo.out" }, b(10) - 0.10)
+      .to(S, { gravityDepth: 1, duration: 1.15, ease: "elastic.out(1, 0.55)" }, b(10) + 0.08)
+      .set("#c3", { opacity: 1 }, b(10))
+      .from("#c3 .eyebrow", { y: 16, opacity: 0, duration: 0.4 }, b(10))
+      .from(".c3-m", { yPercent: 115, duration: 0.55, stagger: BEAT_DUR }, b(10));
+    punchHL("#hl3", b(10) + BEAT_DUR);
+    tl.fromTo("#c3b", { opacity: 0, x: 50, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.52 }, b(10) + BEAT_DUR * 2)
+      .to(S, { haloIris: 1, s3Scale: 1.14, s3Alpha: 0, duration: 0.62, ease: "power3.in" }, b(16) - 0.58)
+      .to(["#c3", "#c3b"], { opacity: 0, y: -18, filter: "blur(8px)", duration: 0.40, ease: "power2.in" }, b(16) - 0.46);
+
+    // ACT 4 (Bars 16-21 | 30.00s - 41.25s): 4 大隐形抛锚术走廊 + 32分重锚锁链滚奏蓄力
+    tl.to(S, { bgR: 42, bgG: 16, bgB: 24, s4Alpha: 1, starSpeed: 1.3, duration: 0.52 }, b(16))
+      .set("#c4", { opacity: 1 }, b(16))
+      .from("#c4 .eyebrow", { y: 16, opacity: 0, duration: 0.4 }, b(16))
+      .from(".c4-m", { yPercent: 115, duration: 0.55, stagger: BEAT_DUR }, b(16));
+    punchHL("#hl4", b(16) + BEAT_DUR);
+
+    // Trap 1: 咖啡升杯
+    tl.to(S, { cupFocus: 1, duration: 1.2, ease: "back.out(1.5)" }, b(16) + 0.30)
+      .fromTo("#c4v1", { opacity: 0, x: 50, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.40 }, b(16) + 0.15)
+      .to("#c4v1", { opacity: 0, x: -50, filter: "blur(6px)", duration: 0.30, ease: "power2.in" }, b(17) + BEAT_DUR * 0.8);
+
+    // Trap 2: 先看烂房
+    tl.to(S, { carouselPos: 1, duration: 0.58, ease: "expo.inOut" }, b(17) + BEAT_DUR * 0.8)
+      .to(S, { houseReveal: 1, duration: 0.85, ease: "back.out(1.6)" }, b(17) + BEAT_DUR * 1.6)
+      .fromTo("#c4v2", { opacity: 0, x: 50, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.40 }, b(17) + BEAT_DUR * 1.1)
+      .to("#c4v2", { opacity: 0, x: -50, filter: "blur(6px)", duration: 0.30, ease: "power2.in" }, b(18) + BEAT_DUR * 1.6);
+
+    // Trap 3: 谈判先开价
+    tl.to(S, { carouselPos: 2, duration: 0.58, ease: "expo.inOut" }, b(18) + BEAT_DUR * 1.6)
+      .to(S, { negoShift: 1, duration: 1.25, ease: "expo.out" }, b(18) + BEAT_DUR * 2.1)
+      .fromTo("#c4v3", { opacity: 0, x: 50, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.40 }, b(18) + BEAT_DUR * 2.0)
+      .to("#c4v3", { opacity: 0, x: -50, filter: "blur(6px)", duration: 0.30, ease: "power2.in" }, b(20) - 0.34);
+
+    // Trap 4: 重锚锁链极速收紧 + 32分滚奏 -> 40.781s 窒息留白 1 拍！
+    tl.to(S, { carouselPos: 3, duration: 0.58, ease: "expo.inOut" }, b(20) - 0.32)
+      .to(S, { chainTighten: 1, starSpeed: 4.8, camScale: 1.10, duration: BAR_DUR * 1.72, ease: "power2.in" }, b(20))
+      .fromTo("#c4v4", { opacity: 0, x: 50, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.40 }, b(20))
+      .to(["#c4", "#c4v4"], { opacity: 0, scale: 0.92, filter: "blur(8px)", duration: 0.34, ease: "power2.in" }, b(21) + BEAT_DUR * 2.2)
+      .to(S, { s4Alpha: 0, duration: 0.14 }, b(22) - 0.14);
+
+    // ACT 5 (Bars 22-27 | 41.25s - 52.50s): BIG DROP 斩断锚链 -> 5A 归零游标尺 -> 5B 反向先抛高锚！
+    tl.fromTo(S, { flash: 1.0, anchorBurst: 0.01 }, { flash: 0, anchorBurst: 1.0, duration: 1.1, ease: "expo.out" }, b(22))
+      .to(S, { caliperReform: 1, duration: 0.78, ease: "power3.inOut" }, b(22) + 0.28)
+      .to(S, { bgR: 10, bgG: 40, bgB: 52, starSpeed: 1.6, camScale: 1.0, duration: 0.95, ease: "expo.out" }, b(22))
+      .to(S, { s5aAlpha: 1, s5aScale: 1, duration: 0.68, ease: "back.out(1.2)" }, b(22) + 0.28)
+      .to(S, { maskOrig: 1, duration: 1.2, ease: "expo.out" }, b(23))
+      .set("#c5", { opacity: 1 }, b(22))
+      .from("#c5 .eyebrow", { y: 16, opacity: 0, duration: 0.42 }, b(22))
+      .from(".c5-m", { yPercent: 115, duration: 0.58, stagger: BEAT_DUR }, b(22));
+    punchHL("#hl5", b(22) + BEAT_DUR);
+    tl.fromTo("#c5b1", { opacity: 0, y: 26, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.52 }, b(22) + BEAT_DUR * 2)
+      // Bar 25 (46.875s): 切入 5B 反向先抛高锚发射器！
+      .to("#c5b1", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.36, ease: "power2.in" }, b(25) - 0.40)
+      .to(S, { s5aAlpha: 0, duration: 0.34 }, b(25) - 0.34)
+      .fromTo(S, { flash: 0.55 }, { flash: 0, duration: 0.52 }, b(25))
+      .to(S, { s5bAlpha: 1, bgR: 15, bgG: 28, bgB: 34, duration: 0.58 }, b(25))
+      .to(S, { counterLaunch: 1, duration: 1.45, ease: "back.out(1.3)" }, b(25) + 0.2)
+      .fromTo("#c5b2", { opacity: 0, y: 26, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.52 }, b(25))
+      .to(S, { s5bAlpha: 0, camScale: 1.04, duration: 0.58, ease: "power2.in" }, b(28) - 0.58)
+      .to(["#c5", "#c5b2"], { opacity: 0, y: -20, filter: "blur(8px)", duration: 0.46, ease: "power2.in" }, b(28) - 0.50);
+
+    // ACT 6 (Bars 28-31 | 52.50s - 60.00s): 瑞士精工天象仪终章
+    tl.fromTo(S, { flash: 0.7 }, { flash: 0, duration: 0.85 }, b(28))
+      .to(S, { bgR: 26, bgG: 24, bgB: 32, starSpeed: 0.22, camScale: 1.0, s6Alpha: 1, duration: 1.05 }, b(28))
+      .to(S, { s6HaloGrow: 1, duration: 1.9, ease: "expo.out" }, b(28))
+      .set("#c6", { opacity: 1 }, b(28))
+      .from(".c6-m", { yPercent: 115, duration: 0.95, stagger: .54 }, b(28));
+    punchHL("#hl6", b(29));
+    tl.from("#c6line", { scaleX: 0, opacity: 0, duration: 0.9 }, b(29) + BEAT_DUR)
+      .from("#c6badge", { y: 18, opacity: 0, duration: 0.9 }, b(29) + BEAT_DUR * 2);
+
+    const cueMap = [
+      [0,0],[1.1,.945],[3.75,3.585],[7.5,7.655],[11.25,10.045],[13.125,13.865],
+      [18.75,19.136],[30,29.17],[32.25,31.87],[34.5,34.44],[37.5,37.79],
+      [40.78125,40.66],[41.25,41.375],[46.875,46.870],[52.5,52.872],[60,60]
+    ];
+    const musicEnergy = Uint8Array.from(atob(document.getElementById("energyMap").textContent),c=>c.charCodeAt(0));
+    const lanterns = [0,1,2,3].map(i => document.getElementById("bl"+i));
+    const filmClock = document.getElementById("tc");
+    const progressFill = document.getElementById("progressFill");
+    // Timestamp of each sound and its matching picture in the mastered 60-second edition.
+    const strikes = [
+      [.945,"#FFD796",6,650],[3.585,"#FF5275",8,770],
+      [7.655,"#75DEF3",4,640],[10.045,"#F4C97A",5,710],[13.865,"#91E9F2",7,810],
+      [14.105,"#FF6F8B",5,670],[19.136,"#FF3358",9,900],
+      [29.170,"#F4C97A",5,780],[31.870,"#FF6280",4,730],[34.440,"#F4C97A",5,750],
+      [41.375,"#FFFFFF",9,1020],[41.435,"#00E5FF",7,860],[41.490,"#F4C97A",4,760],
+      [46.870,"#F4C97A",6,860],[52.872,"#00E5FF",5,880]
+    ];
+    const driftKeys = [[0,345],[7.65,434],[13.865,665],[19.136,1042],[29.17,845],[37.79,1670],
+      [40.50,1750],[40.66,82],[41.337,82],[41.375,1770],[43.0,742],[52.872,195],[60,105]];
+    function driftDistance(t) {
+      let span=0;
+      for(let i=0;i<driftKeys.length-1;i++){
+        const [p,u]=driftKeys[i], [q,v]=driftKeys[i+1];
+        const m=Math.min(Math.max(t-p,0),q-p);
+        span+=m*u + .5*m*m*(v-u)/(q-p);
+        if(t<=q)break;
+      }
+      return span;
+    }
+    function energyAt(t,band) {
+      const m=Math.min(Math.max(t*120,0),musicEnergy.length/3-1);
+      const a=Math.floor(m), b=Math.min(a+1,musicEnergy.length/3-1);
+      return (musicEnergy[a*3+band]*(1-(m-a))+musicEnergy[b*3+band]*(m-a))/255;
+    }
+    function stageTime(t){
+      for(let i=1;i<cueMap.length;i++){
+        const [from,real]=cueMap[i];
+        if(t<=real){
+          const [prior,base]=cueMap[i-1];
+          return prior+(from-prior)*(t-base)/(real-base);
+        }
+      }
+      return 60;
+    }
+    let previousStageTime = 0;
+    function drawFilm(t){
+      const x=stageTime(t);
+      if (x < previousStageTime) tl.time(0, true);
+      tl.time(x, true);
+      previousStageTime = x;
+      renderFrame(x,t);
+      progressFill.style.transform="scaleX("+t/60+")";
+      filmClock.textContent=clock(t);
+    }
+
+
+  const stage = document.querySelector("#stage");
+  const overlay = document.querySelector("#startOverlay");
+  const startButton = document.querySelector("#begin");
+  const status = document.querySelector("#status");
+  const pauseButton = document.querySelector("#pause");
+  const replayButton = document.querySelector("#replay");
+  const soundButton = document.querySelector("#sound");
+  const guideButton = document.querySelector("#safe");
+  const slider = document.querySelector("#time");
+  const timeText = document.querySelector("#timeText");
+  let context, source, volume, mix, renderPromise, animation;
+  let offset = 0, started = 0, position = 0, playing = false, muted = false;
+
+  function fitStage() {
+    const reservedSpace = innerWidth < 701 && !document.body.classList.contains("exporting") ? 88 : 0;
+    const ratio = Math.min(innerWidth / 1080, (innerHeight - reservedSpace) / 1920);
+    stage.style.transform = "scale(" + Math.max(0.05, ratio) + ")";
+    stage.style.marginTop = reservedSpace ? "-" + reservedSpace + "px" : "0";
+    fitCanvas(document.body.classList.contains("exporting") ? 1 : Math.min(1,Math.max(.30,ratio*devicePixelRatio*1.13)));
+  }
+  addEventListener("resize", fitStage);
+
+  function draw(t) {
+    position = clamp(t, 0, LENGTH);
+    drawFilm(position);
+    slider.value = position;
+    timeText.value = clock(position);
+  }
+
+  function soundtrack() {
+    // Public visual-only preview: the local original soundtrack is not distributed.
+    renderPromise ??= Promise.resolve(new OfflineAudioContext(2,1,SAMPLE_RATE).createBuffer(2,SAMPLE_RATE*LENGTH,SAMPLE_RATE));
+    return renderPromise;
+  }
+
+  function cutSource() {
+    if (!source) return;
+    source.stop();
+    source.disconnect();
+    source = undefined;
+  }
+
+  function startFrom(t) {
+    cutSource();
+    offset = clamp(t, 0, LENGTH);
+    draw(offset);
+    if (offset === LENGTH) {
+      playing = false;
+      pauseButton.textContent = "继续";
+      return;
+    }
+    source = context.createBufferSource();
+    source.buffer = mix;
+    source.connect(volume);
+    started = context.currentTime + 0.025;
+    source.start(started, offset);
+  }
+
+  function tick() {
+    if (!playing) return;
+    const t = offset + Math.max(0, context.currentTime - started);
+    draw(t);
+    if (t >= LENGTH) {
+      playing = false;
+      pauseButton.textContent = "继续";
+      cutSource();
+      return;
+    }
+    animation = requestAnimationFrame(tick);
+  }
+
+  async function start() {
+    startButton.disabled = true;
+    status.textContent = "正在准备配乐…";
+    try {
+      context ??= new AudioContext({ sampleRate: SAMPLE_RATE });
+      await context.resume();
+      mix = await soundtrack();
+      volume ??= context.createGain();
+      volume.gain.value = muted ? 0 : 1;
+      volume.connect(context.destination);
+      overlay.hidden = true;
+      pauseButton.disabled = replayButton.disabled = slider.disabled = false;
+      playing = true;
+      startFrom(0);
+      tick();
+      pauseButton.focus({ preventScroll: true });
+    } catch (error) {
+      status.textContent = "音频启动失败，请在 Chrome 或 Edge 中重试。";
+      startButton.disabled = false;
+      console.error(error);
+    }
+  }
+
+  startButton.addEventListener("click", start);
+  pauseButton.addEventListener("click", async () => {
+    pauseButton.disabled = true;
+    try {
+      if (playing) {
+        playing = false;
+        cancelAnimationFrame(animation);
+        await context.suspend();
+        draw(offset + Math.max(0, context.currentTime - started));
+        pauseButton.textContent = "继续";
+      } else {
+        if (position >= LENGTH) startFrom(0);
+        await context.resume();
+        playing = true;
+        tick();
+        pauseButton.textContent = "暂停";
+      }
+    } finally {
+      pauseButton.disabled = false;
+    }
+  });
+  replayButton.addEventListener("click", async () => {
+    replayButton.disabled = true;
+    try {
+      cancelAnimationFrame(animation);
+      startFrom(0);
+      await context.resume();
+      playing = true;
+      tick();
+      pauseButton.textContent = "暂停";
+    } finally {
+      replayButton.disabled = false;
+    }
+  });
+  slider.addEventListener("input", () => {
+    startFrom(Number(slider.value));
+    if (!playing && context.state === "running") context.suspend();
+  });
+  soundButton.addEventListener("click", () => {
+    muted = !muted;
+    soundButton.textContent = muted ? "取消静音" : "静音";
+    soundButton.setAttribute("aria-pressed", String(muted));
+    if (volume) volume.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, 0.015);
+  });
+  guideButton.addEventListener("click", () => {
+    const active = stage.classList.toggle("safe");
+    guideButton.setAttribute("aria-pressed", String(active));
+  });
+
+  // 同一帧函数服务播放和逐帧导出。配乐可独立取得 48 kHz / 24-bit PCM WAV。
+  window.__renderAt = t => {
+    playing = false;
+    cancelAnimationFrame(animation);
+    cutSource();
+    overlay.hidden = true;
+    document.body.classList.add("exporting");
+    fitStage();
+    draw(t);
+  };
+  window.__renderAudio = async () => {
+    const buffer = await soundtrack();
+    const wav = new ArrayBuffer(44 + buffer.length * 6);
+    const dv = new DataView(wav);
+    const tag = (i, s) => Array.from(s).forEach((ch, n) => dv.setUint8(i + n, ch.charCodeAt(0)));
+    tag(0, "RIFF"); dv.setUint32(4, wav.byteLength - 8, true); tag(8, "WAVE");
+    tag(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+    dv.setUint16(22, 2, true); dv.setUint32(24, buffer.sampleRate, true);
+    dv.setUint32(28, buffer.sampleRate * 6, true); dv.setUint16(32, 6, true); dv.setUint16(34, 24, true);
+    tag(36, "data"); dv.setUint32(40, wav.byteLength - 44, true);
+    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    const bytes = new Uint8Array(wav);
+    for (let i = 0, j = 44; i < buffer.length; i++) {
+      const l = clamp(Math.round(left[i]*0x800000),-0x800000,0x7fffff);
+      const r = clamp(Math.round(right[i]*0x800000),-0x800000,0x7fffff);
+      bytes[j++] = l; bytes[j++] = l >> 8; bytes[j++] = l >> 16;
+      bytes[j++] = r; bytes[j++] = r >> 8; bytes[j++] = r >> 16;
+    }
+    const blocks = [];
+    for (let i = 0; i < bytes.length; i += 24576) {
+      blocks.push(String.fromCharCode(...bytes.subarray(i, i + 24576)));
+    }
+    return btoa(blocks.join(""));
+  };
+  window.__ready = true;
+  fitStage();
+  draw(0);
+</script>
+<script id="encoded-score" type="application/octet-stream"></script>
+<!--
+Audio adapted from this project's 1分钟心理学/沉没成本_2026-11-30/沉没成本.html.
+The original Web Audio instruments, harmonies, lead, and laser slice are reused.
+The score was conformed to the Anchoring Effect picture cues and mastered to 48 kHz, 24-bit FLAC.
+-->
+</body>
+</html>

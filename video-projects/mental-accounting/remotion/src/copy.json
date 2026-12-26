@@ -1,0 +1,89 @@
+{
+  "hook": {
+    "kicker": "THE LOST TICKET",
+    "head": [
+      "同样少了 <em class=\"hot\">$10</em>，",
+      "你还会买票吗？"
+    ],
+    "copy": "一场演出的门票，正好 10 美元。",
+    "detail": "走到剧院门口，你发现丢了东西。"
+  },
+  "choice": {
+    "kicker": "TVERSKY & KAHNEMAN · 1981",
+    "head": [
+      "同一场演出，",
+      "<em>两种丢法。</em>"
+    ],
+    "copy": "现在再付 10 美元，你还去看吗？",
+    "detail": "两组人分别回答其中一种情境。"
+  },
+  "result": {
+    "kicker": "THE LOST TICKET EXPERIMENT",
+    "head": [
+      "都少了 <em class=\"hot\">$10</em>。",
+      "答案差很多。"
+    ],
+    "copy": "这是仍愿意买票的人所占的比例。",
+    "detail": "丢现金组 183 人，丢票组 200 人。"
+  },
+  "mechanism": {
+    "kicker": "MENTAL ACCOUNTING",
+    "head": [
+      "心理<em>账户</em>"
+    ],
+    "copy": "大脑会按用途和来源给钱分账。",
+    "detail": "重买一张票，容易让人觉得这场演出花了 $20。"
+  },
+  "life": {
+    "kicker": "INCOME LABELS",
+    "head": [
+      "同样是 <em class=\"hot\">¥100</em>，",
+      "花起来可能不一样。"
+    ],
+    "copy": "工资和意外奖金，常被记进不同账本。",
+    "detail": "给钱贴的标签，会影响你愿意怎么花。"
+  },
+  "budget": {
+    "kicker": "BUDGETS",
+    "head": [
+      "分账，也能",
+      "<em>帮你守预算。</em>"
+    ],
+    "copy": "给房租和日常开支留出额度，花钱更有数。",
+    "detail": "如果要在不同用途之间取舍呢？"
+  },
+  "breath": {
+    "kicker": "LOOK AT THE WHOLE",
+    "head": [
+      "做决定之前，",
+      "先把账本<em>打开。</em>"
+    ],
+    "copy": "下一笔钱，还能用在哪儿？",
+    "detail": ""
+  },
+  "merge": {
+    "kicker": "TOTAL BALANCE",
+    "head": [
+      "先看<em>总账。</em>"
+    ],
+    "copy": "合起来看有多少钱，再标出已经要花的。",
+    "detail": "用途可以不同，钱来自同一个钱包。"
+  },
+  "reframe": {
+    "kicker": "TRADE-OFF",
+    "head": [
+      "再问<em>值不值。</em>"
+    ],
+    "copy": "如果这 ¥100 来自工资，<br>你还会做同一个选择吗？",
+    "detail": ""
+  },
+  "ending": {
+    "kicker": "",
+    "head": [
+      "账可以分，",
+      "<em class=\"hot\">钱要一起看。</em>"
+    ],
+    "copy": "",
+    "detail": ""
+  }
+}

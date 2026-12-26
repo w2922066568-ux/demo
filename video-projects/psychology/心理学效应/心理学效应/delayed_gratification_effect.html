@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>延迟满足 · DELAYED GRATIFICATION（60秒 132BPM 机械钟表与冷热大脑高定大片）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #05060B;
+      --ivory: #FAF8FF;
+      --muted: rgba(226, 232, 248, 0.74);
+      --gold: #FFD166;
+      --hot: #FF4D6D;
+      --cool: #00E5FF;
+      --emerald: #00F5A0;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      background: #010205;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1080x1920 电影级 9:16 竖屏舞台 */
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex-shrink: 0;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      color: var(--ivory);
+    }
+
+    #chronoCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      opacity: 0.038;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 42%, transparent 43%, rgba(2, 3, 9, 0.87) 100%);
+    }
+
+    /* 顶部极细荧光进度条 */
+    .progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #FF4D6D 0%, #FFD166 38%, #00E5FF 72%, #00F5A0 100%);
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.72);
+    }
+
+    /* 顶部精密计时 HUD（严格小红书/抖音安全区：left 64px, right 168px） */
+    .hud-top {
+      position: absolute;
+      top: 64px;
+      left: 64px;
+      right: 168px;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 0.14em;
+      color: rgba(226, 232, 248, 0.56);
+      pointer-events: none;
+    }
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-tag {
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: #FFD166;
+      font-weight: 700;
+    }
+    .hud-tag.hot     { color: #FF758F; }
+    .hud-tag.cool    { color: #66F0FF; }
+    .hud-tag.emerald { color: #00F5A0; }
+
+    .inst-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .inst-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 10, 20, 0.58);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.34);
+      transition: transform 0.05s ease, border-color 0.06s ease, color 0.06s ease, box-shadow 0.06s ease;
+    }
+    .inst-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .inst-pill.hit-g { color: #FFD166; border-color: rgba(255, 209, 102, 0.88); box-shadow: 0 0 16px rgba(255, 209, 102, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-r { color: #FF6B85; border-color: rgba(255, 77, 109, 0.88);  box-shadow: 0 0 16px rgba(255, 77, 109, 0.54);  transform: scale(1.09); }
+    .inst-pill.hit-c { color: #00E5FF; border-color: rgba(0, 229, 255, 0.88);   box-shadow: 0 0 16px rgba(0, 229, 255, 0.56);   transform: scale(1.09); }
+    .inst-pill.hit-e { color: #00F5A0; border-color: rgba(0, 245, 160, 0.88);   box-shadow: 0 0 16px rgba(0, 245, 160, 0.56);   transform: scale(1.09); }
+
+    /* ======================================================
+       严格小红书/抖音 9:16 防遮挡安全区排版系统
+       - 水平安全区: left 64px ~ right 168px (宽 848px)
+       - 顶部标题区: top 156px
+       - 中心计时器与冷热大脑舞台: cx = 486, cy = 805 (500px 纯净视觉窗)
+       - 底部大字核心卡片区: bottom 418px (y <= 1502px)
+    ====================================================== */
+    .text-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .copy-block {
+      position: absolute;
+      left: 64px;
+      right: 168px;
+      opacity: 0;
+      text-align: left;
+      will-change: transform, opacity;
+    }
+    .top-zone { top: 156px; }
+    .bottom-zone { bottom: 418px; }
+    .center-zone {
+      top: 44%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 209, 102, 0.56);
+      background: rgba(255, 209, 102, 0.11);
+      backdrop-filter: blur(14px);
+      font-family: var(--mono);
+      font-size: 21px;
+      letter-spacing: 0.20em;
+      color: #FFE49E;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .kicker.hot     { border-color: rgba(255, 77, 109, 0.58); background: rgba(255, 77, 109, 0.12); color: #FF8CA0; }
+    .kicker.cool    { border-color: rgba(0, 229, 255, 0.58);  background: rgba(0, 229, 255, 0.12);  color: #7AF2FF; }
+    .kicker.emerald { border-color: rgba(0, 245, 160, 0.58);  background: rgba(0, 245, 160, 0.12);  color: #00F5A0; }
+
+    .mask-line {
+      display: block;
+      overflow: hidden;
+      padding: 5px 0;
+    }
+    .mask-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .title {
+      font-family: var(--sans);
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: rgba(250, 248, 255, 0.90);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.76);
+    }
+    .title-serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    /* 荧光扫光重点印章 */
+    .hl-mark {
+      position: relative;
+      display: inline-block;
+      padding: 2px 20px 6px;
+      margin: 0 4px;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      border-radius: 16px;
+      vertical-align: -3px;
+      z-index: 1;
+    }
+    .hl-mark::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0 2px;
+      border-radius: 15px;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(var(--sweep, 0));
+    }
+    .hl-g::before { background: linear-gradient(110deg, #FFD166, #EB931A); box-shadow: 0 10px 34px rgba(255, 209, 102, 0.54); }
+    .hl-g         { color: #120902; text-shadow: none; }
+    .hl-r::before { background: linear-gradient(110deg, #FF4D6D, #C7143A); box-shadow: 0 10px 34px rgba(255, 77, 109, 0.54); }
+    .hl-c::before { background: linear-gradient(110deg, #00E5FF, #008AE6); box-shadow: 0 10px 34px rgba(0, 229, 255, 0.54); }
+    .hl-c         { color: #020E14; text-shadow: none; }
+    .hl-e::before { background: linear-gradient(110deg, #00F5A0, #00B57A); box-shadow: 0 10px 36px rgba(0, 245, 160, 0.54); }
+    .hl-e         { color: #02120B; text-shadow: none; }
+
+    .ul-key {
+      position: relative;
+      display: inline-block;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding-bottom: 4px;
+    }
+    .ul-key::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 6px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #FFD166, #FF4D6D);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.72);
+      transform-origin: left center;
+      transform: scaleX(var(--ul, 0));
+    }
+    .ul-key.cool::after {
+      background: linear-gradient(90deg, #00E5FF, #00F5A0);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.76);
+    }
+
+    .gold-grad { background: linear-gradient(110deg, #FFF5CC 0%, #FFD166 55%, #EB941A 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .hot-grad  { background: linear-gradient(110deg, #FFADC0 0%, #FF4D6D 55%, #CC143C 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .cool-grad { background: linear-gradient(110deg, #D4FCFF 0%, #00E5FF 52%, #008CE6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .em-grad   { background: linear-gradient(110deg, #D4FFEF 0%, #00F5A0 52%, #00BA7B 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+
+    /* ======================================================
+       大号高辨识底部核心卡片系统（专为小红书手机竖屏打造）
+    ====================================================== */
+    .focus-card {
+      width: 100%;
+      padding: 34px 40px;
+      border-radius: 30px;
+      background: rgba(10, 11, 22, 0.89);
+      border: 2px solid rgba(255, 209, 102, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 76px rgba(0, 0, 0, 0.64), 0 0 42px rgba(255, 209, 102, 0.16);
+    }
+    .focus-card.hot     { border-color: rgba(255, 77, 109, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(255, 77, 109, 0.24); }
+    .focus-card.cool    { border-color: rgba(0, 229, 255, 0.72);  box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(0, 229, 255, 0.24); }
+    .focus-card.emerald { border-color: rgba(0, 245, 160, 0.72);  box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 46px rgba(0, 245, 160, 0.24); }
+
+    .fc-mega {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .fc-sub {
+      font-size: 35px;
+      font-weight: 500;
+      line-height: 1.46;
+      color: rgba(235, 240, 252, 0.88);
+    }
+    .fc-sub strong { color: #FFD166; font-weight: 800; }
+
+    /* Act 2B +210分 斯坦福追踪数据卡 */
+    .sat-hero {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 32px 36px;
+      border-radius: 32px;
+      background: rgba(10, 18, 22, 0.91);
+      border: 2.2px solid rgba(0, 229, 255, 0.78);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 74px rgba(0, 229, 255, 0.26);
+    }
+    .sh-num {
+      font-family: var(--mono);
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFD166;
+      text-shadow: 0 0 34px rgba(255, 209, 102, 0.56);
+      flex-shrink: 0;
+    }
+    .sh-h {
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.24;
+      margin-bottom: 10px;
+    }
+    .sh-p {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: rgba(236, 242, 252, 0.86);
+    }
+
+    /* Act 4 2x2 现实四大即时满足陷阱 */
+    .trap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+    .trap-card {
+      padding: 24px 24px;
+      border-radius: 26px;
+      background: rgba(11, 11, 24, 0.88);
+      border: 2px solid rgba(255, 77, 109, 0.54);
+      backdrop-filter: blur(18px);
+      text-align: left;
+      opacity: 0;
+      transform: scale(0.84) translateY(24px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+    .trap-card.t-g { border-color: rgba(255, 209, 102, 0.56); }
+    .trap-card.t-c { border-color: rgba(0, 229, 255, 0.56); }
+    .trap-card.t-e { border-color: rgba(0, 245, 160, 0.56); }
+
+    .t-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 10px;
+      background: rgba(255, 77, 109, 0.22);
+      color: #FF8CA0;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .trap-card.t-g .t-badge { background: rgba(255, 209, 102, 0.20); color: #FFE49E; }
+    .trap-card.t-c .t-badge { background: rgba(0, 229, 255, 0.18);  color: #7AF2FF; }
+    .trap-card.t-e .t-badge { background: rgba(0, 245, 160, 0.18);  color: #00F5A0; }
+
+    .t-desc {
+      font-size: 30px;
+      font-weight: 500;
+      color: rgba(244, 248, 255, 0.90);
+      line-height: 1.38;
+    }
+    .t-desc strong { color: #FFD166; font-weight: 900; }
+
+    /* Act 5 破局标签 */
+    .rule-tag {
+      display: inline-block;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: #00E5FF;
+      color: #020E14;
+      font-family: var(--mono);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+    .rule-tag.emerald { background: #00F5A0; color: #02120B; }
+
+    .hairline {
+      width: 210px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #FFD166, #00E5FF, #00F5A0, transparent);
+      margin: 44px auto;
+    }
+    .finale-badge {
+      font-family: var(--mono);
+      font-size: 25px;
+      letter-spacing: 0.28em;
+      color: rgba(250, 248, 255, 0.88);
+    }
+
+    /* 小红书安全区参考层 */
+    #xhsGuide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    #xhsGuide.show { display: block; }
+    .guide-safe {
+      position: absolute;
+      top: 146px;
+      left: 64px;
+      right: 168px;
+      bottom: 412px;
+      border: 3px dashed rgba(0, 245, 160, 0.85);
+      background: rgba(0, 245, 160, 0.04);
+      border-radius: 20px;
+    }
+    .guide-label {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #00F5A0;
+      background: rgba(5, 6, 11, 0.88);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .guide-right {
+      position: absolute;
+      top: 760px;
+      right: 18px;
+      width: 132px;
+      height: 700px;
+      border: 2px dashed rgba(255, 77, 109, 0.82);
+      background: rgba(255, 77, 109, 0.14);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 22px;
+      color: #FF8CA0;
+      font-weight: 700;
+    }
+    .guide-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 406px;
+      border-top: 2px dashed rgba(255, 77, 109, 0.85);
+      background: rgba(255, 77, 109, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #FF8CA0;
+      font-weight: 700;
+    }
+
+    /* 启动幕布 */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 34%, rgba(255, 209, 102, 0.18), transparent 46%),
+        radial-gradient(circle at 72% 66%, rgba(0, 229, 255, 0.16), transparent 48%),
+        #05060B;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 200;
+      cursor: pointer;
+    }
+    .ov-tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.30em;
+      color: #FFD166;
+    }
+    .ov-title {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+    }
+    .ov-badge {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.48);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7AF2FF;
+      letter-spacing: 0.12em;
+    }
+    .ov-sub {
+      font-size: 14px;
+      color: rgba(226, 232, 248, 0.74);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .start-btn {
+      margin-top: 10px;
+      padding: 16px 54px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 209, 102, 0.82);
+      background: linear-gradient(120deg, rgba(255, 77, 109, 0.26), rgba(255, 209, 102, 0.26), rgba(0, 229, 255, 0.26));
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 14px 48px rgba(255, 209, 102, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 18px 56px rgba(0, 245, 160, 0.44); }
+
+    /* 控制条 */
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 150;
+    }
+    .ctrl-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(8, 10, 20, 0.84);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .ctrl-btn:hover { background: rgba(22, 28, 48, 0.95); }
+    .ctrl-btn.active { border-color: #00F5A0; color: #00F5A0; }
+  </style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <div class="ov-tag">1 MINUTE PSYCHOLOGY · 132 BPM CLOCKWORK FUTURE-PULSE &amp; CRYSTAL CHIME</div>
+    <div class="ov-title">延 迟 满 足</div>
+    <div class="ov-badge">THE STANFORD MARSHMALLOW TEST · A MINOR → C MAJOR</div>
+    <div class="ov-sub">原创 132 BPM 机械钟表未来脉冲（Clockwork Future-Pulse）编曲：精密擒纵滴答声 · 澄澈未来感和弦 · 弹性冲量 Sub · 水晶钟主音<br>1972 斯坦福棉花糖 15 分钟倒计时 × 冷热大脑拉锯战 × 认知降温与环境隔离破局 · 严格小红书安全区</div>
+    <button class="start-btn">▶ 启动 15 分钟棉花糖计时器</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="guideBtn">📐 小红书安全区：关</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="ctrl-btn" id="replayBtn">↺ 重播</button>
+    <button class="ctrl-btn" id="muteBtn">🔊 音效：开</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="chronoCanvas" width="1080" height="1920"></canvas>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- 顶部 HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <span id="tc">00:00.0 / 01:00.0 · 132 BPM</span>
+        <span class="hud-tag" id="hudPhase">TIME 01 · NOW ×1 VS WAIT ×2</span>
+      </div>
+      <span class="inst-rack">
+        <span class="inst-pill" id="ledTick"><span class="inst-dot"></span>TICK</span>
+        <span class="inst-pill" id="ledStab"><span class="inst-dot"></span>FUTURE</span>
+        <span class="inst-pill" id="ledSub"><span class="inst-dot"></span>SUB</span>
+        <span class="inst-pill" id="ledChime"><span class="inst-dot"></span>CHIME</span>
+      </span>
+    </div>
+
+    <!-- 6 幕高定文案层 -->
+    <div class="text-layer">
+
+      <!-- ACT 1 (0.000s - 9.091s | Bars 0-4): 1颗立刻吃 vs 等15分钟拿2颗钩子 -->
+      <div class="copy-block top-zone" id="c1">
+        <div class="kicker">01 // THE 15-MINUTE CHALLENGE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c1m1">立刻吃掉 <span class="hl-mark hl-r" id="hl1">1 颗棉花糖</span>，还是忍 15 分钟</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c1m2">换取双倍奖励？这道题竟能预测未来人生</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b">
+        <div class="focus-card">
+          <div class="fc-mega">拉开人生长期差距的顶级底层能力</div>
+          <div class="fc-sub">心理学称为：<span class="ul-key" id="ul1">延迟满足（Delayed Gratification）</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 2 (9.091s - 20.000s | Bars 5-10): 1972 沃尔特·米歇尔斯坦福棉花糖实验 + 14年追踪 -->
+      <div class="copy-block top-zone" id="c2">
+        <div class="kicker cool">02 // WALTER MISCHEL · STANFORD 1972</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c2m1">1972 年斯坦福心理学家对 <span class="hl-mark hl-g" id="hl2">600 名孩子</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c2m2">做了轰动世界的棉花糖测试，并追踪 14 年</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="focus-card">
+          <div class="fc-mega">2/3 的孩子不到 <span class="hot-grad">3 分钟</span> 就忍不住吃光</div>
+          <div class="fc-sub">而死守住 15 分钟拿到 2 颗糖的那批孩子，<strong>14 年后结果惊人！</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="sat-hero">
+          <div class="sh-num" id="satVal">+210</div>
+          <div>
+            <div class="sh-h">SAT 均分暴涨：<span class="cool-grad">高出整整 210 分</span>！</div>
+            <div class="sh-p">抗压能力、健康指数与长期职业成就，全面碾压即时享乐组</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 (20.000s - 29.091s | Bars 11-15): 底层解码 —— 热系统（冲动）vs 冷系统（战略） -->
+      <div class="copy-block top-zone" id="c3">
+        <div class="kicker hot">03 // HOT VS COOL SYSTEM · 冷热大脑内战</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c3m1">为什么你总管不住手？大脑里住着 <span class="hl-mark hl-r" id="hl3">两个开关</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c3m2">原始「热系统」要此刻爽，前额叶「冷系统」看未来</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b1">
+        <div class="focus-card hot">
+          <div class="fc-mega">热系统：<span class="hot-grad">0.1 秒极速接管</span>，只认眼前甜头</div>
+          <div class="fc-sub">一刷手机、一闻宵夜香味，<strong>多巴胺立刻把理智大脑按在地上摩擦</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b2">
+        <div class="focus-card cool">
+          <div class="fc-mega">颠覆真相：高手靠的根本不是 <span class="cool-grad">咬牙硬忍</span>！</div>
+          <div class="fc-sub">死盯着糖果硬扛的孩子全败了，<span class="ul-key" id="ul2">赢家都在悄悄用技巧给大脑降温</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 4 (29.091s - 40.000s | Bars 16-21): 4大现代「吃掉第一颗棉花糖」陷阱 + 39.545s 骤停！ -->
+      <div class="copy-block top-zone" id="c4">
+        <div class="kicker hot">04 // 4 MODERN MARSHMALLOW TRAPS</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c4m1">这 4 个 <span class="hl-mark hl-r" id="hl4">现代即时诱惑</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c4m2">正在悄悄掏空无数成年人的长期复利</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4b">
+        <div class="trap-grid">
+          <div class="trap-card" id="tr1">
+            <div class="t-badge">01 · 无尽短视频</div>
+            <div class="t-desc">用 15 秒廉价多巴胺逃避正事，<strong>刷完三小时只剩空虚和焦虑</strong></div>
+          </div>
+          <div class="trap-card t-g" id="tr2">
+            <div class="t-badge">02 · 超前分期购</div>
+            <div class="t-desc">透支未来半年工资买此刻爽感，<strong>被账单锁死彻底丧失选择自由</strong></div>
+          </div>
+          <div class="trap-card t-c" id="tr3">
+            <div class="t-badge">03 · 报复性熬夜</div>
+            <div class="t-desc">舍不得放下手机多玩两小时，<strong>却拿明天的精力与健康付高利贷</strong></div>
+          </div>
+          <div class="trap-card t-e" id="tr4">
+            <div class="t-badge">04 · 急功近利病</div>
+            <div class="t-desc">干三天没爆单、练一周没见效，<strong>立刻放弃永远吃不到复利红利</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 5 (40.000s - 50.909s | Bars 22-27): BIG DROP! 米歇尔亲授「无痛延迟满足」双秘诀 -->
+      <div class="copy-block top-zone" id="c5">
+        <div class="kicker cool">05 // COOL SYSTEM MASTERY · 无痛自控</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c5m1">升级延迟满足，别拼意志力，改用 <span class="hl-mark hl-c" id="hl5">冷系统策略</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c5m2">斯坦福教授从赢家身上总结的两条绝招</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="focus-card cool">
+          <span class="rule-tag">STRATEGY 01 · 物理隔离「眼不见心不烦」</span>
+          <div class="fc-mega">别考验人性，直接把 <span class="cool-grad">诱惑移出视野</span></div>
+          <div class="fc-sub">工作时手机丢隔壁房间、卸载诱惑 App，<strong>给冲动增加 20 秒阻力</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="focus-card emerald">
+          <span class="rule-tag emerald">STRATEGY 02 · 「如果……那么……」预设剧本</span>
+          <div class="fc-mega">把棉花糖想成 <span class="em-grad">白棉花</span>，瞬间切断冲动</div>
+          <div class="fc-sub">预设「如果我想刷手机，就先喝口水」，<span class="ul-key cool" id="ul3">用冷抽象把诱惑一键降温</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 6 (50.909s - 60.000s): 钟表复利诗意终章 -->
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif" style="font-size: 66px; line-height: 1.54; color: #FAF8FF;">
+          <span class="mask-line"><span class="mask-inner" id="c6m1">顶级自律，从不是痛苦地咬牙硬扛</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c6m2">而是把此刻的甜，换成未来的 <span class="hl-mark hl-g" id="hl6">自由</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">DELAYED GRATIFICATION · 延迟满足</div>
+      </div>
+
+    </div>
+
+    <!-- 小红书安全区叠加层 -->
+    <div id="xhsGuide">
+      <div class="guide-safe">
+        <div class="guide-label" style="top: 10px; left: 12px;">✓ 小红书核心安全展示区 (848×1360)</div>
+      </div>
+      <div class="guide-right">右侧互动栏（点赞/收藏/评论）避让区</div>
+      <div class="guide-bottom">底部作者 / 标题 / 音乐条防遮挡安全区 (406px)</div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 屏幕自适应缩放
+    // =========================================================================
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      stage.style.transform = (window.innerWidth < 1080 || window.innerHeight < 1920) ? `scale(${s})` : "scale(1)";
+    }
+    fitStage();
+    window.addEventListener("resize", fitStage);
+
+    // =========================================================================
+    // 2. 132.00 BPM 机械钟表未来脉冲 (Clockwork Future-Pulse) 引擎
+    //    528 Steps = 33 Bars = 精准 60.000000s | 1 Beat = 0.454545s | 1 Bar = 1.818182s
+    //    Bar 22 = 精准 40.000000s!!
+    //    调性弧线: A Minor (0-40.000s 15分钟倒计时冲动拉锯) → C Major (40.000-60.000s 冷系统复利掌控!)
+    // =========================================================================
+    const BPM = 132.0;
+    const BEAT = 60 / BPM;                 // 0.4545455s
+    const STEP = BEAT / 4;                 // 0.1136364s
+    const BAR = BEAT * 4;                  // 1.8181818s
+    const TOTAL_STEPS = 528;               // 33 Bars = 60.000s
+    const TOTAL_DUR = 60.0;
+
+    const DROP1_T  = 8 * BAR;              // 14.545s First Drop! 14年追踪 SAT 暴涨 +210 分!
+    const FREEZE_T = 21 * BAR + BEAT * 3;  // 39.545s 钟表擒纵绝对骤停!
+    const DROP2_T  = 22 * BAR;             // 40.000s Big C-Major Cool-System Drop!
+    const FINALE_T = 28 * BAR;             // 50.909s Golden Compound Finale!
+
+    const N = {
+      C1: 32.70, D1: 36.71, E1: 41.20, F1: 43.65, G1: 49.00, A1: 55.00, B1: 61.74,
+      C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, B2: 123.47,
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, Gs3: 207.65, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, Gs4: 415.30, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+      C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+    };
+
+    // 确定性 528 步 Clockwork Future-Pulse 总谱
+    const score = new Array(TOTAL_STEPS);
+    (function buildScore() {
+      // A Minor 未来感钟表进行: Am9 -> Fmaj9 -> Dm9 -> E7sus4
+      const clockMinor = [
+        { bass: N.A1, chord: [N.A3, N.C4, N.E4, N.G4, N.B4],  chime: [N.E5, N.C5, N.B4, N.A4, N.G5, N.E5] },
+        { bass: N.F1, chord: [N.F3, N.A3, N.C4, N.E4, N.G4],  chime: [N.C5, N.A4, N.G4, N.F4, N.E5, N.C5] },
+        { bass: N.D2, chord: [N.D3, N.F3, N.A3, N.C4, N.E4],  chime: [N.A4, N.F4, N.E4, N.D4, N.C5, N.A4] },
+        { bass: N.E1, chord: [N.E3, N.A3, N.B3, N.D4, N.G4],  chime: [N.B4, N.A4, N.G4, N.E4, N.D5, N.B4] }
+      ];
+      // 40.000s 转调璀璨 C 大调冷系统复利高潮: Cmaj9 -> G6/9 -> Am9 -> Fmaj9
+      const coolMajor = [
+        { bass: N.C2, chord: [N.C4, N.E4, N.G4, N.B4, N.D5],  chime: [N.G5, N.E5, N.D5, N.C5, N.B5, N.G5], lead: [N.G5,0,N.E5,0, N.D5,0,N.C5,0, N.D5,0,N.E5,0, N.G5,0,N.C6,0] },
+        { bass: N.G1, chord: [N.G3, N.B3, N.D4, N.E4, N.A4],  chime: [N.D5, N.B4, N.A4, N.G4, N.E5, N.D5], lead: [N.B5,0,N.A5,0, N.G5,0,N.D5,0, N.E5,0,N.G5,0, N.A5,0,N.G5,0] },
+        { bass: N.A1, chord: [N.A3, N.C4, N.E4, N.G4, N.B4],  chime: [N.E5, N.C5, N.B4, N.A4, N.G5, N.E5], lead: [N.A5,0,N.G5,0, N.E5,0,N.C5,0, N.D5,0,N.E5,0, N.G5,0,N.E5,0] },
+        { bass: N.F1, chord: [N.F3, N.A3, N.C4, N.E4, N.G4],  chime: [N.C5, N.A4, N.G4, N.F4, N.E5, N.C5], lead: [N.F5,0,N.E5,0, N.C5,0,N.A4,0, N.C5,0,N.D5,0, N.E5,0,N.G5,0] }
+      ];
+
+      // 招牌 Future-Pulse 切分和弦块 & 精密机械钟表擒纵滴答型!
+      const futureStab = [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,0,1,0];
+      const subPulse   = [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0];
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16;
+        const ev = {
+          tick: 0, stab: null, chime: null, sub: null, lead: null,
+          kick: 0, snare: 0, hat: 0, hatOpen: false,
+          bell: null, gliss: null, impact: false
+        };
+        const mC = clockMinor[bar % 4];
+        const jC = coolMajor[(bar - 22 + 16) % 4];
+
+        // --- ACT 1 (Bars 0-4 | 0.000-9.091s): 精密钟表擒纵滴答 + 水晶马林巴钟 + 轻柔未来和弦 ---
+        if (bar < 5) {
+          if (s % 2 === 0) ev.tick = (s % 4 === 0) ? 0.36 : 0.22; // 机械钟表精准 Tick-Tock!
+          if (futureStab[s]) ev.chime = { f: mC.chime[s % 6], v: s === 0 ? 0.44 : 0.28 };
+          if (s === 0) ev.stab = { notes: mC.chord, v: 0.30, dur: 1.25 };
+          if (bar >= 2 && s === 0) ev.sub = { f: mC.bass * 2, dur: 0.72, v: 0.42 };
+          if (bar >= 2 && s % 2 === 1) ev.hat = 0.11;
+          if (bar === 0 && s === 4) ev.bell = { f: N.E6, v: 0.28 }; // 「1颗棉花糖」晶钟
+          if (bar === 4 && (s === 12 || s === 14)) ev.snare = 0.42;
+        }
+        // --- ACT 2A (Bars 5-7 | 9.091-14.545s): 132 BPM 未来脉冲底鼓 + 钟表滴答加速切入！---
+        else if (bar < 8) {
+          if (s % 4 === 0) ev.kick = 0.90;
+          if (s === 4 || s === 12) ev.snare = 0.48;
+          if (s % 2 === 0) { ev.tick = 0.26; ev.hat = (s % 4 === 2) ? 0.18 : 0.09; ev.hatOpen = (s === 14); }
+          if (futureStab[s]) ev.stab = { notes: mC.chord, v: s === 0 ? 0.36 : 0.26, dur: 0.36 };
+          if (subPulse[s]) ev.sub = { f: mC.bass * 2, dur: 0.24, v: 0.48 };
+          if (bar === 5 && s === 4) ev.bell = { f: N.A5, v: 0.26 };
+          if (bar === 7 && s >= 12) {
+            ev.snare = 0.36 + (s - 12) * 0.06;
+            ev.lead = { f: [N.E5, N.F5, N.G5, N.A5][s - 12], v: 0.30 };
+          }
+        }
+        // --- ACT 2B (Bars 8-10 | 14.545-20.000s): First Drop!! 14年追踪 +210分 全开 Future-Pulse！---
+        else if (bar < 11) {
+          if (bar === 8 && s === 0) {
+            ev.impact = true;
+            ev.bell = { f: N.C6, v: 0.34 };
+            ev.gliss = [N.A3, N.C4, N.E4, N.G4, N.A4, N.C5, N.E5];
+          }
+          if (s % 4 === 0) ev.kick = 0.96;
+          if (s === 4 || s === 12) ev.snare = 0.54;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.22 : 0.12; ev.hatOpen = (s === 14); }
+          if (futureStab[s]) {
+            ev.stab = { notes: mC.chord, v: s === 0 ? 0.40 : 0.30, dur: 0.38 };
+            ev.chime = { f: mC.chime[s % 6] * (s === 6 ? 2 : 1), v: 0.42 };
+          }
+          if (subPulse[s]) ev.sub = { f: s === 13 ? mC.bass * 3 : mC.bass * 2, dur: 0.24, v: 0.54 };
+        }
+        // --- ACT 3 (Bars 11-15 | 20.000-29.091s): 冷热大脑双开关对决，紧致机械律动推进 ---
+        else if (bar < 16) {
+          if (bar === 11 && s === 0) ev.bell = { f: N.E6, v: 0.28 };
+          if (bar === 13 && s === 8) ev.bell = { f: N.A5, v: 0.30 };
+          if (s % 4 === 0) ev.kick = 0.92;
+          if (s === 4 || s === 12) ev.snare = 0.50;
+          if (s % 2 === 0) { ev.tick = 0.24; ev.hat = 0.15; ev.hatOpen = (s === 14); }
+          if (futureStab[s]) ev.stab = { notes: mC.chord, v: 0.34, dur: 0.36 };
+          if (s % 2 === 0 || bar >= 14) ev.chime = { f: mC.chime[s % 6], v: s % 4 === 0 ? 0.40 : 0.22 };
+          if (subPulse[s]) ev.sub = { f: mC.bass * 2, dur: 0.24, v: 0.50 };
+        }
+        // --- ACT 4 (Bars 16-21 | 29.091-40.000s): 4大现代诱惑陷阱 + 极限滚奏 -> 39.545s 骤停！---
+        else if (bar < 22) {
+          if (bar < 20) {
+            if (s === 0) {
+              ev.stab = { notes: mC.chord, v: 0.38, dur: 0.72 };
+              ev.bell = { f: [N.A5, N.G5, N.F5, N.E5][bar - 16] * 2, v: 0.26 };
+            }
+            if (s % 4 === 0) ev.kick = 0.94;
+            if (s === 4 || s === 12) ev.snare = 0.52;
+            if (s % 2 === 0) { ev.hat = 0.16; ev.hatOpen = (s === 14); }
+            if (futureStab[s] && s > 0) ev.stab = { notes: mC.chord, v: 0.28, dur: 0.32 };
+            if (subPulse[s]) ev.sub = { f: mC.bass * 2, dur: 0.24, v: 0.52 };
+          } else if (bar === 20) {
+            // Bar 20 (36.364-38.182s): 8分军鼓滚奏 + 上行钟表音阶!
+            const climb = [N.A4, N.B4, N.C5, N.D5, N.E5, N.F5, N.G5, N.A5];
+            if (s % 4 === 0) ev.kick = 0.86;
+            if (s % 2 === 0) {
+              ev.snare = 0.34 + (s / 2) * 0.025;
+              ev.chime = { f: climb[s / 2], v: 0.44 };
+              ev.lead = { f: climb[s / 2], v: 0.30 + s * 0.008 };
+            }
+            if (s === 0 || s === 8) ev.stab = { notes: [N.E3, N.Gs3, N.B3, N.E4], v: 0.38, dur: 0.72 };
+          } else {
+            // Bar 21 (38.182-40.000s): 前12步 16分极限滚奏 -> Step 12 (39.545s) 绝对静音只留一声「清脆擒纵 + G6 晶钟」!
+            const run = [N.E5,N.F5,N.G5,N.A5, N.G5,N.A5,N.B5,N.C6, N.A5,N.B5,N.C6,N.E6];
+            if (s < 12) {
+              ev.snare = 0.38 + s * 0.022;
+              ev.lead = { f: run[s], v: 0.34 + s * 0.01 };
+              if (s % 2 === 0) ev.chime = { f: run[s], v: 0.44 };
+            } else if (s === 12) {
+              ev.tick = 0.46;
+              ev.bell = { f: N.G6, v: 0.44 }; // 39.545s 时间静止唯一清音!
+            }
+          }
+        }
+        // --- ACT 5 (Bars 22-27 | 40.000-50.909s): BIG C-MAJOR FUTURE-PULSE DROP!! 冷系统掌控高潮！---
+        else if (bar < 28) {
+          if (bar === 22 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.C4, N.E4, N.G4, N.B4, N.C5, N.E5, N.G5, N.C6];
+            ev.bell = { f: N.C6, v: 0.34 };
+          }
+          if (bar === 25 && s === 0) {
+            // 45.455s 预设剧本法则切换!
+            ev.gliss = [N.G3, N.B3, N.D4, N.G4, N.B4, N.D5, N.G5];
+            ev.bell = { f: N.G5, v: 0.30 };
+          }
+          if (s % 4 === 0) ev.kick = 0.98;
+          if (s === 4 || s === 12) ev.snare = 0.56;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.24 : 0.14; ev.hatOpen = (s === 14); }
+          if (futureStab[s]) {
+            ev.stab = { notes: jC.chord, v: s === 0 ? 0.42 : 0.30, dur: 0.42 };
+            ev.chime = { f: jC.chime[s % 6], v: 0.44 };
+          }
+          if (subPulse[s]) ev.sub = { f: s === 13 ? jC.bass * 3 : jC.bass * 2, dur: 0.25, v: 0.56 };
+          if (jC.lead[s]) ev.lead = { f: jC.lead[s], v: 0.36 };
+        }
+        // --- ACT 6 (Bars 28-32 | 50.909-60.000s): 鼓组彻底收起，C大调水晶钟 + 温暖和弦 + 竖琴终章 ---
+        else {
+          if (bar === 28 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.C3, N.E3, N.G3, N.B3, N.C4, N.E4, N.G4, N.B4, N.C5, N.E5, N.G5];
+            ev.stab = { notes: [N.C4, N.E4, N.G4, N.B4, N.D5], v: 0.40, dur: 2.8 };
+            ev.bell = { f: N.C6, v: 0.28 };
+          }
+          if (bar === 28 && (s === 4 || s === 8 || s === 12)) {
+            ev.chime = { f: [N.G5, N.E5, N.D5][(s / 4) - 1], v: 0.38 };
+          }
+          if (bar === 29 && s === 0) {
+            ev.stab = { notes: [N.F3, N.A3, N.C4, N.E4, N.G4], v: 0.34, dur: 2.2 };
+          }
+          if (bar === 30 && s === 0) {
+            ev.stab = { notes: [N.C4, N.E4, N.G4, N.B4, N.C5], v: 0.36, dur: 3.6 };
+            ev.gliss = [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6];
+            ev.bell = { f: N.G5, v: 0.26 }; // 54.55s 最终复利余韵
+          }
+        }
+        score[step] = ev;
+      }
+    })();
+
+    // Web Audio 合成引擎
+    let audioCtx = null, masterGain = null, busComp = null, hallSend = null, noiseBuf = null;
+    let isMuted = false, isPlaying = false, audioStartTime = 0, pausedAt = 0, nextStep = 0, schedTimer = null;
+
+    function setupAudioNodes(ctx) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -11;
+      comp.knee.value = 14;
+      comp.ratio.value = 5.2;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.13;
+
+      const rev = ctx.createGain();
+      rev.gain.value = 0.35;
+      const d1 = ctx.createDelay(); d1.delayTime.value = 0.066;
+      const d2 = ctx.createDelay(); d2.delayTime.value = 0.122;
+      const fb = ctx.createGain(); fb.gain.value = 0.34;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+      rev.connect(d1); d1.connect(lp); lp.connect(d2); d2.connect(fb); fb.connect(d1);
+      lp.connect(comp); d2.connect(comp);
+
+      const mg = ctx.createGain();
+      mg.gain.value = isMuted ? 0 : 0.88;
+      comp.connect(mg); mg.connect(ctx.destination);
+
+      const len = Math.floor(ctx.sampleRate * 1.5);
+      const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+      const out = nb.getChannelData(0);
+      let s = 20261211;
+      for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; out[i] = (s / 2147483647) * 2 - 1; }
+      return { comp, rev, mg, nb };
+    }
+
+    function initAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const n = setupAudioNodes(audioCtx);
+        busComp = n.comp; hallSend = n.rev; masterGain = n.mg; noiseBuf = n.nb;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // 1. 瑞士机械表擒纵滴答声 (Crisp Swiss Mechanical Escapement Tick-Tock!)
+    function playClockTick(time, vol = 0.30, high = true) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(high ? 2450 : 1850, time);
+      o.frequency.exponentialRampToValueAtTime(high ? 920 : 680, time + 0.011);
+      g.gain.setValueAtTime(vol * 0.42, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.018);
+      o.connect(g); g.connect(busComp); g.connect(hallSend);
+      o.start(time); o.stop(time + 0.024);
+    }
+
+    // 2. 澄澈 Future-Pulse 切分和弦块 (Crisp Sidechain-Feel Future Chord Stabs — 零淤积底噪!)
+    function playFutureStab(time, notes, vol = 0.36, dur = 0.38) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass"; flt.Q.value = 1.8;
+      flt.frequency.setValueAtTime(580, time);
+      flt.frequency.exponentialRampToValueAtTime(3400, time + 0.045);
+      flt.frequency.exponentialRampToValueAtTime(480, time + dur);
+      flt.connect(busComp); flt.connect(hallSend);
+      notes.forEach((f, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime((idx - 2) * 5.5, time);
+        const amp = (vol / Math.sqrt(notes.length)) * 0.42;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + dur + 0.05);
+      });
+    }
+
+    // 3. 水晶钟马林巴拨弦 + 脉冲 Sub + 破晓主音 + 鼓组 + 竖琴 + 晶钟 + Impact
+    function playChimePluck(time, f, vol = 0.42) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o1.type = "triangle"; o2.type = "sine";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 2.0, time);
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.24;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.48, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.34);
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(busComp); g.connect(hallSend);
+      o1.start(time); o2.start(time);
+      o1.stop(time + 0.38); o2.stop(time + 0.38);
+    }
+
+    function playSub(time, f, dur = 0.24, vol = 0.52) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "sawtooth"; o2.type = "sine";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 0.5, time);
+      flt.type = "lowpass"; flt.Q.value = 2.6;
+      flt.frequency.setValueAtTime(1150, time);
+      flt.frequency.exponentialRampToValueAtTime(150, time + Math.min(dur, 0.18));
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.62, time + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(busComp);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.03); o2.stop(time + dur + 0.03);
+    }
+
+    function playLead(time, f, vol = 0.36) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(3600, time);
+      flt.frequency.exponentialRampToValueAtTime(1150, time + 0.25);
+      flt.connect(busComp); flt.connect(hallSend);
+      [-7, 7].forEach(det => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime(det, time);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol * 0.22, time + 0.009);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.27);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + 0.30);
+      });
+    }
+
+    function playKick(time, vol = 0.94) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(162, time);
+      o.frequency.exponentialRampToValueAtTime(48, time + 0.056);
+      o.frequency.exponentialRampToValueAtTime(35, time + 0.22);
+      g.gain.setValueAtTime(vol * 0.86, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+      o.connect(g); g.connect(busComp);
+      o.start(time); o.stop(time + 0.26);
+
+      const cl = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      cl.type = "triangle";
+      cl.frequency.setValueAtTime(940, time);
+      cl.frequency.exponentialRampToValueAtTime(175, time + 0.012);
+      cg.gain.setValueAtTime(vol * 0.26, time);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.016);
+      cl.connect(cg); cg.connect(busComp);
+      cl.start(time); cl.stop(time + 0.02);
+    }
+
+    function playSnare(time, vol = 0.50) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 1.2;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.84, time + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+      src.connect(bp); bp.connect(g); g.connect(busComp); g.connect(hallSend);
+      src.start(time); src.stop(time + 0.16);
+
+      const body = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(242, time);
+      body.frequency.exponentialRampToValueAtTime(138, time + 0.045);
+      bg.gain.setValueAtTime(vol * 0.44, time);
+      bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+      body.connect(bg); bg.connect(busComp);
+      body.start(time); body.stop(time + 0.08);
+    }
+
+    function playHat(time, open = false, vol = 0.16) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = open ? 6800 : 9500;
+      const g = audioCtx.createGain();
+      const dur = open ? 0.14 : 0.028;
+      g.gain.setValueAtTime(vol, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      src.connect(hp); hp.connect(g); g.connect(busComp);
+      src.start(time); src.stop(time + dur + 0.02);
+    }
+
+    function playBell(time, f, vol = 0.28) {
+      [1.0, 2.0, 2.756].forEach((ratio, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * ratio, time);
+        const amp = vol * (idx === 0 ? 0.52 : (idx === 1 ? 0.20 : 0.10));
+        const dec = idx === 0 ? 1.45 : 0.70;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dec);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(time); o.stop(time + dec + 0.05);
+      });
+    }
+
+    function playGliss(time, scale) {
+      scale.forEach((f, idx) => {
+        const t = time + idx * 0.024;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.90);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(t); o.stop(t + 0.94);
+      });
+    }
+
+    function playImpact(time) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(150, time);
+      sub.frequency.exponentialRampToValueAtTime(34, time + 0.85);
+      sg.gain.setValueAtTime(0.70, time);
+      sg.gain.exponentialRampToValueAtTime(0.0001, time + 1.05);
+      sub.connect(sg); sg.connect(busComp);
+      sub.start(time); sub.stop(time + 1.10);
+
+      const cr = audioCtx.createBufferSource();
+      cr.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 5400;
+      const cg = audioCtx.createGain();
+      cg.gain.setValueAtTime(0.0001, time);
+      cg.gain.linearRampToValueAtTime(0.24, time + 0.014);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.94);
+      cr.connect(hp); hp.connect(cg); cg.connect(busComp); cg.connect(hallSend);
+      cr.start(time); cr.stop(time + 0.98);
+    }
+
+    function scheduleStep(step, time) {
+      const ev = score[step];
+      if (!ev) return;
+      if (ev.tick) playClockTick(time, ev.tick, step % 4 === 0);
+      if (ev.stab) playFutureStab(time, ev.stab.notes, ev.stab.v, ev.stab.dur);
+      if (ev.chime) playChimePluck(time, ev.chime.f, ev.chime.v);
+      if (ev.sub) playSub(time, ev.sub.f, ev.sub.dur, ev.sub.v);
+      if (ev.lead) playLead(time, ev.lead.f, ev.lead.v);
+      if (ev.kick) playKick(time, ev.kick);
+      if (ev.snare) playSnare(time, ev.snare);
+      if (ev.hat) playHat(time, ev.hatOpen, ev.hat);
+      if (ev.bell) playBell(time, ev.bell.f, ev.bell.v);
+      if (ev.gliss) playGliss(time, ev.gliss);
+      if (ev.impact) playImpact(time);
+    }
+
+    function schedulerLoop() {
+      if (!isPlaying || !audioCtx) return;
+      const lookAhead = 0.12;
+      while (nextStep < TOTAL_STEPS) {
+        const st = audioStartTime + nextStep * STEP;
+        if (st > audioCtx.currentTime + lookAhead) break;
+        if (st >= audioCtx.currentTime - 0.03) scheduleStep(nextStep, st);
+        nextStep++;
+      }
+    }
+
+    function getPulses(t) {
+      const sf = t / STEP;
+      const cur = Math.floor(sf);
+      const out = { tick: 0, stab: 0, sub: 0, kick: 0, snare: 0, chime: 0 };
+      for (let d = 0; d < 5; d++) {
+        const idx = cur - d;
+        if (idx < 0 || idx >= TOTAL_STEPS) continue;
+        const ev = score[idx];
+        const age = (sf - idx) * STEP;
+        if (ev.tick) out.tick = Math.max(out.tick, Math.exp(-age * 14.0));
+        if (ev.stab) out.stab = Math.max(out.stab, Math.exp(-age * 9.0));
+        if (ev.sub) out.sub = Math.max(out.sub, Math.exp(-age * 9.5));
+        if (ev.kick) out.kick = Math.max(out.kick, Math.exp(-age * 11.0) * ev.kick);
+        if (ev.snare) out.snare = Math.max(out.snare, Math.exp(-age * 13.0));
+        if (ev.chime || ev.lead || ev.bell || ev.gliss) out.chime = Math.max(out.chime, Math.exp(-age * 5.0));
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. 零依赖确定性数学缓动工具库
+    // =========================================================================
+    const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeExpoOut = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeExpoInOut = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
+    const easePower2In = t => t * t;
+    const easePower2Out = t => 1 - (1 - t) * (1 - t);
+    const easePower3Out = t => 1 - Math.pow(1 - t, 3);
+    const easeBackOut = (t, s = 1.7) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+    const seg = (t, t0, d, fn = easeExpoOut) => fn(clamp01((t - t0) / d));
+    function win(t, inT, inD, outT, outD) {
+      if (t < inT) return 0;
+      if (t < inT + inD) return easeExpoOut((t - inT) / inD);
+      if (t < outT) return 1;
+      if (t < outT + outD) return 1 - easePower2In((t - outT) / outD);
+      return 0;
+    }
+
+    // =========================================================================
+    // 4. 精密计时仪 × 冷热大脑动力学 Canvas 2D 引擎
+    //    中心纯净视觉舞台: (CX = 486, CY = 805) 严守小红书防遮挡安全窗
+    // =========================================================================
+    const canvas = document.getElementById("chronoCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1080, H = 1920;
+    const CX = 486, CY = 805;
+
+    let rng = 20261211;
+    const rnd = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+
+    const dust = [];
+    for (let i = 0; i < 165; i++) {
+      dust.push({
+        a: rnd() * Math.PI * 2,
+        r: 95 + rnd() * 440,
+        sp: (0.14 + rnd() * 0.42) * (i % 2 === 0 ? 1 : -1),
+        yOff: (rnd() - 0.5) * 420,
+        sz: 1.4 + rnd() * 2.5,
+        col: i % 3 === 0 ? "#00E5FF" : (i % 2 === 0 ? "#FFD166" : "#FF4D6D"),
+        ph: rnd() * Math.PI * 2
+      });
+    }
+
+    // 确定性踩拍光学冲击波清单（锁死 132 BPM 强拍点）
+    const SHOCKS = [
+      { t: BEAT,                col: "#FF4D6D", maxR: 660, w: 5 },  // 0.455s 「1颗棉花糖」
+      { t: 5 * BAR,             col: "#FFD166", maxR: 680, w: 6 },  // 9.091s 1972 斯坦福测试
+      { t: DROP1_T,             col: "#00E5FF", maxR: 940, w: 9 },  // 14.545s First Drop SAT +210!
+      { t: DROP1_T + 0.06,      col: "#FFD166", maxR: 760, w: 5 },
+      { t: 11 * BAR,            col: "#FF4D6D", maxR: 800, w: 7 },  // 20.000s 冷热大脑内战
+      { t: 13 * BAR + BEAT * 2, col: "#00E5FF", maxR: 820, w: 7 },  // 24.545s 靠降温而非硬忍!
+      { t: 16 * BAR,            col: "#FF4D6D", maxR: 700, w: 5 },  // 29.091s 短视频
+      { t: 17 * BAR,            col: "#FFD166", maxR: 700, w: 5 },  // 30.909s 分期购
+      { t: 18 * BAR,            col: "#00E5FF", maxR: 700, w: 5 },  // 32.727s 熬夜
+      { t: 19 * BAR,            col: "#00F5A0", maxR: 740, w: 6 },  // 34.545s 急功近利
+      { t: DROP2_T,             col: "#FFFFFF", maxR: 1040, w: 10 },// 40.000s BIG DROP 冷系统策略!!
+      { t: DROP2_T + 0.05,      col: "#00E5FF", maxR: 880, w: 8 },
+      { t: DROP2_T + 0.11,      col: "#00F5A0", maxR: 720, w: 5 },
+      { t: 25 * BAR,            col: "#00F5A0", maxR: 820, w: 7 },  // 45.455s 预设剧本降温
+      { t: FINALE_T,            col: "#FFD166", maxR: 900, w: 6 }   // 50.909s 终章
+    ];
+
+    // =========================================================================
+    // 5. DOM 文案与重点扫光同步控制器
+    // =========================================================================
+    const el = id => document.getElementById(id);
+
+    function setCopy(id, a, yOff = 0, sc = 1) {
+      const n = el(id);
+      if (!n) return;
+      n.style.opacity = a.toFixed(4);
+      if (id === "c6") {
+        n.style.transform = `translateY(calc(-50% + ${yOff.toFixed(1)}px)) scale(${sc.toFixed(4)})`;
+      } else {
+        n.style.transform = `translateY(${yOff.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      }
+    }
+
+    function setMask(id, t, startT, dur = 0.46) {
+      const n = el(id);
+      if (!n) return;
+      const p = seg(t, startT, dur, easeExpoOut);
+      n.style.transform = `translateY(${((1 - p) * 112).toFixed(1)}%)`;
+      n.style.opacity = clamp01(p * 1.4).toFixed(3);
+    }
+
+    function setHL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      const p1 = seg(t, startT, 0.28, x => easeBackOut(x, 2.0));
+      const p2 = seg(t, startT + 0.28, 0.22, easePower2Out);
+      const sc = t < startT ? 0.92 : (t < startT + 0.28 ? lerp(0.92, 1.07, p1) : lerp(1.07, 1.0, p2));
+      n.style.setProperty("--sweep", clamp01((t - startT) / 0.24).toFixed(4));
+      n.style.transform = `scale(${sc.toFixed(4)})`;
+    }
+
+    function setUL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      n.style.setProperty("--ul", seg(t, startT, 0.46, easeExpoOut).toFixed(4));
+    }
+
+    function updateDOM(t, p) {
+      el("progressFill").style.width = `${clamp01(t / TOTAL_DUR) * 100}%`;
+      el("tc").textContent = t >= 60 ? "01:00.0 / 01:00.0 · 132 BPM" : `00:${t.toFixed(1).padStart(4, "0")} / 01:00.0 · 132 BPM`;
+
+      const ph = el("hudPhase");
+      ph.classList.remove("hot", "cool", "emerald");
+      if (t < 5 * BAR) { ph.textContent = "TIME 01 · NOW ×1 VS WAIT ×2"; }
+      else if (t < 11 * BAR) { ph.textContent = "TIME 02 · STANFORD 1972"; ph.classList.add(t >= DROP1_T ? "cool" : "hot"); }
+      else if (t < 16 * BAR) { ph.textContent = "TIME 03 · HOT VS COOL BRAIN"; ph.classList.add(t >= 13 * BAR + BEAT * 2 ? "cool" : "hot"); }
+      else if (t < DROP2_T) { ph.textContent = "TIME 04 · 4 IMPULSE TRAPS"; ph.classList.add("hot"); }
+      else if (t < FINALE_T) { ph.textContent = "TIME 05 · COOL SYSTEM HACKS"; ph.classList.add("cool"); }
+      else { ph.textContent = "TIME 06 · FUTURE FREEDOM"; ph.classList.add("emerald"); }
+
+      const setLed = (id, on, cls) => {
+        const n = el(id);
+        n.classList.remove("hit-g", "hit-r", "hit-c", "hit-e");
+        if (on) n.classList.add(cls);
+      };
+      setLed("ledTick",  p.tick > 0.34,  "hit-g");
+      setLed("ledStab",  p.stab > 0.34,  t >= DROP2_T ? "hit-c" : "hit-r");
+      setLed("ledSub",   p.sub > 0.34 || p.kick > 0.36, t >= DROP2_T ? "hit-e" : "hit-r");
+      setLed("ledChime", p.chime > 0.32, "hit-g");
+
+      // ACT 1 (0.000s - 9.091s)
+      const a1 = win(t, 0.0, 0.36, 5 * BAR - 0.36, 0.36);
+      setCopy("c1", a1, (1 - a1) * -14);
+      setMask("c1m1", t, 0.02, 0.46);
+      setMask("c1m2", t, BEAT, 0.46);
+      setHL("hl1", t, BEAT);
+      const a1b = win(t, BAR, 0.44, 5 * BAR - 0.36, 0.36);
+      setCopy("c1b", a1b, (1 - a1b) * 26, lerp(0.94, 1, a1b));
+      setUL("ul1", t, BAR + BEAT);
+
+      // ACT 2 (9.091s - 20.000s)
+      const a2 = win(t, 5 * BAR, 0.36, 11 * BAR - 0.36, 0.36);
+      setCopy("c2", a2, (1 - a2) * -14);
+      setMask("c2m1", t, 5 * BAR, 0.46);
+      setMask("c2m2", t, 5 * BAR + BEAT, 0.46);
+      setHL("hl2", t, 5 * BAR + BEAT);
+
+      const a2b1 = win(t, 5 * BAR + BEAT * 2, 0.44, DROP1_T - 0.32, 0.30);
+      setCopy("c2b1", a2b1, (1 - a2b1) * 24, lerp(0.94, 1, a2b1));
+
+      const a2b2 = win(t, DROP1_T, 0.40, 11 * BAR - 0.36, 0.36);
+      const pop2 = t >= DROP1_T ? lerp(0.88, 1.0, seg(t, DROP1_T, 0.40, x => easeBackOut(x, 1.5))) : 0.88;
+      setCopy("c2b2", a2b2, (1 - a2b2) * 26, pop2);
+      const sat = Math.round(lerp(40, 210, seg(t, DROP1_T, 0.85, easeExpoOut)));
+      el("satVal").textContent = `+${sat}`;
+
+      // ACT 3 (20.000s - 29.091s)
+      const a3 = win(t, 11 * BAR, 0.36, 16 * BAR - 0.36, 0.36);
+      setCopy("c3", a3, (1 - a3) * -14);
+      setMask("c3m1", t, 11 * BAR, 0.46);
+      setMask("c3m2", t, 11 * BAR + BEAT, 0.46);
+      setHL("hl3", t, 11 * BAR + BEAT);
+
+      const t3Mid = 13 * BAR + BEAT * 2; // 24.545s
+      const a3b1 = win(t, 11 * BAR + BEAT * 1.5, 0.44, t3Mid - 0.32, 0.30);
+      setCopy("c3b1", a3b1, (1 - a3b1) * 26, lerp(0.93, 1, a3b1));
+
+      const a3b2 = win(t, t3Mid, 0.44, 16 * BAR - 0.36, 0.36);
+      setCopy("c3b2", a3b2, (1 - a3b2) * 26, lerp(0.93, 1, a3b2));
+      setUL("ul2", t, t3Mid + BEAT * 1.5);
+
+      // ACT 4 (29.091s - 40.000s)
+      const a4 = win(t, 16 * BAR, 0.36, FREEZE_T - 0.14, 0.30);
+      setCopy("c4", a4, (1 - a4) * -14);
+      setMask("c4m1", t, 16 * BAR, 0.46);
+      setMask("c4m2", t, 16 * BAR + BEAT, 0.46);
+      setHL("hl4", t, 16 * BAR + BEAT);
+
+      setCopy("c4b", a4, 0, lerp(0.93, 1, a4));
+      [16 * BAR + BEAT * 1.5, 17 * BAR, 18 * BAR, 19 * BAR].forEach((st, idx) => {
+        const card = el(`tr${idx + 1}`);
+        const pp = seg(t, st, 0.40, x => easeBackOut(x, 1.65));
+        card.style.opacity = clamp01(pp * 1.4).toFixed(3);
+        card.style.transform = `scale(${lerp(0.84, 1.0, pp).toFixed(4)}) translateY(${lerp(24, 0, pp).toFixed(1)}px)`;
+      });
+
+      // ACT 5 (40.000s - 50.909s)
+      const a5 = win(t, DROP2_T, 0.36, FINALE_T - 0.40, 0.38);
+      setCopy("c5", a5, (1 - a5) * -14);
+      setMask("c5m1", t, DROP2_T, 0.46);
+      setMask("c5m2", t, DROP2_T + BEAT, 0.46);
+      setHL("hl5", t, DROP2_T + BEAT);
+
+      const t5Mid = 25 * BAR; // 45.455s
+      const a5b1 = win(t, DROP2_T + BEAT * 1.5, 0.44, t5Mid - 0.32, 0.30);
+      setCopy("c5b1", a5b1, (1 - a5b1) * 26, lerp(0.92, 1, a5b1));
+
+      const a5b2 = win(t, t5Mid, 0.44, FINALE_T - 0.40, 0.38);
+      setCopy("c5b2", a5b2, (1 - a5b2) * 26, lerp(0.92, 1, a5b2));
+      setUL("ul3", t, t5Mid + BEAT * 2);
+
+      // ACT 6 (50.909s - 60.000s)
+      const a6 = seg(t, FINALE_T, 0.72, easeExpoOut);
+      setCopy("c6", a6, (1 - a6) * 20, lerp(0.96, 1, a6));
+      setMask("c6m1", t, FINALE_T, 0.76);
+      setMask("c6m2", t, FINALE_T + BEAT * 1.2, 0.76);
+      setHL("hl6", t, FINALE_T + BAR);
+      const l6 = seg(t, FINALE_T + BAR + BEAT, 0.75, easeExpoOut);
+      el("c6line").style.transform = `scaleX(${l6.toFixed(4)})`;
+      el("c6line").style.opacity = l6.toFixed(3);
+      const b6 = seg(t, FINALE_T + BAR + BEAT * 1.8, 0.75, easeExpoOut);
+      el("c6badge").style.opacity = b6.toFixed(3);
+      el("c6badge").style.transform = `translateY(${((1 - b6) * 18).toFixed(1)}px)`;
+    }
+
+    // =========================================================================
+    // 6. 主画布渲染器（此刻1颗vs等待2颗 → 1972倒计时展开14年复利分叉 → 冷热大脑开关 → 4环骤停 → 物理隔离+冷抽象降温！）
+    // =========================================================================
+    function renderFrame(t) {
+      const p = getPulses(t);
+      updateDOM(t, p);
+
+      const inFreeze = (t >= FREEZE_T && t < DROP2_T);
+      const energy = inFreeze ? 0.06 : Math.min(1, p.kick * 0.50 + p.stab * 0.28 + p.sub * 0.25 + p.chime * 0.35);
+
+      ctx.save();
+      const zoom = 1 + energy * 0.017;
+      ctx.translate(CX, CY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-CX, -CY);
+
+      // 1. 情绪动态精密钟表背景
+      const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, 1280);
+      if (inFreeze) {
+        bg.addColorStop(0, "rgba(8, 42, 52, 0.74)");
+        bg.addColorStop(0.55, "rgba(2, 4, 10, 0.90)");
+      } else if (t >= DROP2_T) {
+        // C 大调冷系统破局：电青冷静 × 复利翡翠
+        bg.addColorStop(0, `rgba(6, 48, 56, ${0.74 + energy * 0.22})`);
+        bg.addColorStop(0.52, `rgba(12, 34, 28, 0.50)`);
+      } else if (t >= 11 * BAR && t < 16 * BAR) {
+        // 冷热大脑拉锯：炙热猩红过渡电青
+        const cool = seg(t, 13 * BAR + BEAT * 2, 0.85, easeExpoOut);
+        bg.addColorStop(0, cool > 0.4 ? `rgba(8, 40, 56, 0.76)` : `rgba(56, 14, 28, ${0.76 + energy * 0.24})`);
+        bg.addColorStop(0.54, `rgba(12, 12, 24, 0.58)`);
+      } else if (t >= DROP1_T && t < 11 * BAR) {
+        // 14年追踪复利爆发：蓝金交织
+        bg.addColorStop(0, `rgba(12, 38, 58, ${0.76 + energy * 0.22})`);
+        bg.addColorStop(0.55, `rgba(28, 22, 12, 0.56)`);
+      } else {
+        // 15 分钟倒计时暗金开场
+        bg.addColorStop(0, `rgba(46, 26, 16, ${0.72 + energy * 0.22})`);
+        bg.addColorStop(0.55, `rgba(9, 10, 20, 0.64)`);
+      }
+      bg.addColorStop(1, "#05060B");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-50, -50, W + 100, H + 100);
+
+      // 瑞士天文台 60 分表盘刻线底纹
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 209, 102, ${inFreeze ? 0.022 : 0.040 + p.tick * 0.025})`;
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2;
+        const r1 = 330, r2 = i % 5 === 0 ? 358 : 344;
+        ctx.beginPath();
+        ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+        ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. 165 颗星尘
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const tDust = inFreeze ? FREEZE_T : t;
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        const ang = d.a + tDust * d.sp;
+        const rad = d.r * (1 + (t >= DROP2_T ? 0.14 : 0) + p.kick * 0.03);
+        const px = CX + Math.cos(ang) * rad;
+        const py = CY + Math.sin(ang) * rad * 0.56 + d.yOff * 0.40;
+        const a = (0.28 + 0.50 * Math.sin(tDust * 2.5 + d.ph)) * (0.55 + p.chime * 0.45);
+        ctx.fillStyle = t >= DROP2_T ? (i % 2 === 0 ? "#00E5FF" : "#00F5A0") : d.col;
+        ctx.globalAlpha = a * (inFreeze ? 0.36 : 0.72);
+        ctx.beginPath(); ctx.arc(px, py, d.sz * (1 + p.chime * 0.38), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // ACT 1 (0.000s - 9.091s): 双选项时间天平 —— 左「此刻 ×1 (热红脉冲)」vs 右「等 15 分钟 ×2 (暖金双核)」
+      // -----------------------------------------------------------------------
+      const act1A = win(t, 0.0, 0.42, 5 * BAR - 0.35, 0.42);
+      if (act1A > 0.01) {
+        const fillP = seg(t, 0.3, 4.2, easeExpoOut);
+        const lx = CX - 175, rx = CX + 175;
+        const cw = 266, ch = 296;
+
+        ctx.save();
+        ctx.globalAlpha = act1A;
+
+        // 左卡：此刻立刻吃 ×1
+        ctx.fillStyle = "rgba(26, 10, 18, 0.88)";
+        ctx.strokeStyle = "#FF4D6D";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(lx - cw / 2, CY - ch / 2, cw, ch, 26); ctx.fill(); ctx.stroke();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "#FF4D6D";
+        ctx.shadowColor = "#FF4D6D";
+        ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(lx, CY - 16, 36 + p.tick * 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.textAlign = "center";
+        ctx.font = '800 22px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FF8CA0"; ctx.fillText("NOW · 00:00", lx, CY - ch / 2 + 44);
+        ctx.font = '900 32px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FFFFFF"; ctx.fillText("立刻吃 1 颗", lx, CY + 82);
+
+        // 右卡：等 15 分钟拿 ×2 双核！
+        ctx.fillStyle = "rgba(18, 16, 26, 0.90)";
+        ctx.strokeStyle = "#FFD166";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#FFD166";
+        ctx.shadowBlur = 20;
+        ctx.beginPath(); ctx.roundRect(rx - cw / 2, CY - ch / 2, cw, ch, 26); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        [-42, 42].forEach(dx => {
+          ctx.fillStyle = "#FFD166";
+          ctx.shadowColor = "#FFD166";
+          ctx.shadowBlur = 26;
+          ctx.beginPath(); ctx.arc(rx + dx * fillP, CY - 16, 34 + p.chime * 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        ctx.font = '800 22px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FFD166"; ctx.fillText("WAIT · 15:00", rx, CY - ch / 2 + 44);
+        ctx.font = '900 32px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FFD166"; ctx.fillText("收获双倍 ×2 ★", rx, CY + 82);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 2 (9.091s - 20.000s): 1972 斯坦福 15 分钟计时表 → 14.545s First Drop 展开「14 年人生轨迹分叉图」！
+      //   - 9.09-14.55s: 中央 15:00 精密秒表指针滴答飞转
+      //   - 14.55s First Drop!! 计时器展开成双曲线对比：即时组红线平缓，延迟组电青金线指数起飞 (+210 SAT)!
+      // -----------------------------------------------------------------------
+      const act2A = win(t, 5 * BAR - 0.15, 0.45, 11 * BAR - 0.38, 0.42);
+      if (act2A > 0.01) {
+        const chartP = seg(t, DROP1_T, 0.85, easeExpoInOut);
+        const timerA = 1 - chartP;
+
+        ctx.save();
+        ctx.globalAlpha = act2A;
+
+        // 阶段 A (9.09-14.55s): 15:00 斯坦福计时器
+        if (timerA > 0.02) {
+          const dialP = seg(t, 5 * BAR, 4.8, easeExpoOut);
+          const mins = Math.round(lerp(0, 15, dialP));
+          ctx.save();
+          ctx.globalAlpha = act2A * timerA;
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = "#FFD166";
+          ctx.lineWidth = 10;
+          ctx.shadowColor = "#FFD166";
+          ctx.shadowBlur = 24;
+          ctx.beginPath(); ctx.arc(CX, CY, 165, -Math.PI / 2, -Math.PI / 2 + dialP * Math.PI * 2); ctx.stroke();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 72px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(`${String(mins).padStart(2, "0")}:00`, CX, CY - 10);
+          ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFD166";
+          ctx.fillText("15 分钟耐心考验中…", CX, CY + 46);
+          ctx.restore();
+        }
+
+        // 阶段 B (14.55-20.00s): 14 年追踪双轨分叉曲线 (+210 SAT 暴涨!)
+        if (chartP > 0.02) {
+          const left = CX - 295, right = CX + 295, topY = CY - 155, botY = CY + 145;
+          ctx.save();
+          ctx.globalAlpha = act2A * chartP;
+          ctx.strokeStyle = "rgba(226, 232, 248, 0.35)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(left, topY); ctx.lineTo(left, botY); ctx.lineTo(right, botY); ctx.stroke();
+
+          // 即时满足组（红线平缓徘徊）
+          ctx.strokeStyle = "rgba(255, 77, 109, 0.78)";
+          ctx.lineWidth = 5;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(left, botY - 26);
+          ctx.quadraticCurveTo(CX, botY - 46, lerp(left, right, chartP), botY - 68);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 延迟满足组（电青金弧指数起飞！）
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = "#00E5FF";
+          ctx.lineWidth = 8 + p.kick * 3;
+          ctx.shadowColor = "#00E5FF";
+          ctx.shadowBlur = 26;
+          ctx.beginPath();
+          ctx.moveTo(left, botY - 26);
+          ctx.quadraticCurveTo(CX, botY - 58, lerp(left, right, chartP), topY + 26);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFD166";
+          ctx.shadowColor = "#FFD166";
+          ctx.beginPath(); ctx.arc(lerp(left, right, chartP), topY + 26, 15 + p.kick * 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.font = '900 28px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#00E5FF";
+          ctx.fillText("14 YEARS LATER: SAT +210 PTS ↗", CX, topY - 26);
+          ctx.textAlign = "right";
+          ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFD166"; ctx.fillText("延迟满足组", right, topY + 62);
+          ctx.fillStyle = "#FF8CA0"; ctx.fillText("即时享乐组", right, botY - 84);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 3 (20.000s - 29.091s): 「热系统（冲动红）VS 冷系统（理智青）」大脑功率拉锯条！
+      //   - 20.00-24.55s: 左侧炙热冲动条疯狂扩张压制右侧
+      //   - 24.55-29.09s: 电青冷系统启动「认知降温」，瞬间稳住中线实现反制！
+      // -----------------------------------------------------------------------
+      const act3A = win(t, 11 * BAR - 0.15, 0.45, 16 * BAR - 0.38, 0.42);
+      if (act3A > 0.01) {
+        const coolP = seg(t, 13 * BAR + BEAT * 2, 0.90, easeExpoInOut);
+        const lx = CX - 175, rx = CX + 175;
+
+        ctx.save();
+        ctx.globalAlpha = act3A;
+
+        // 左核：HOT SYSTEM (杏仁核/边缘系统冲动)
+        const rHot = lerp(112, 76, coolP) * (1 + (coolP < 0.4 ? p.kick * 0.06 : 0));
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(255, 77, 109, 0.22)";
+        ctx.strokeStyle = "#FF4D6D";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#FF4D6D";
+        ctx.shadowBlur = lerp(30, 12, coolP);
+        ctx.beginPath(); ctx.arc(lx, CY, rHot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = '900 32px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FF4D6D"; ctx.fillText("HOT", lx, CY - 12);
+        ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FFFFFF"; ctx.fillText("冲动热系统", lx, CY + 26);
+
+        // 右核：COOL SYSTEM (前额叶战略系统)
+        const rCool = lerp(78, 122, coolP) * (1 + (coolP > 0.4 ? p.kick * 0.06 : 0));
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(0, 229, 255, 0.22)";
+        ctx.strokeStyle = "#00E5FF";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#00E5FF";
+        ctx.shadowBlur = lerp(14, 32, coolP);
+        ctx.beginPath(); ctx.arc(rx, CY, rCool, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.font = '900 32px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#00E5FF"; ctx.fillText("COOL", rx, CY - 12);
+        ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#FFFFFF"; ctx.fillText("前额叶冷系统", rx, CY + 26);
+
+        ctx.font = '900 26px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = coolP > 0.4 ? "#00E5FF" : "#FF758F";
+        ctx.fillText(coolP > 0.45 ? "COOL SYSTEM ENGAGED · IMPULSE COOLED ✓" : "HOT IMPULSE OVERRIDING WILLPOWER ⚡", CX, CY - 188);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 4 (29.091s - 40.000s): 4 圈诱惑时钟环 -> 36.36s 压缩 -> 39.545s 电青擒纵准星定格！
+      // -----------------------------------------------------------------------
+      const act4A = win(t, 16 * BAR - 0.25, 0.42, DROP2_T, 0.14);
+      if (act4A > 0.01) {
+        const compP = seg(t, 20 * BAR, BAR * 1.75, easePower2In);
+        const tLoc = inFreeze ? FREEZE_T : t;
+        const rStarts = [16 * BAR, 17 * BAR, 18 * BAR, 19 * BAR];
+        const rCols   = ["#FF4D6D", "#FFD166", "#00E5FF", "#00F5A0"];
+        const rTags   = ["DOOMSCROLL", "DEBT BUY", "LATE NIGHT", "QUIT EARLY"];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act4A;
+
+        for (let i = 0; i < 4; i++) {
+          const on = t >= rStarts[i] - 0.08;
+          const rad = (100 + i * 56) * (1 - compP * 0.72) * (1 + (inFreeze ? 0 : p.kick * 0.05));
+          const rot = tLoc * (0.68 + i * 0.32) * (1 + compP * 3.6) * (i % 2 === 0 ? 1 : -1);
+
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(rot);
+          ctx.strokeStyle = rCols[i];
+          ctx.globalAlpha = act4A * (on ? 0.88 : 0.20);
+          ctx.lineWidth = (on ? 4.8 : 2.0) + (inFreeze ? 0 : p.snare * 2.4);
+          ctx.shadowColor = rCols[i];
+          ctx.shadowBlur = on ? 22 : 0;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0.22, Math.PI * 1.78);
+          ctx.stroke();
+
+          if (on) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath(); ctx.arc(Math.cos(0.22) * rad, Math.sin(0.22) * rad, 9 + (inFreeze ? 0 : p.kick * 4), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          if (on && compP < 0.62) {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.shadowBlur = 0;
+            ctx.font = '800 19px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = rCols[i];
+            ctx.textAlign = "center";
+            ctx.fillText(rTags[i], CX, CY - rad - 10);
+            ctx.globalCompositeOperation = "lighter";
+          }
+        }
+
+        // 中央锁定核
+        const cR = 24 + compP * 54 + (inFreeze ? 10 : p.kick * 16);
+        const cg = ctx.createRadialGradient(CX, CY, 4, CX, CY, cR * 2.5);
+        cg.addColorStop(0, "#FFFFFF");
+        cg.addColorStop(0.34, inFreeze ? "#00E5FF" : "#FF4D6D");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(CX, CY, cR * 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (inFreeze) {
+          const lf = seg(t, FREEZE_T, 0.34, easeExpoOut);
+          ctx.strokeStyle = "#00E5FF";
+          ctx.lineWidth = 4;
+          ctx.shadowColor = "#00E5FF";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          ctx.moveTo(CX - 360 * lf, CY); ctx.lineTo(CX + 360 * lf, CY);
+          ctx.moveTo(CX, CY - 250 * lf); ctx.lineTo(CX, CY + 250 * lf);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 5 (40.000s - 50.909s): BIG DROP!
+      //   - 40.00-45.45s (策略 1 物理隔离盾): 电青物理隔离屏彻底遮挡左侧红点诱惑（OUT OF SIGHT ✓）！
+      //   - 45.45-50.91s (策略 2 IF-THEN 降温): 翡翠逻辑跳转桥 (IF IMPULSE → THEN COOL ACTION ✓)!
+      // -----------------------------------------------------------------------
+      const act5A = win(t, DROP2_T, 0.25, FINALE_T - 0.42, 0.45);
+      if (act5A > 0.01) {
+        const expP  = seg(t, DROP2_T, 0.85, easeExpoOut);
+        const planP = seg(t, 25 * BAR, 0.90, easeExpoInOut);
+
+        ctx.save();
+        ctx.globalAlpha = act5A;
+
+        // 外圈精密刻度环
+        const ringR = 240 * expP * (1 + p.kick * 0.045);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = planP > 0.4 ? "#00F5A0" : "#00E5FF";
+        ctx.lineWidth = 5.5;
+        ctx.shadowColor = planP > 0.4 ? "#00F5A0" : "#00E5FF";
+        ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + t * 0.24;
+          const r1 = ringR - 12;
+          const r2 = ringR - (i % 3 === 0 ? 28 : 19);
+          ctx.strokeStyle = i % 3 === 0 ? "#FFD166" : "rgba(0, 229, 255, 0.46)";
+          ctx.lineWidth = i % 3 === 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+          ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 阶段 1 (40.00-45.45s): 物理隔离盾 (OUT OF SIGHT · ZERO TEMPTATION!)
+        const shA = 1 - planP;
+        if (shA > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * shA;
+          // 左侧被挡住暗淡的红点诱惑
+          ctx.fillStyle = "rgba(255, 77, 109, 0.35)";
+          ctx.beginPath(); ctx.arc(CX - 115, CY, 28, 0, Math.PI * 2); ctx.fill();
+
+          // 中央电青物理隔离屏障
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = "#00E5FF";
+          ctx.lineWidth = 8;
+          ctx.shadowColor = "#00E5FF";
+          ctx.shadowBlur = 26;
+          ctx.beginPath(); ctx.moveTo(CX, CY - 120 * expP); ctx.lineTo(CX, CY + 120 * expP); ctx.stroke();
+
+          // 右侧清朗专注金核
+          ctx.fillStyle = "#FFD166";
+          ctx.shadowColor = "#FFD166";
+          ctx.beginPath(); ctx.arc(CX + 115, CY, 36 + p.kick * 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.font = '900 26px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#00E5FF";
+          ctx.fillText("OUT OF SIGHT · +20s FRICTION ✓", CX, CY + 168);
+          ctx.restore();
+        }
+
+        // 阶段 2 (45.45-50.91s): IF-THEN 认知降温预设剧本
+        if (planP > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * planP;
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = "#00F5A0";
+          ctx.fillStyle = "rgba(0, 245, 160, 0.14)";
+          ctx.lineWidth = 5;
+          ctx.shadowColor = "#00F5A0";
+          ctx.shadowBlur = 24;
+          ctx.beginPath(); ctx.roundRect(CX - 170, CY - 58, 340, 116, 24); ctx.fill(); ctx.stroke();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 32px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#00F5A0"; ctx.fillText("IF [诱惑] → THEN", CX, CY - 14);
+          ctx.font = '800 24px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFD166"; ctx.fillText("冷抽象一键降温 ✓", CX, CY + 28);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 6 (50.909s - 60.000s): 钟表复利三色双环终章
+      // -----------------------------------------------------------------------
+      const act6A = seg(t, FINALE_T, 0.95, easeExpoOut);
+      if (act6A > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act6A * 0.46;
+        const r = 342 * (1 + Math.sin(t * 1.5) * 0.02 + p.chime * 0.025);
+        const fg = ctx.createLinearGradient(CX - r, CY + 40 - r, CX + r, CY + 40 + r);
+        fg.addColorStop(0, "#FFD166");
+        fg.addColorStop(0.5, "#00E5FF");
+        fg.addColorStop(1, "#00F5A0");
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#FFD166";
+        ctx.shadowBlur = 38;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.globalAlpha = act6A * 0.24;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r * 0.83, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. 确定性踩拍光学冲击波
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < SHOCKS.length; i++) {
+        const ev = SHOCKS[i];
+        const age = t - ev.t;
+        if (age < 0 || age > 0.72) continue;
+        const pp = age / 0.72;
+        const r = lerp(24, ev.maxR, easePower3Out(pp));
+        const a = (1 - pp) * (1 - pp) * 0.90;
+        ctx.strokeStyle = ev.col;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = ev.w * (1 - pp * 0.5);
+        ctx.shadowColor = ev.col;
+        ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore(); // 结束微呼吸镜头
+
+      // 8. Drop 瞬态光学高光闪屏 (14.545s First Drop & 40.000s Big Drop)
+      let flash = 0;
+      if (t >= DROP1_T && t < DROP1_T + 0.52) flash = Math.max(flash, (1 - (t - DROP1_T) / 0.52) * 0.54);
+      if (t >= DROP2_T && t < DROP2_T + 0.62) flash = Math.max(flash, (1 - (t - DROP2_T) / 0.62) * 0.82);
+      if (flash > 0.005) {
+        const fg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 1120);
+        fg.addColorStop(0, `rgba(255, 255, 255, ${flash * 0.74})`);
+        fg.addColorStop(0.5, t >= DROP2_T ? `rgba(0, 229, 255, ${flash * 0.34})` : `rgba(255, 209, 102, ${flash * 0.34})`);
+        fg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // =========================================================================
+    // 7. 音频硬件时钟直驱主循环 + 交互控制
+    // =========================================================================
+    let rafId = null;
+    function mainLoop() {
+      rafId = requestAnimationFrame(mainLoop);
+      let curT = pausedAt;
+      if (isPlaying && audioCtx) {
+        curT = Math.max(0, audioCtx.currentTime - audioStartTime);
+        if (curT >= TOTAL_DUR) {
+          curT = TOTAL_DUR;
+          isPlaying = false;
+          pausedAt = TOTAL_DUR;
+          if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+          el("pauseBtn").textContent = "▶ 重播";
+        }
+      }
+      renderFrame(curT);
+    }
+
+    function launchFilm() {
+      el("startOverlay").style.display = "none";
+      initAudio();
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      pausedAt = 0;
+      nextStep = 0;
+      audioStartTime = audioCtx.currentTime + 0.06;
+      isPlaying = true;
+      el("pauseBtn").textContent = "⏸ 暂停";
+      schedulerLoop();
+      schedTimer = setInterval(schedulerLoop, 20);
+    }
+
+    el("startOverlay").addEventListener("click", launchFilm);
+    el("replayBtn").addEventListener("click", launchFilm);
+
+    el("pauseBtn").addEventListener("click", () => {
+      if (!audioCtx) { launchFilm(); return; }
+      if (isPlaying) {
+        pausedAt = Math.min(TOTAL_DUR, Math.max(0, audioCtx.currentTime - audioStartTime));
+        isPlaying = false;
+        if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+        audioCtx.suspend();
+        el("pauseBtn").textContent = "▶ 继续";
+      } else {
+        if (pausedAt >= TOTAL_DUR - 0.1) { launchFilm(); return; }
+        audioCtx.resume().then(() => {
+          audioStartTime = audioCtx.currentTime - pausedAt;
+          nextStep = Math.ceil(pausedAt / STEP);
+          isPlaying = true;
+          el("pauseBtn").textContent = "⏸ 暂停";
+          schedulerLoop();
+          schedTimer = setInterval(schedulerLoop, 20);
+        });
+      }
+    });
+
+    el("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      el("muteBtn").textContent = isMuted ? "🔇 音效：关" : "🔊 音效：开";
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime);
+      }
+    });
+
+    el("guideBtn").addEventListener("click", () => {
+      const g = el("xhsGuide");
+      const show = !g.classList.contains("show");
+      g.classList.toggle("show", show);
+      el("guideBtn").classList.toggle("active", show);
+      el("guideBtn").textContent = show ? "📐 小红书安全区：开" : "📐 小红书安全区：关";
+    });
+
+    renderFrame(0);
+    mainLoop();
+
+    // =========================================================================
+    // 8. HyperFrame / FFmpeg 无头逐帧渲染与 WAV 导出接口
+    // =========================================================================
+    window.__renderAt = function (t) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      isPlaying = false;
+      el("startOverlay").style.display = "none";
+      const ctrl = document.querySelector(".controls");
+      if (ctrl) ctrl.style.display = "none";
+      el("xhsGuide").classList.remove("show");
+      renderFrame(t);
+    };
+
+    window.__renderAudio = async function () {
+      const SR = 44100;
+      const off = new OfflineAudioContext(2, Math.ceil(SR * TOTAL_DUR), SR);
+      const prevCtx = audioCtx, prevComp = busComp, prevRev = hallSend, prevMg = masterGain, prevNb = noiseBuf;
+      audioCtx = off;
+      const nodes = setupAudioNodes(off);
+      busComp = nodes.comp;
+      hallSend = nodes.rev;
+      masterGain = nodes.mg;
+      masterGain.gain.value = 0.88;
+      noiseBuf = nodes.nb;
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        scheduleStep(step, step * STEP);
+      }
+
+      const rendered = await off.startRendering();
+      audioCtx = prevCtx; busComp = prevComp; hallSend = prevRev; masterGain = prevMg; noiseBuf = prevNb;
+
+      const n = rendered.length;
+      const wav = new ArrayBuffer(44 + n * 4);
+      const dv = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE");
+      ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+      dv.setUint16(22, 2, true); dv.setUint32(24, SR, true);
+      dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+      ws(36, "data"); dv.setUint32(40, n * 4, true);
+
+      const L = rendered.getChannelData(0);
+      const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
+      let p = 44;
+      for (let i = 0; i < n; i++) {
+        const l = Math.max(-1, Math.min(1, L[i]));
+        dv.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7fff, true); p += 2;
+        const r = Math.max(-1, Math.min(1, R[i]));
+        dv.setInt16(p, r < 0 ? r * 0x8000 : r * 0x7fff, true); p += 2;
+      }
+
+      const bytes = new Uint8Array(wav);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 32768) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      }
+      return btoa(bin);
+    };
+
+    window.__ready = true;
+  </script>
+</body>
+</html>

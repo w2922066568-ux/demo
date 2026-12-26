@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鸟笼效应 · THE BIRDCAGE EFFECT（60秒 124BPM 波萨马林巴极简破笼高定大片）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #06070C;
+      --ivory: #FAF8F5;
+      --muted: rgba(228, 232, 246, 0.74);
+      --brass: #F5C451;
+      --spree: #FF3B7F;
+      --pull: #8B5CF6;
+      --free: #00F0C0;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      background: #010205;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1080x1920 电影级 9:16 竖屏舞台 */
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex-shrink: 0;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      color: var(--ivory);
+    }
+
+    #birdCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      opacity: 0.038;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 42%, transparent 43%, rgba(2, 3, 9, 0.88) 100%);
+    }
+
+    /* 顶部极细荧光进度条 */
+    .progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #F5C451 0%, #FF3B7F 38%, #8B5CF6 70%, #00F0C0 100%);
+      box-shadow: 0 0 22px rgba(245, 196, 81, 0.72);
+    }
+
+    /* 顶部波萨引力 HUD（严格小红书/抖音安全区：left 64px, right 168px） */
+    .hud-top {
+      position: absolute;
+      top: 64px;
+      left: 64px;
+      right: 168px;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 0.14em;
+      color: rgba(228, 232, 246, 0.56);
+      pointer-events: none;
+    }
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-tag {
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: #F5C451;
+      font-weight: 700;
+    }
+    .hud-tag.spree { color: #FF75A3; }
+    .hud-tag.pull  { color: #B794F6; }
+    .hud-tag.free  { color: #00F0C0; }
+
+    .inst-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .inst-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 10, 18, 0.60);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.34);
+      transition: transform 0.05s ease, border-color 0.06s ease, color 0.06s ease, box-shadow 0.06s ease;
+    }
+    .inst-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .inst-pill.hit-g { color: #F5C451; border-color: rgba(245, 196, 81, 0.88); box-shadow: 0 0 16px rgba(245, 196, 81, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-r { color: #FF669B; border-color: rgba(255, 59, 127, 0.88); box-shadow: 0 0 16px rgba(255, 59, 127, 0.54); transform: scale(1.09); }
+    .inst-pill.hit-v { color: #B794F6; border-color: rgba(139, 92, 246, 0.88); box-shadow: 0 0 16px rgba(139, 92, 246, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-f { color: #00F0C0; border-color: rgba(0, 240, 192, 0.88);  box-shadow: 0 0 16px rgba(0, 240, 192, 0.56);  transform: scale(1.09); }
+
+    /* ======================================================
+       严格小红书/抖音 9:16 防遮挡安全区排版系统
+       - 水平安全区: left 64px ~ right 168px (宽 848px)
+       - 顶部标题区: top 156px
+       - 中心黄铜鸟笼与引力舞台: cx = 486, cy = 805 (500px 纯净视觉窗)
+       - 底部大字核心卡片区: bottom 418px (y <= 1502px)
+    ====================================================== */
+    .text-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .copy-block {
+      position: absolute;
+      left: 64px;
+      right: 168px;
+      opacity: 0;
+      text-align: left;
+      will-change: transform, opacity;
+    }
+    .top-zone { top: 156px; }
+    .bottom-zone { bottom: 418px; }
+    .center-zone {
+      top: 44%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 196, 81, 0.56);
+      background: rgba(245, 196, 81, 0.11);
+      backdrop-filter: blur(14px);
+      font-family: var(--mono);
+      font-size: 21px;
+      letter-spacing: 0.20em;
+      color: #FCE29A;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .kicker.spree { border-color: rgba(255, 59, 127, 0.58); background: rgba(255, 59, 127, 0.12); color: #FF8AB2; }
+    .kicker.pull  { border-color: rgba(139, 92, 246, 0.58); background: rgba(139, 92, 246, 0.12); color: #C9B2FA; }
+    .kicker.free  { border-color: rgba(0, 240, 192, 0.58);  background: rgba(0, 240, 192, 0.12);  color: #00F0C0; }
+
+    .mask-line {
+      display: block;
+      overflow: hidden;
+      padding: 5px 0;
+    }
+    .mask-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .title {
+      font-family: var(--sans);
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: rgba(250, 248, 245, 0.90);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.76);
+    }
+    .title-serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    /* 荧光扫光重点印章 */
+    .hl-mark {
+      position: relative;
+      display: inline-block;
+      padding: 2px 20px 6px;
+      margin: 0 4px;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      border-radius: 16px;
+      vertical-align: -3px;
+      z-index: 1;
+    }
+    .hl-mark::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0 2px;
+      border-radius: 15px;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(var(--sweep, 0));
+    }
+    .hl-g::before { background: linear-gradient(110deg, #F5C451, #D98E14); box-shadow: 0 10px 34px rgba(245, 196, 81, 0.54); }
+    .hl-g         { color: #120A02; text-shadow: none; }
+    .hl-r::before { background: linear-gradient(110deg, #FF3B7F, #C41252); box-shadow: 0 10px 34px rgba(255, 59, 127, 0.54); }
+    .hl-v::before { background: linear-gradient(110deg, #8B5CF6, #5B21B6); box-shadow: 0 10px 34px rgba(139, 92, 246, 0.54); }
+    .hl-f::before { background: linear-gradient(110deg, #00F0C0, #00B38E); box-shadow: 0 10px 36px rgba(0, 240, 192, 0.54); }
+    .hl-f         { color: #02120E; text-shadow: none; }
+
+    .ul-key {
+      position: relative;
+      display: inline-block;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding-bottom: 4px;
+    }
+    .ul-key::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 6px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #F5C451, #FF3B7F);
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.72);
+      transform-origin: left center;
+      transform: scaleX(var(--ul, 0));
+    }
+    .ul-key.free::after {
+      background: linear-gradient(90deg, #00F0C0, #F5C451);
+      box-shadow: 0 0 18px rgba(0, 240, 192, 0.76);
+    }
+
+    .brass-grad { background: linear-gradient(110deg, #FFF5CC 0%, #F5C451 55%, #DB8E14 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .spree-grad { background: linear-gradient(110deg, #FFADC9 0%, #FF3B7F 55%, #C71454 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .pull-grad  { background: linear-gradient(110deg, #E2D4FF 0%, #8B5CF6 52%, #5F2CE6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .free-grad  { background: linear-gradient(110deg, #D1FFF5 0%, #00F0C0 52%, #00B590 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+
+    /* ======================================================
+       大号高辨识底部核心卡片系统（专为小红书手机竖屏打造）
+    ====================================================== */
+    .focus-card {
+      width: 100%;
+      padding: 34px 40px;
+      border-radius: 30px;
+      background: rgba(11, 11, 22, 0.89);
+      border: 2px solid rgba(245, 196, 81, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 76px rgba(0, 0, 0, 0.64), 0 0 42px rgba(245, 196, 81, 0.16);
+    }
+    .focus-card.spree { border-color: rgba(255, 59, 127, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(255, 59, 127, 0.24); }
+    .focus-card.pull  { border-color: rgba(139, 92, 246, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(139, 92, 246, 0.24); }
+    .focus-card.free  { border-color: rgba(0, 240, 192, 0.72);  box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 46px rgba(0, 240, 192, 0.24); }
+
+    .fc-mega {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .fc-sub {
+      font-size: 35px;
+      font-weight: 500;
+      line-height: 1.46;
+      color: rgba(235, 240, 252, 0.88);
+    }
+    .fc-sub strong { color: #F5C451; font-weight: 800; }
+
+    /* Act 2B 100% 必中赌局冲击卡 */
+    .bet-hero {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 32px 36px;
+      border-radius: 32px;
+      background: rgba(22, 9, 18, 0.91);
+      border: 2.2px solid rgba(255, 59, 127, 0.78);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 74px rgba(255, 59, 127, 0.28);
+    }
+    .bh-num {
+      font-family: var(--mono);
+      font-size: 78px;
+      font-weight: 900;
+      line-height: 1;
+      color: #F5C451;
+      text-shadow: 0 0 34px rgba(245, 196, 81, 0.56);
+      flex-shrink: 0;
+    }
+    .bh-h {
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.24;
+      margin-bottom: 10px;
+    }
+    .bh-p {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: rgba(236, 240, 252, 0.86);
+    }
+
+    /* Act 4 2x2 现实四大空鸟笼绑架现场 */
+    .cage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+    .cage-card {
+      padding: 24px 24px;
+      border-radius: 26px;
+      background: rgba(11, 11, 22, 0.88);
+      border: 2px solid rgba(245, 196, 81, 0.54);
+      backdrop-filter: blur(18px);
+      text-align: left;
+      opacity: 0;
+      transform: scale(0.84) translateY(24px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+    .cage-card.c-r { border-color: rgba(255, 59, 127, 0.56); }
+    .cage-card.c-v { border-color: rgba(139, 92, 246, 0.56); }
+    .cage-card.c-f { border-color: rgba(0, 240, 192, 0.56); }
+
+    .c-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 10px;
+      background: rgba(245, 196, 81, 0.20);
+      color: #FCE29A;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .cage-card.c-r .c-badge { background: rgba(255, 59, 127, 0.22); color: #FF8AB2; }
+    .cage-card.c-v .c-badge { background: rgba(139, 92, 246, 0.22); color: #C9B2FA; }
+    .cage-card.c-f .c-badge { background: rgba(0, 240, 192, 0.18);  color: #00F0C0; }
+
+    .c-desc {
+      font-size: 30px;
+      font-weight: 500;
+      color: rgba(245, 248, 255, 0.90);
+      line-height: 1.38;
+    }
+    .c-desc strong { color: #F5C451; font-weight: 900; }
+
+    /* Act 5 破局标签 */
+    .rule-tag {
+      display: inline-block;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: #00F0C0;
+      color: #02120E;
+      font-family: var(--mono);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+    .rule-tag.gold { background: #F5C451; color: #120A02; }
+
+    .hairline {
+      width: 210px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #F5C451, #FF3B7F, #00F0C0, transparent);
+      margin: 44px auto;
+    }
+    .finale-badge {
+      font-family: var(--mono);
+      font-size: 25px;
+      letter-spacing: 0.28em;
+      color: rgba(250, 248, 245, 0.88);
+    }
+
+    /* 小红书安全区参考层 */
+    #xhsGuide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    #xhsGuide.show { display: block; }
+    .guide-safe {
+      position: absolute;
+      top: 146px;
+      left: 64px;
+      right: 168px;
+      bottom: 412px;
+      border: 3px dashed rgba(0, 240, 192, 0.85);
+      background: rgba(0, 240, 192, 0.04);
+      border-radius: 20px;
+    }
+    .guide-label {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #00F0C0;
+      background: rgba(6, 7, 12, 0.88);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .guide-right {
+      position: absolute;
+      top: 760px;
+      right: 18px;
+      width: 132px;
+      height: 700px;
+      border: 2px dashed rgba(255, 59, 127, 0.82);
+      background: rgba(255, 59, 127, 0.14);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 22px;
+      color: #FF8AB2;
+      font-weight: 700;
+    }
+    .guide-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 406px;
+      border-top: 2px dashed rgba(255, 59, 127, 0.85);
+      background: rgba(255, 59, 127, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #FF8AB2;
+      font-weight: 700;
+    }
+
+    /* 启动幕布 */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 34%, rgba(245, 196, 81, 0.18), transparent 46%),
+        radial-gradient(circle at 72% 66%, rgba(0, 240, 192, 0.16), transparent 48%),
+        #06070C;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 200;
+      cursor: pointer;
+    }
+    .ov-tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.30em;
+      color: #F5C451;
+    }
+    .ov-title {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+    }
+    .ov-badge {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(0, 240, 192, 0.12);
+      border: 1px solid rgba(0, 240, 192, 0.48);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #00F0C0;
+      letter-spacing: 0.12em;
+    }
+    .ov-sub {
+      font-size: 14px;
+      color: rgba(228, 232, 246, 0.74);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .start-btn {
+      margin-top: 10px;
+      padding: 16px 54px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 196, 81, 0.82);
+      background: linear-gradient(120deg, rgba(245, 196, 81, 0.28), rgba(255, 59, 127, 0.24), rgba(0, 240, 192, 0.26));
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 14px 48px rgba(245, 196, 81, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 18px 56px rgba(0, 240, 192, 0.44); }
+
+    /* 控制条 */
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 150;
+    }
+    .ctrl-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(9, 10, 18, 0.84);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .ctrl-btn:hover { background: rgba(22, 26, 44, 0.95); }
+    .ctrl-btn.active { border-color: #00F0C0; color: #00F0C0; }
+  </style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <div class="ov-tag">1 MINUTE PSYCHOLOGY · 124 BPM BOSSA ELECTRO-MARIMBA &amp; NYLON</div>
+    <div class="ov-title">鸟 笼 效 应</div>
+    <div class="ov-badge">GILDED EMPTY CAGE TO MINIMALIST FREEDOM · D MINOR → F MAJOR</div>
+    <div class="ov-sub">原创 124 BPM 拉丁波萨电音（Bossa Electro-Marimba）编曲：温润木质马林巴 · 3-2 切分尼龙吉他 · 弹性波萨低音 · 木鱼 Clave 响棒<br>1907 威廉·詹姆斯哈佛打赌 × 大脑配套强迫滚雪球 × 算清隐形账单与扔掉空鸟笼 · 严格小红书安全区</div>
+    <button class="start-btn">▶ 挂上这只精致的空鸟笼</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="guideBtn">📐 小红书安全区：关</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="ctrl-btn" id="replayBtn">↺ 重播</button>
+    <button class="ctrl-btn" id="muteBtn">🔊 音效：开</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="birdCanvas" width="1080" height="1920"></canvas>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- 顶部 HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <span id="tc">00:00.0 / 01:00.0 · 124 BPM</span>
+        <span class="hud-tag" id="hudPhase">CAGE 01 · ONE ITEM, FULL UPGRADE</span>
+      </div>
+      <span class="inst-rack">
+        <span class="inst-pill" id="ledMar"><span class="inst-dot"></span>MARIMBA</span>
+        <span class="inst-pill" id="ledNyl"><span class="inst-dot"></span>NYLON</span>
+        <span class="inst-pill" id="ledBossa"><span class="inst-dot"></span>BOSSA</span>
+        <span class="inst-pill" id="ledClave"><span class="inst-dot"></span>CLAVE</span>
+      </span>
+    </div>
+
+    <!-- 6 幕高定文案层 -->
+    <div class="text-layer">
+
+      <!-- ACT 1 (0.000s - 9.677s | Bars 0-4): 买了一件大衣顺手换掉全套穿搭钩子 -->
+      <div class="copy-block top-zone" id="c1">
+        <div class="kicker">01 // THE SPIRAL OF UPGRADES</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c1m1">为什么你只是买了 <span class="hl-mark hl-g" id="hl1">一件新大衣</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c1m2">最后竟顺手换掉了裤子、包包和鞋子？</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b">
+        <div class="focus-card">
+          <div class="fc-mega">一件闲置，正在逼你买下整套配件</div>
+          <div class="fc-sub">心理学把它称为：<span class="ul-key" id="ul1">鸟笼效应（The Birdcage Effect）</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 2 (9.677s - 21.290s | Bars 5-10): 1907 哈佛心理学之父威廉·詹姆斯经典空鸟笼打赌 -->
+      <div class="copy-block top-zone" id="c2">
+        <div class="kicker spree">02 // WILLIAM JAMES · HARVARD 1907</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c2m1">心理学家跟好友打了个 <span class="hl-mark hl-r" id="hl2">稳赢的赌局</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c2m2">送他一只绝美空鸟笼，赌他迟早会去买鸟</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="focus-card">
+          <div class="fc-mega">好友自信挂上空笼，结果 <span class="spree-grad">天天被客人追问</span></div>
+          <div class="fc-sub">「你养的鸟飞走了吗？」每次都要费劲解释，<strong>不到两周他彻底崩溃……</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="bet-hero">
+          <div class="bh-num" id="betVal">100%</div>
+          <div>
+            <div class="bh-h">果断投降：<span class="spree-grad">买回一只鸟比解释省事</span>！</div>
+            <div class="bh-p">一个原本毫无需求的空鸟笼，硬生生逼着主人开启了养鸟人生</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 (21.290s - 30.968s | Bars 11-15): 底层解码 —— 大脑「配套强迫症」与滚雪球账单 -->
+      <div class="copy-block top-zone" id="c3">
+        <div class="kicker pull">03 // COGNITIVE COMPLETION · 配套强迫惯性</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c3m1">真正掏空钱包的，是大脑的 <span class="hl-mark hl-v" id="hl3">配套强迫症</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c3m2">心理学也称「狄德罗效应」：新贵倒逼旧物退场</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b1">
+        <div class="focus-card pull">
+          <div class="fc-mega">大脑厌恶「残缺」，本能要 <span class="brass-grad">补齐逻辑闭环</span></div>
+          <div class="fc-sub">买下一件高档单品后，<strong>周围原本顺眼的旧物瞬间全都变得刺眼</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b2">
+        <div class="focus-card spree">
+          <div class="fc-mega">残酷真相：<span class="spree-grad">¥300 引子 → ¥3,800 配套账单</span></div>
+          <div class="fc-sub">不是你真的需要那么多东西，<span class="ul-key" id="ul2">而是你在拼命迁就那只无用的空鸟笼</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 4 (30.968s - 38.710s | Bars 16-19): 4大日常被空鸟笼绑架名场面 + 38.226s 骤停！ -->
+      <div class="copy-block top-zone" id="c4">
+        <div class="kicker">04 // 4 EMPTY BIRDCAGES IN DAILY LIFE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c4m1">这 4 只 <span class="hl-mark hl-g" id="hl4">隐形空鸟笼</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c4m2">正在悄悄替你制造源源不断的内耗与消费</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4b">
+        <div class="cage-grid">
+          <div class="cage-card" id="tr1">
+            <div class="c-badge">01 · 衣柜多米诺</div>
+            <div class="c-desc">冲动买下一件大牌外套，<strong>为了不闲置又配齐毛衣、靴子和耳环</strong></div>
+          </div>
+          <div class="cage-card c-r" id="tr2">
+            <div class="c-badge">02 · 桌搭无底洞</div>
+            <div class="c-desc">本来只想换把人体工学椅，<strong>最后显示器、氛围灯、升降桌全换新</strong></div>
+          </div>
+          <div class="cage-card c-v" id="tr3">
+            <div class="c-badge">03 · 满减凑单坑</div>
+            <div class="c-desc">为了一张 30 元满减券，<strong>生生凑进购物车 200 元根本用不上的闲置</strong></div>
+          </div>
+          <div class="cage-card c-f" id="tr4">
+            <div class="c-badge">04 · 执念旧标签</div>
+            <div class="c-desc">因为当年考过一个冷门证，<strong>明明不喜欢却硬扛十年不敢转行</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 5 (38.710s - 50.323s | Bars 20-25): BIG DROP! 逃出鸟笼效应的极简双法则 -->
+      <div class="copy-block top-zone" id="c5">
+        <div class="kicker free">05 // BREAK THE BIRDCAGE · 极简破局</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c5m1">破解鸟笼效应，学会 <span class="hl-mark hl-f" id="hl5">反配套清醒</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c5m2">守住钱包与人生主动权的两条极简铁律</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="focus-card free">
+          <span class="rule-tag">RULE 01 · 买单前算清「隐藏配套账单」</span>
+          <div class="fc-mega">先问一句：<span class="free-grad">买下它，后面还要配什么？</span></div>
+          <div class="fc-sub">拒绝免费赠品与无用打折货，<strong>绝不让廉价引子撬开你的大额支出</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="focus-card">
+          <span class="rule-tag gold">RULE 02 · 敢于直接「扔掉那只空鸟笼」</span>
+          <div class="fc-mega">别为了迁就一只笼，去买 <span class="brass-grad">不需要的鸟</span></div>
+          <div class="fc-sub">断舍离闲置物品与过时执念，<span class="ul-key free" id="ul3">扔掉笼子那一刻，你立刻拿回自由</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 6 (50.323s - 60.000s): 破笼轻盈诗意终章 -->
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif" style="font-size: 66px; line-height: 1.54; color: #FAF8F5;">
+          <span class="mask-line"><span class="mask-inner" id="c6m1">别让一只精致却无用的空鸟笼</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c6m2">绑架你原本 <span class="hl-mark hl-f" id="hl6">轻盈的人生</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">THE BIRDCAGE EFFECT · 鸟笼效应</div>
+      </div>
+
+    </div>
+
+    <!-- 小红书安全区叠加层 -->
+    <div id="xhsGuide">
+      <div class="guide-safe">
+        <div class="guide-label" style="top: 10px; left: 12px;">✓ 小红书核心安全展示区 (848×1360)</div>
+      </div>
+      <div class="guide-right">右侧互动栏（点赞/收藏/评论）避让区</div>
+      <div class="guide-bottom">底部作者 / 标题 / 音乐条防遮挡安全区 (406px)</div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 屏幕自适应缩放
+    // =========================================================================
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      stage.style.transform = (window.innerWidth < 1080 || window.innerHeight < 1920) ? `scale(${s})` : "scale(1)";
+    }
+    fitStage();
+    window.addEventListener("resize", fitStage);
+
+    // =========================================================================
+    // 2. 124.00 BPM 拉丁波萨电音 × 温润马林巴与尼龙吉他引擎
+    //    496 Steps = 31 Bars = 精准 60.000000s! | 1 Beat = 0.483871s | 1 Bar = 1.935484s
+    //    调性弧线: D Minor (0-38.710s 精致空鸟笼与连锁引力) → F Major (38.710-60.000s 扔掉鸟笼极简自由!)
+    // =========================================================================
+    const BPM = 124.0;
+    const BEAT = 60 / BPM;                 // 0.4838710s
+    const STEP = BEAT / 4;                 // 0.1209677s
+    const BAR = BEAT * 4;                  // 1.9354839s
+    const TOTAL_STEPS = 496;               // 31 Bars = 精准 60.000000s!
+    const TOTAL_DUR = 60.0;
+
+    const DROP1_T  = 8 * BAR;              // 15.484s First Drop! 100% 投降买鸟!
+    const FREEZE_T = 19 * BAR + BEAT * 3;  // 38.226s 破笼骤停清响!
+    const DROP2_T  = 20 * BAR;             // 38.710s Big F-Major Minimalist Drop!
+    const FINALE_T = 26 * BAR;             // 50.323s Light Freedom Finale!
+
+    const N = {
+      C1: 32.70, D1: 36.71, E1: 41.20, F1: 43.65, G1: 49.00, A1: 55.00, Bb1: 58.27,
+      C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54,
+      C3: 130.81, Cs3: 138.59, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33,
+      C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, A6: 1760.00
+    };
+
+    // 确定性 496 步 Bossa Electro-Marimba 总谱
+    const score = new Array(TOTAL_STEPS);
+    (function buildScore() {
+      // D Minor 优雅波萨进行: Dm9 -> Bbmaj9 -> Gm9 -> A7sus4
+      const bossaMinor = [
+        { bass: N.D2, fifth: N.A1, chord: [N.D4,  N.F4, N.A4,  N.C5,  N.E5], mar: [N.A5, N.F5, N.E5, N.D5, N.C5, N.A4] },
+        { bass: N.Bb1,fifth: N.F1, chord: [N.Bb3, N.D4, N.F4,  N.A4,  N.C5], mar: [N.F5, N.D5, N.C5, N.Bb4,N.A4, N.F4] },
+        { bass: N.G1, fifth: N.D2, chord: [N.G3,  N.Bb3,N.D4,  N.F4,  N.A4], mar: [N.D5, N.Bb4,N.A4, N.G4, N.F5, N.D5] },
+        { bass: N.A1, fifth: N.E1, chord: [N.A3,  N.D4, N.E4,  N.G4,  N.C5], mar: [N.E5, N.D5, N.C5, N.A4, N.G5, N.E5] }
+      ];
+      // 38.710s 转调轻盈明亮 F 大调波萨破局进行: Fmaj9 -> C6/9 -> Dm9 -> Bbmaj9
+      const bossaMajor = [
+        { bass: N.F1, fifth: N.C2, chord: [N.F3,  N.A3, N.C4,  N.E4,  N.G4], mar: [N.C6, N.A5, N.G5, N.F5, N.E5, N.C5], lead: [N.C5,0,N.A4,0,  N.G4,0,N.F4,0,  N.G4,0,N.A4,0,  N.C5,0,N.F5,0] },
+        { bass: N.C2, fifth: N.G1, chord: [N.C4,  N.E4, N.G4,  N.A4,  N.D5], mar: [N.G5, N.E5, N.D5, N.C5, N.A5, N.G5], lead: [N.E5,0,N.D5,0,  N.C5,0,N.G4,0,  N.A4,0,N.C5,0,  N.D5,0,N.C5,0] },
+        { bass: N.D2, fifth: N.A1, chord: [N.D4,  N.F4, N.A4,  N.C5,  N.E5], mar: [N.A5, N.F5, N.E5, N.D5, N.C5, N.A4], lead: [N.D5,0,N.C5,0,  N.A4,0,N.F4,0,  N.G4,0,N.A4,0,  N.C5,0,N.A4,0] },
+        { bass: N.Bb1,fifth: N.F1, chord: [N.Bb3, N.D4, N.F4,  N.A4,  N.C5], mar: [N.F5, N.D5, N.C5, N.Bb4,N.A4, N.F4], lead: [N.Bb4,0,N.A4,0, N.F4,0,N.D4,0,  N.F4,0,N.G4,0,  N.A4,0,N.C5,0] }
+      ];
+
+      // 经典拉丁波萨诺瓦 3-2 切分 Clave 与弹性贝斯型!
+      const bossaClave = [1,0,0,1, 0,0,1,0, 0,0,1,0, 1,0,0,0];
+      const bossaBass  = [1,0,0,0, 0,0,2,0, 1,0,0,0, 0,0,2,0]; // 1=根音, 2=五度轻跃!
+      const marSync    = [1,0,1,0, 0,1,0,1, 1,0,0,1, 0,1,0,0];
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16;
+        const ev = {
+          mar: null, nylon: null, bass: null, lead: null,
+          kick: 0, clave: 0, snare: 0, shaker: 0,
+          cageChime: false, bell: null, gliss: null, impact: false
+        };
+        const mC = bossaMinor[bar % 4];
+        const jC = bossaMajor[(bar - 20 + 16) % 4];
+
+        // --- ACT 1 (Bars 0-4 | 0.000-9.677s): 温润马林巴 + 尼龙吉他 Clave + 轻盈木鱼响棒 ---
+        if (bar < 5) {
+          if (marSync[s]) ev.mar = { f: mC.mar[s % 6], v: s % 4 === 0 ? 0.46 : 0.30 };
+          if (bossaClave[s]) {
+            ev.nylon = { notes: mC.chord, v: s === 0 ? 0.34 : 0.22, dur: s === 0 ? 0.92 : 0.36 };
+            if (bar >= 1) ev.clave = 0.34;
+          }
+          if (bar >= 2 && bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? mC.fifth : mC.bass) * 2, dur: 0.44, v: 0.44 };
+          if (bar >= 2 && s % 2 === 0) ev.shaker = (s % 4 === 2) ? 0.16 : 0.09;
+          if (bar === 0 && s === 4) { ev.cageChime = true; ev.bell = { f: N.A5, v: 0.26 }; }
+          if (bar === 4 && (s === 12 || s === 14)) ev.snare = 0.42;
+        }
+        // --- ACT 2A (Bars 5-7 | 9.677-15.484s): 波萨电音底鼓切入 + 弹性五度跳动贝斯推进！---
+        else if (bar < 8) {
+          if (s % 4 === 0) ev.kick = 0.88;
+          if (s === 4 || s === 12) ev.snare = 0.46;
+          if (bossaClave[s]) {
+            ev.clave = 0.34;
+            ev.nylon = { notes: mC.chord, v: s === 0 ? 0.36 : 0.24, dur: 0.42 };
+          }
+          if (s % 2 === 0) ev.shaker = (s % 4 === 2) ? 0.18 : 0.10;
+          if (marSync[s]) ev.mar = { f: mC.mar[s % 6], v: 0.44 };
+          if (bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? mC.fifth : mC.bass) * 2, dur: 0.36, v: 0.50 };
+          if (bar === 5 && s === 4) ev.cageChime = true;
+          if (bar === 7 && s >= 12) {
+            ev.snare = 0.36 + (s - 12) * 0.06;
+            ev.lead = { f: [N.A4, N.Bb4, N.C5, N.D5][s - 12] * 2, v: 0.30 };
+          }
+        }
+        // --- ACT 2B (Bars 8-10 | 15.484-21.290s): First Drop!! 100% 投降买鸟 + 全开波萨马林巴！---
+        else if (bar < 11) {
+          if (bar === 8 && s === 0) {
+            ev.impact = true;
+            ev.cageChime = true;
+            ev.bell = { f: N.F6, v: 0.34 };
+            ev.gliss = [N.D4, N.F4, N.A4, N.C5, N.D5, N.F5, N.A5];
+          }
+          if (s % 4 === 0) ev.kick = 0.96;
+          if (s === 4 || s === 12) ev.snare = 0.52;
+          if (bossaClave[s]) {
+            ev.clave = 0.36;
+            ev.nylon = { notes: mC.chord, v: 0.34, dur: 0.42 };
+          }
+          if (s % 2 === 0) ev.shaker = (s % 4 === 2) ? 0.22 : 0.12;
+          if (marSync[s]) ev.mar = { f: mC.mar[s % 6] * (s === 8 ? 2 : 1), v: 0.46 };
+          if (bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? mC.fifth : mC.bass) * 2, dur: 0.34, v: 0.54 };
+        }
+        // --- ACT 3 (Bars 11-15 | 21.290-30.968s): 大脑配套强迫症与 ¥300→¥3,800 滚雪球 ---
+        else if (bar < 16) {
+          if (bar === 11 && s === 0) ev.bell = { f: N.A5, v: 0.28 };
+          if (bar === 13 && s === 8) { ev.cageChime = true; ev.bell = { f: N.D6, v: 0.30 }; }
+          if (s % 4 === 0) ev.kick = 0.92;
+          if (s === 4 || s === 12) ev.snare = 0.48;
+          if (bossaClave[s]) { ev.clave = 0.34; ev.nylon = { notes: mC.chord, v: 0.32, dur: 0.44 }; }
+          if (s % 2 === 0) ev.shaker = 0.16;
+          if (marSync[s] || bar >= 14) ev.mar = { f: mC.mar[s % 6], v: s % 4 === 0 ? 0.44 : 0.24 };
+          if (bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? mC.fifth : mC.bass) * 2, dur: 0.34, v: 0.50 };
+        }
+        // --- ACT 4 (Bars 16-19 | 30.968-38.710s): 4大空鸟笼现场 + 滚奏压缩 -> 38.226s 绝对骤停！---
+        else if (bar < 20) {
+          if (bar < 18) {
+            if (s === 0) {
+              ev.nylon = { notes: mC.chord, v: 0.38, dur: 0.95 };
+              ev.bell = { f: [N.D6, N.C6][bar - 16], v: 0.26 };
+            }
+            if (s % 4 === 0) ev.kick = 0.94;
+            if (s === 4 || s === 12) ev.snare = 0.50;
+            if (bossaClave[s]) ev.clave = 0.36;
+            if (s % 2 === 0) ev.shaker = 0.17;
+            if (marSync[s]) ev.mar = { f: mC.mar[s % 6], v: 0.44 };
+            if (bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? mC.fifth : mC.bass) * 2, dur: 0.34, v: 0.52 };
+          } else if (bar === 18) {
+            // Bar 18 (34.839-36.774s): 第3-4张卡点亮 + 8分拍手滚奏爬升!
+            const climb = [N.D5, N.E5, N.F5, N.G5, N.A5, N.Bb5, N.C6, N.D6];
+            if (s === 0) { ev.cageChime = true; ev.bell = { f: N.Bb5, v: 0.28 }; }
+            if (s % 4 === 0) ev.kick = 0.88;
+            if (s % 2 === 0) {
+              ev.snare = 0.34 + (s / 2) * 0.025;
+              ev.mar = { f: climb[s / 2], v: 0.46 };
+              ev.lead = { f: climb[s / 2], v: 0.30 + s * 0.008 };
+            }
+            if (s === 0 || s === 8) ev.nylon = { notes: [N.A3, N.Cs4, N.E4, N.A4], v: 0.38, dur: 0.80 };
+          } else {
+            // Bar 19 (36.774-38.710s): 前12步 16分极限滚奏 -> Step 12 (38.226s) 绝对静音只留一声「鸟笼开锁清响 + C6 晶钟」!
+            const run = [N.A5,N.Bb5,N.C6,N.D6, N.C6,N.D6,N.E6,N.F6, N.C6,N.D6,N.E6,N.F6];
+            if (s < 12) {
+              ev.snare = 0.38 + s * 0.022;
+              ev.lead = { f: run[s], v: 0.34 + s * 0.01 };
+              if (s % 2 === 0) ev.mar = { f: run[s], v: 0.44 };
+            } else if (s === 12) {
+              ev.cageChime = true;
+              ev.bell = { f: N.C6, v: 0.44 }; // 38.226s 扔掉鸟笼屏息单音!
+            }
+          }
+        }
+        // --- ACT 5 (Bars 20-25 | 38.710-50.323s): BIG F-MAJOR BOSSA DROP!! 轻盈极简自由高潮！---
+        else if (bar < 26) {
+          if (bar === 20 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.F4, N.A4, N.C5, N.E5, N.F5, N.A5, N.C6, N.F6];
+            ev.bell = { f: N.F6, v: 0.34 };
+          }
+          if (bar === 23 && s === 0) {
+            // 44.516s 扔掉空鸟笼法则切换!
+            ev.cageChime = true;
+            ev.gliss = [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6];
+            ev.bell = { f: N.C6, v: 0.30 };
+          }
+          if (s % 4 === 0) ev.kick = 0.98;
+          if (s === 4 || s === 12) ev.snare = 0.54;
+          if (bossaClave[s]) {
+            ev.clave = 0.36;
+            ev.nylon = { notes: jC.chord, v: s === 0 ? 0.38 : 0.26, dur: 0.48 };
+          }
+          if (s % 2 === 0) ev.shaker = (s % 4 === 2) ? 0.22 : 0.12;
+          if (marSync[s]) ev.mar = { f: jC.mar[s % 6], v: s % 4 === 0 ? 0.48 : 0.32 };
+          if (bossaBass[s]) ev.bass = { f: (bossaBass[s] === 2 ? jC.fifth : jC.bass) * 2, dur: 0.36, v: 0.56 };
+          if (jC.lead[s]) ev.lead = { f: jC.lead[s], v: 0.34 };
+        }
+        // --- ACT 6 (Bars 26-30 | 50.323-60.000s): 鼓组彻底收起，F大调温暖波萨尼龙吉他 + 马林巴终章 ---
+        else {
+          if (bar === 26 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.F3, N.A3, N.C4, N.E4, N.F4, N.A4, N.C5, N.E5, N.F5, N.A5, N.C6];
+            ev.nylon = { notes: [N.F3, N.A3, N.C4, N.E4, N.G4], v: 0.42, dur: 2.8 };
+            ev.bell = { f: N.F6, v: 0.28 };
+          }
+          if (bar === 26 && (s === 4 || s === 8 || s === 12)) {
+            ev.mar = { f: [N.C6, N.A5, N.G5][(s / 4) - 1], v: 0.38 };
+          }
+          if (bar === 27 && s === 0) {
+            ev.nylon = { notes: [N.Bb3, N.D4, N.F4, N.A4, N.C5], v: 0.36, dur: 2.4 };
+          }
+          if (bar === 28 && s === 0) {
+            ev.nylon = { notes: [N.F3, N.A3, N.C4, N.E4, N.F4], v: 0.38, dur: 3.8 };
+            ev.gliss = [N.F4, N.A4, N.C5, N.F5, N.A5, N.C6];
+            ev.bell = { f: N.C6, v: 0.26 }; // 54.19s 最终轻盈余韵
+          }
+        }
+        score[step] = ev;
+      }
+    })();
+
+    // Web Audio 合成引擎
+    let audioCtx = null, masterGain = null, busComp = null, hallSend = null, noiseBuf = null;
+    let isMuted = false, isPlaying = false, audioStartTime = 0, pausedAt = 0, nextStep = 0, schedTimer = null;
+
+    function setupAudioNodes(ctx) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -11;
+      comp.knee.value = 14;
+      comp.ratio.value = 5.2;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.14;
+
+      const rev = ctx.createGain();
+      rev.gain.value = 0.35;
+      const d1 = ctx.createDelay(); d1.delayTime.value = 0.068;
+      const d2 = ctx.createDelay(); d2.delayTime.value = 0.126;
+      const fb = ctx.createGain(); fb.gain.value = 0.34;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3150;
+      rev.connect(d1); d1.connect(lp); lp.connect(d2); d2.connect(fb); fb.connect(d1);
+      lp.connect(comp); d2.connect(comp);
+
+      const mg = ctx.createGain();
+      mg.gain.value = isMuted ? 0 : 0.88;
+      comp.connect(mg); mg.connect(ctx.destination);
+
+      const len = Math.floor(ctx.sampleRate * 1.5);
+      const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+      const out = nb.getChannelData(0);
+      let s = 20261211;
+      for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; out[i] = (s / 2147483647) * 2 - 1; }
+      return { comp, rev, mg, nb };
+    }
+
+    function initAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const n = setupAudioNodes(audioCtx);
+        busComp = n.comp; hallSend = n.rev; masterGain = n.mg; noiseBuf = n.nb;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // 1. 温润热带木质马林巴 (Warm Woody Concert Marimba)
+    function playMarimba(time, f, vol = 0.44) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      const g2 = audioCtx.createGain();
+      o1.type = "sine"; o2.type = "triangle";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 4.0, time); // 马林巴标志性双八度木质敲击泛音!
+      g2.gain.setValueAtTime(0.24, time);
+      g2.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.56, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.30);
+
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(busComp); g.connect(hallSend);
+      o1.start(time); o2.start(time);
+      o1.stop(time + 0.34); o2.stop(time + 0.34);
+    }
+
+    // 2. 波萨诺瓦古典尼龙吉他琶音和弦 (Plucked Bossa Nylon Guitar Chords)
+    function playNylonChord(time, notes, vol = 0.34, dur = 0.65) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(2600, time);
+      flt.frequency.exponentialRampToValueAtTime(640, time + dur);
+      flt.connect(busComp); flt.connect(hallSend);
+      notes.forEach((f, idx) => {
+        const t = time + idx * 0.010;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = idx % 2 === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f, t);
+        const amp = (vol / Math.sqrt(notes.length)) * 0.48;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(flt);
+        o.start(t); o.stop(t + dur + 0.05);
+      });
+    }
+
+    // 3. 弹性波萨低音 + 木鱼 Clave + 沙锤 Cabasa + 金属鸟笼清音 + 鼓组 + 主音 + 竖琴 + Impact
+    function playBossaBass(time, f, dur = 0.36, vol = 0.52) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "triangle"; o2.type = "sine";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 0.5, time);
+      flt.type = "lowpass"; flt.Q.value = 1.6;
+      flt.frequency.setValueAtTime(760, time);
+      flt.frequency.exponentialRampToValueAtTime(170, time + Math.min(dur, 0.22));
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.66, time + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(busComp);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.04); o2.stop(time + dur + 0.04);
+    }
+
+    // 经典波萨木鱼 Clave 响棒 (Crisp Rosewood Bossa Clave!)
+    function playClave(time, vol = 0.34) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(2180, time);
+      o.frequency.exponentialRampToValueAtTime(1640, time + 0.018);
+      g.gain.setValueAtTime(vol * 0.42, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+      o.connect(g); g.connect(busComp); g.connect(hallSend);
+      o.start(time); o.stop(time + 0.038);
+    }
+
+    // 细腻拉丁沙锤 (Cabasa Shaker)
+    function playShaker(time, vol = 0.16) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 7800; bp.Q.value = 2.0;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.010);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+      src.connect(bp); bp.connect(g); g.connect(busComp);
+      src.start(time); src.stop(time + 0.065);
+    }
+
+    // 黄铜鸟笼金属丝轻拨清音 (Gilded Brass Cage Plink!)
+    function playCageChime(time) {
+      [1760, 2637, 3520].forEach((f, idx) => {
+        const t = time + idx * 0.022;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(t); o.stop(t + 0.52);
+      });
+    }
+
+    function playLead(time, f, vol = 0.34) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(3400, time);
+      flt.frequency.exponentialRampToValueAtTime(1100, time + 0.26);
+      flt.connect(busComp); flt.connect(hallSend);
+      [-6, 6].forEach(det => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime(det, time);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol * 0.22, time + 0.010);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.28);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + 0.31);
+      });
+    }
+
+    function playKick(time, vol = 0.94) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(152, time);
+      o.frequency.exponentialRampToValueAtTime(46, time + 0.062);
+      o.frequency.exponentialRampToValueAtTime(35, time + 0.24);
+      g.gain.setValueAtTime(vol * 0.84, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.26);
+      o.connect(g); g.connect(busComp);
+      o.start(time); o.stop(time + 0.28);
+
+      const cl = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      cl.type = "triangle";
+      cl.frequency.setValueAtTime(840, time);
+      cl.frequency.exponentialRampToValueAtTime(155, time + 0.013);
+      cg.gain.setValueAtTime(vol * 0.24, time);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.017);
+      cl.connect(cg); cg.connect(busComp);
+      cl.start(time); cl.stop(time + 0.02);
+    }
+
+    function playSnare(time, vol = 0.50) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 2350; bp.Q.value = 1.2;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.80, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+      src.connect(bp); bp.connect(g); g.connect(busComp); g.connect(hallSend);
+      src.start(time); src.stop(time + 0.16);
+
+      const body = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(232, time);
+      body.frequency.exponentialRampToValueAtTime(132, time + 0.045);
+      bg.gain.setValueAtTime(vol * 0.42, time);
+      bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+      body.connect(bg); bg.connect(busComp);
+      body.start(time); body.stop(time + 0.08);
+    }
+
+    function playBell(time, f, vol = 0.28) {
+      [1.0, 2.0, 2.756].forEach((ratio, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * ratio, time);
+        const amp = vol * (idx === 0 ? 0.52 : (idx === 1 ? 0.20 : 0.10));
+        const dec = idx === 0 ? 1.45 : 0.70;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dec);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(time); o.stop(time + dec + 0.05);
+      });
+    }
+
+    function playGliss(time, scale) {
+      scale.forEach((f, idx) => {
+        const t = time + idx * 0.024;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.92);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(t); o.stop(t + 0.96);
+      });
+    }
+
+    function playImpact(time) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(148, time);
+      sub.frequency.exponentialRampToValueAtTime(34, time + 0.85);
+      sg.gain.setValueAtTime(0.70, time);
+      sg.gain.exponentialRampToValueAtTime(0.0001, time + 1.05);
+      sub.connect(sg); sg.connect(busComp);
+      sub.start(time); sub.stop(time + 1.10);
+
+      const cr = audioCtx.createBufferSource();
+      cr.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 5400;
+      const cg = audioCtx.createGain();
+      cg.gain.setValueAtTime(0.0001, time);
+      cg.gain.linearRampToValueAtTime(0.24, time + 0.014);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.94);
+      cr.connect(hp); hp.connect(cg); cg.connect(busComp); cg.connect(hallSend);
+      cr.start(time); cr.stop(time + 0.98);
+    }
+
+    function scheduleStep(step, time) {
+      const ev = score[step];
+      if (!ev) return;
+      if (ev.mar) playMarimba(time, ev.mar.f, ev.mar.v);
+      if (ev.nylon) playNylonChord(time, ev.nylon.notes, ev.nylon.v, ev.nylon.dur);
+      if (ev.bass) playBossaBass(time, ev.bass.f, ev.bass.dur, ev.bass.v);
+      if (ev.lead) playLead(time, ev.lead.f, ev.lead.v);
+      if (ev.kick) playKick(time, ev.kick);
+      if (ev.snare) playSnare(time, ev.snare);
+      if (ev.clave) playClave(time, ev.clave);
+      if (ev.shaker) playShaker(time, ev.shaker);
+      if (ev.cageChime) playCageChime(time);
+      if (ev.bell) playBell(time, ev.bell.f, ev.bell.v);
+      if (ev.gliss) playGliss(time, ev.gliss);
+      if (ev.impact) playImpact(time);
+    }
+
+    function schedulerLoop() {
+      if (!isPlaying || !audioCtx) return;
+      const lookAhead = 0.12;
+      while (nextStep < TOTAL_STEPS) {
+        const st = audioStartTime + nextStep * STEP;
+        if (st > audioCtx.currentTime + lookAhead) break;
+        if (st >= audioCtx.currentTime - 0.03) scheduleStep(nextStep, st);
+        nextStep++;
+      }
+    }
+
+    function getPulses(t) {
+      const sf = t / STEP;
+      const cur = Math.floor(sf);
+      const out = { mar: 0, nyl: 0, kick: 0, snare: 0, clave: 0 };
+      for (let d = 0; d < 5; d++) {
+        const idx = cur - d;
+        if (idx < 0 || idx >= TOTAL_STEPS) continue;
+        const ev = score[idx];
+        const age = (sf - idx) * STEP;
+        if (ev.mar || ev.lead) out.mar = Math.max(out.mar, Math.exp(-age * 10.0));
+        if (ev.nylon || ev.bass) out.nyl = Math.max(out.nyl, Math.exp(-age * 9.0));
+        if (ev.kick) out.kick = Math.max(out.kick, Math.exp(-age * 11.0) * ev.kick);
+        if (ev.snare) out.snare = Math.max(out.snare, Math.exp(-age * 13.0));
+        if (ev.clave || ev.cageChime || ev.bell || ev.gliss) out.clave = Math.max(out.clave, Math.exp(-age * 5.0));
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. 零依赖确定性数学缓动工具库
+    // =========================================================================
+    const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeExpoOut = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeExpoInOut = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
+    const easePower2In = t => t * t;
+    const easePower2Out = t => 1 - (1 - t) * (1 - t);
+    const easePower3Out = t => 1 - Math.pow(1 - t, 3);
+    const easeBackOut = (t, s = 1.7) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+    const seg = (t, t0, d, fn = easeExpoOut) => fn(clamp01((t - t0) / d));
+    function win(t, inT, inD, outT, outD) {
+      if (t < inT) return 0;
+      if (t < inT + inD) return easeExpoOut((t - inT) / inD);
+      if (t < outT) return 1;
+      if (t < outT + outD) return 1 - easePower2In((t - outT) / outD);
+      return 0;
+    }
+
+    // =========================================================================
+    // 4. 黄铜几何鸟笼 × 连锁消费引力引擎 Canvas 2D 舞台
+    //    中心纯净视觉舞台: (CX = 486, CY = 805) 严守小红书防遮挡安全窗
+    // =========================================================================
+    const canvas = document.getElementById("birdCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1080, H = 1920;
+    const CX = 486, CY = 805;
+
+    let rng = 20261211;
+    const rnd = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+
+    const dust = [];
+    for (let i = 0; i < 165; i++) {
+      dust.push({
+        a: rnd() * Math.PI * 2,
+        r: 95 + rnd() * 440,
+        sp: (0.14 + rnd() * 0.42) * (i % 2 === 0 ? 1 : -1),
+        yOff: (rnd() - 0.5) * 420,
+        sz: 1.4 + rnd() * 2.5,
+        col: i % 3 === 0 ? "#00F0C0" : (i % 2 === 0 ? "#F5C451" : "#FF3B7F"),
+        ph: rnd() * Math.PI * 2
+      });
+    }
+
+    // 确定性踩拍光学冲击波清单（锁死 124 BPM 强拍点）
+    const SHOCKS = [
+      { t: BEAT,                col: "#F5C451", maxR: 660, w: 5 },  // 0.484s 「一件新大衣」
+      { t: 5 * BAR,             col: "#FF3B7F", maxR: 680, w: 6 },  // 9.677s 1907 哈佛打赌
+      { t: DROP1_T,             col: "#FF3B7F", maxR: 940, w: 9 },  // 15.484s First Drop 100% 投降买鸟!
+      { t: DROP1_T + 0.06,      col: "#F5C451", maxR: 760, w: 5 },
+      { t: 11 * BAR,            col: "#8B5CF6", maxR: 800, w: 7 },  // 21.290s 配套强迫症
+      { t: 13 * BAR + BEAT * 2, col: "#FF3B7F", maxR: 820, w: 7 },  // 26.129s ¥300→¥3,800 雪球!
+      { t: 16 * BAR,            col: "#F5C451", maxR: 700, w: 5 },  // 30.968s 衣柜多米诺
+      { t: 17 * BAR,            col: "#FF3B7F", maxR: 700, w: 5 },  // 32.903s 桌搭无底洞
+      { t: 18 * BAR,            col: "#8B5CF6", maxR: 700, w: 5 },  // 34.839s 满减凑单
+      { t: 18 * BAR + BEAT * 2, col: "#00F0C0", maxR: 740, w: 6 },  // 35.806s 执念标签
+      { t: DROP2_T,             col: "#FFFFFF", maxR: 1040, w: 10 },// 38.710s BIG DROP 极简破局!!
+      { t: DROP2_T + 0.05,      col: "#00F0C0", maxR: 880, w: 8 },
+      { t: DROP2_T + 0.11,      col: "#F5C451", maxR: 720, w: 5 },
+      { t: 23 * BAR,            col: "#F5C451", maxR: 820, w: 7 },  // 44.516s 扔掉空鸟笼
+      { t: FINALE_T,            col: "#00F0C0", maxR: 900, w: 6 }   // 50.323s 终章
+    ];
+
+    // =========================================================================
+    // 5. DOM 文案与重点扫光同步控制器
+    // =========================================================================
+    const el = id => document.getElementById(id);
+
+    function setCopy(id, a, yOff = 0, sc = 1) {
+      const n = el(id);
+      if (!n) return;
+      n.style.opacity = a.toFixed(4);
+      if (id === "c6") {
+        n.style.transform = `translateY(calc(-50% + ${yOff.toFixed(1)}px)) scale(${sc.toFixed(4)})`;
+      } else {
+        n.style.transform = `translateY(${yOff.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      }
+    }
+
+    function setMask(id, t, startT, dur = 0.48) {
+      const n = el(id);
+      if (!n) return;
+      const p = seg(t, startT, dur, easeExpoOut);
+      n.style.transform = `translateY(${((1 - p) * 112).toFixed(1)}%)`;
+      n.style.opacity = clamp01(p * 1.4).toFixed(3);
+    }
+
+    function setHL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      const p1 = seg(t, startT, 0.30, x => easeBackOut(x, 2.0));
+      const p2 = seg(t, startT + 0.30, 0.24, easePower2Out);
+      const sc = t < startT ? 0.92 : (t < startT + 0.30 ? lerp(0.92, 1.07, p1) : lerp(1.07, 1.0, p2));
+      n.style.setProperty("--sweep", clamp01((t - startT) / 0.26).toFixed(4));
+      n.style.transform = `scale(${sc.toFixed(4)})`;
+    }
+
+    function setUL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      n.style.setProperty("--ul", seg(t, startT, 0.48, easeExpoOut).toFixed(4));
+    }
+
+    function updateDOM(t, p) {
+      el("progressFill").style.width = `${clamp01(t / TOTAL_DUR) * 100}%`;
+      el("tc").textContent = t >= 60 ? "01:00.0 / 01:00.0 · 124 BPM" : `00:${t.toFixed(1).padStart(4, "0")} / 01:00.0 · 124 BPM`;
+
+      const ph = el("hudPhase");
+      ph.classList.remove("spree", "pull", "free");
+      if (t < 5 * BAR) { ph.textContent = "CAGE 01 · ONE ITEM, FULL UPGRADE"; }
+      else if (t < 11 * BAR) { ph.textContent = "CAGE 02 · HARVARD BET 1907"; ph.classList.add("spree"); }
+      else if (t < 16 * BAR) { ph.textContent = "CAGE 03 · DIDEROT SPIRAL"; ph.classList.add(t >= 13 * BAR + BEAT * 2 ? "spree" : "pull"); }
+      else if (t < DROP2_T) { ph.textContent = "CAGE 04 · 4 HIDDEN CAGES"; }
+      else if (t < FINALE_T) { ph.textContent = "CAGE 05 · TOSS THE CAGE"; ph.classList.add("free"); }
+      else { ph.textContent = "CAGE 06 · TRAVEL LIGHT"; ph.classList.add("free"); }
+
+      const setLed = (id, on, cls) => {
+        const n = el(id);
+        n.classList.remove("hit-g", "hit-r", "hit-v", "hit-f");
+        if (on) n.classList.add(cls);
+      };
+      setLed("ledMar",   p.mar > 0.36,   t >= DROP2_T ? "hit-f" : "hit-g");
+      setLed("ledNyl",   p.nyl > 0.34,   "hit-v");
+      setLed("ledBossa", p.kick > 0.34 || p.snare > 0.40, t >= DROP2_T ? "hit-f" : "hit-r");
+      setLed("ledClave", p.clave > 0.32, "hit-g");
+
+      // ACT 1 (0.000s - 9.677s)
+      const a1 = win(t, 0.0, 0.36, 5 * BAR - 0.38, 0.38);
+      setCopy("c1", a1, (1 - a1) * -14);
+      setMask("c1m1", t, 0.02, 0.48);
+      setMask("c1m2", t, BEAT, 0.48);
+      setHL("hl1", t, BEAT);
+      const a1b = win(t, BAR, 0.46, 5 * BAR - 0.38, 0.38);
+      setCopy("c1b", a1b, (1 - a1b) * 26, lerp(0.94, 1, a1b));
+      setUL("ul1", t, BAR + BEAT);
+
+      // ACT 2 (9.677s - 21.290s)
+      const a2 = win(t, 5 * BAR, 0.38, 11 * BAR - 0.38, 0.38);
+      setCopy("c2", a2, (1 - a2) * -14);
+      setMask("c2m1", t, 5 * BAR, 0.48);
+      setMask("c2m2", t, 5 * BAR + BEAT, 0.48);
+      setHL("hl2", t, 5 * BAR + BEAT);
+
+      const a2b1 = win(t, 5 * BAR + BEAT * 2, 0.46, DROP1_T - 0.34, 0.32);
+      setCopy("c2b1", a2b1, (1 - a2b1) * 24, lerp(0.94, 1, a2b1));
+
+      const a2b2 = win(t, DROP1_T, 0.42, 11 * BAR - 0.38, 0.38);
+      const pop2 = t >= DROP1_T ? lerp(0.88, 1.0, seg(t, DROP1_T, 0.42, x => easeBackOut(x, 1.5))) : 0.88;
+      setCopy("c2b2", a2b2, (1 - a2b2) * 26, pop2);
+      const bv = Math.round(lerp(20, 100, seg(t, DROP1_T, 0.85, easeExpoOut)));
+      el("betVal").textContent = `${bv}%`;
+
+      // ACT 3 (21.290s - 30.968s)
+      const a3 = win(t, 11 * BAR, 0.38, 16 * BAR - 0.38, 0.38);
+      setCopy("c3", a3, (1 - a3) * -14);
+      setMask("c3m1", t, 11 * BAR, 0.48);
+      setMask("c3m2", t, 11 * BAR + BEAT, 0.48);
+      setHL("hl3", t, 11 * BAR + BEAT);
+
+      const t3Mid = 13 * BAR + BEAT * 2; // 26.129s
+      const a3b1 = win(t, 11 * BAR + BEAT * 1.5, 0.44, t3Mid - 0.34, 0.32);
+      setCopy("c3b1", a3b1, (1 - a3b1) * 26, lerp(0.93, 1, a3b1));
+
+      const a3b2 = win(t, t3Mid, 0.44, 16 * BAR - 0.38, 0.38);
+      setCopy("c3b2", a3b2, (1 - a3b2) * 26, lerp(0.93, 1, a3b2));
+      setUL("ul2", t, t3Mid + BEAT * 1.5);
+
+      // ACT 4 (30.968s - 38.710s)
+      const a4 = win(t, 16 * BAR, 0.38, FREEZE_T - 0.14, 0.30);
+      setCopy("c4", a4, (1 - a4) * -14);
+      setMask("c4m1", t, 16 * BAR, 0.48);
+      setMask("c4m2", t, 16 * BAR + BEAT, 0.48);
+      setHL("hl4", t, 16 * BAR + BEAT);
+
+      setCopy("c4b", a4, 0, lerp(0.93, 1, a4));
+      [16 * BAR + BEAT * 1.0, 17 * BAR, 18 * BAR, 18 * BAR + BEAT * 2].forEach((st, idx) => {
+        const card = el(`tr${idx + 1}`);
+        const pp = seg(t, st, 0.42, x => easeBackOut(x, 1.65));
+        card.style.opacity = clamp01(pp * 1.4).toFixed(3);
+        card.style.transform = `scale(${lerp(0.84, 1.0, pp).toFixed(4)}) translateY(${lerp(24, 0, pp).toFixed(1)}px)`;
+      });
+
+      // ACT 5 (38.710s - 50.323s)
+      const a5 = win(t, DROP2_T, 0.38, FINALE_T - 0.42, 0.40);
+      setCopy("c5", a5, (1 - a5) * -14);
+      setMask("c5m1", t, DROP2_T, 0.48);
+      setMask("c5m2", t, DROP2_T + BEAT, 0.48);
+      setHL("hl5", t, DROP2_T + BEAT);
+
+      const t5Mid = 23 * BAR; // 44.516s
+      const a5b1 = win(t, DROP2_T + BEAT * 1.5, 0.46, t5Mid - 0.34, 0.32);
+      setCopy("c5b1", a5b1, (1 - a5b1) * 26, lerp(0.92, 1, a5b1));
+
+      const a5b2 = win(t, t5Mid, 0.46, FINALE_T - 0.42, 0.40);
+      setCopy("c5b2", a5b2, (1 - a5b2) * 26, lerp(0.92, 1, a5b2));
+      setUL("ul3", t, t5Mid + BEAT * 2);
+
+      // ACT 6 (50.323s - 60.000s)
+      const a6 = seg(t, FINALE_T, 0.72, easeExpoOut);
+      setCopy("c6", a6, (1 - a6) * 20, lerp(0.96, 1, a6));
+      setMask("c6m1", t, FINALE_T, 0.78);
+      setMask("c6m2", t, FINALE_T + BEAT * 1.2, 0.78);
+      setHL("hl6", t, FINALE_T + BAR);
+      const l6 = seg(t, FINALE_T + BAR + BEAT, 0.75, easeExpoOut);
+      el("c6line").style.transform = `scaleX(${l6.toFixed(4)})`;
+      el("c6line").style.opacity = l6.toFixed(3);
+      const b6 = seg(t, FINALE_T + BAR + BEAT * 1.8, 0.75, easeExpoOut);
+      el("c6badge").style.opacity = b6.toFixed(3);
+      el("c6badge").style.transform = `translateY(${((1 - b6) * 18).toFixed(1)}px)`;
+    }
+
+    // 极简高定黄铜拱顶鸟笼几何绘制辅助 (Minimalist Architectural Brass Birdcage)
+    function drawBirdcage(cx, cy, w, h, col, alpha, openDoor = 0) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4.2;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 22;
+
+      const r = w / 2;
+      const topY = cy - h * 0.20;
+      const botY = cy + h * 0.50;
+
+      // 顶部挂环
+      ctx.beginPath(); ctx.arc(cx, topY - r - 18, 16, 0, Math.PI * 2); ctx.stroke();
+
+      // 半圆拱顶 + 笼身底框
+      ctx.beginPath();
+      ctx.arc(cx, topY, r, Math.PI, 0);
+      ctx.lineTo(cx + r, botY);
+      ctx.lineTo(cx - r, botY);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 5 根精致竖向笼栅（openDoor > 0 时左右敞开消散！）
+      [-0.6, -0.3, 0, 0.3, 0.6].forEach(k => {
+        if (openDoor > 0.3 && Math.abs(k) < 0.35) return; // 笼门洞开!
+        const x = cx + k * r;
+        const archY = topY - Math.sqrt(Math.max(0, 1 - k * k)) * r;
+        ctx.beginPath(); ctx.moveTo(x, archY); ctx.lineTo(x, botY); ctx.stroke();
+      });
+
+      // 中腰横带
+      ctx.beginPath(); ctx.moveTo(cx - r, topY); ctx.lineTo(cx + r, topY); ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. 主画布渲染器（空鸟笼吸附4件套 → 1907哈佛空笼飞进金丝雀 → ¥300→¥3,800滚雪球 → 4环骤停 → 切断隐形账单+扔掉鸟笼自由飞翔！）
+    // =========================================================================
+    function renderFrame(t) {
+      const p = getPulses(t);
+      updateDOM(t, p);
+
+      const inFreeze = (t >= FREEZE_T && t < DROP2_T);
+      const energy = inFreeze ? 0.06 : Math.min(1, p.kick * 0.50 + p.mar * 0.28 + p.nyl * 0.25 + p.clave * 0.35);
+
+      ctx.save();
+      const zoom = 1 + energy * 0.017;
+      ctx.translate(CX, CY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-CX, -CY);
+
+      // 1. 情绪动态黄铜丝绒背景
+      const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, 1280);
+      if (inFreeze) {
+        bg.addColorStop(0, "rgba(8, 44, 40, 0.74)");
+        bg.addColorStop(0.55, "rgba(2, 4, 10, 0.90)");
+      } else if (t >= DROP2_T) {
+        // F 大调扔掉鸟笼：轻盈极简翡翠青 × 柔光暖金
+        bg.addColorStop(0, `rgba(6, 52, 46, ${0.74 + energy * 0.22})`);
+        bg.addColorStop(0.52, `rgba(34, 26, 12, 0.50)`);
+      } else if (t >= 11 * BAR && t < 16 * BAR) {
+        // 配套强迫滚雪球：深紫 × 消费洋红
+        bg.addColorStop(0, `rgba(40, 16, 62, ${0.74 + energy * 0.24})`);
+        bg.addColorStop(0.54, `rgba(30, 10, 24, 0.58)`);
+      } else if (t >= DROP1_T && t < 11 * BAR) {
+        // 100% 投降买鸟：炽热洋红
+        bg.addColorStop(0, `rgba(56, 12, 32, ${0.76 + energy * 0.24})`);
+        bg.addColorStop(0.55, `rgba(14, 12, 24, 0.60)`);
+      } else {
+        // 黄铜精致空鸟笼开场
+        bg.addColorStop(0, `rgba(46, 32, 12, ${0.72 + energy * 0.22})`);
+        bg.addColorStop(0.55, `rgba(9, 10, 20, 0.64)`);
+      }
+      bg.addColorStop(1, "#06070C");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-50, -50, W + 100, H + 100);
+
+      // 消费引力同心轨道底纹
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 196, 81, ${inFreeze ? 0.022 : 0.038 + p.snare * 0.022})`;
+      ctx.lineWidth = 1.2;
+      [140, 250, 365].forEach(r => {
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.moveTo(CX - 390, CY); ctx.lineTo(CX + 390, CY);
+      ctx.moveTo(CX, CY - 310); ctx.lineTo(CX, CY + 310);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 165 颗暖金微粒
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const tDust = inFreeze ? FREEZE_T : t;
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        const ang = d.a + tDust * d.sp;
+        const rad = d.r * (1 + (t >= DROP2_T ? 0.14 : 0) + p.kick * 0.03);
+        const px = CX + Math.cos(ang) * rad;
+        const py = CY + Math.sin(ang) * rad * 0.56 + d.yOff * 0.40;
+        const a = (0.28 + 0.50 * Math.sin(tDust * 2.5 + d.ph)) * (0.55 + p.mar * 0.45);
+        ctx.fillStyle = t >= DROP2_T ? (i % 2 === 0 ? "#00F0C0" : "#F5C451") : d.col;
+        ctx.globalAlpha = a * (inFreeze ? 0.36 : 0.72);
+        ctx.beginPath(); ctx.arc(px, py, d.sz * (1 + p.mar * 0.38), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // ACT 1 (0.000s - 9.677s): 1 件「新大衣」黄铜核心，释放消费引力线，把周边 4 件配件全部吸附点亮！
+      // -----------------------------------------------------------------------
+      const act1A = win(t, 0.0, 0.42, 5 * BAR - 0.35, 0.42);
+      if (act1A > 0.01) {
+        const pullP = seg(t, 0.4, 3.6, easeExpoOut);
+        ctx.save();
+        ctx.globalAlpha = act1A;
+
+        // 中心 1 件单品核心
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(245, 196, 81, 0.22)";
+        ctx.strokeStyle = "#F5C451";
+        ctx.lineWidth = 4.5;
+        ctx.shadowColor = "#F5C451";
+        ctx.shadowBlur = 26;
+        ctx.beginPath(); ctx.arc(CX, CY, 66 + p.mar * 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = '900 28px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = "#F5C451"; ctx.fillText("新大衣", CX, CY - 8);
+        ctx.font = '800 18px ui-monospace, Menlo, monospace'; ctx.fillStyle = "#FFFFFF"; ctx.fillText("1 TRIGGER", CX, CY + 22);
+
+        // 4 个被迫配套的衍生消费节点
+        const items = [
+          { a: -Math.PI * 0.75, lbl: "新裤子", tag: "+¥499" },
+          { a: -Math.PI * 0.25, lbl: "新手袋", tag: "+¥1299" },
+          { a:  Math.PI * 0.25, lbl: "新靴子", tag: "+¥899" },
+          { a:  Math.PI * 0.75, lbl: "新配饰", tag: "+¥399" }
+        ];
+        items.forEach((it, idx) => {
+          const lit = pullP > 0.20 + idx * 0.16;
+          const dist = lerp(245, 196, pullP);
+          const tx = CX + Math.cos(it.a) * dist, ty = CY + Math.sin(it.a) * dist;
+
+          if (lit) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.strokeStyle = "#FF3B7F";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(CX + Math.cos(it.a) * 68, CY + Math.sin(it.a) * 68); ctx.lineTo(tx, ty); ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.fillStyle = lit ? "rgba(48, 12, 28, 0.92)" : "rgba(12, 13, 24, 0.86)";
+          ctx.strokeStyle = lit ? "#FF3B7F" : "rgba(228, 232, 246, 0.32)";
+          ctx.lineWidth = lit ? 4 : 2.5;
+          ctx.beginPath(); ctx.arc(tx, ty, 50, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = lit ? "#FFFFFF" : "rgba(255,255,255,0.55)"; ctx.fillText(it.lbl, tx, ty - 8);
+          ctx.font = '900 18px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = lit ? "#FF75A3" : "rgba(255,255,255,0.35)"; ctx.fillText(lit ? it.tag : "???", tx, ty + 18);
+        });
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 2 (9.677s - 21.290s): 1907 哈佛「精致黄铜空鸟笼」打赌实景！
+      //   - 9.68-15.48s: 精致空鸟笼在中央摇晃，周围不断冒出客人追问气泡「鸟呢？？」
+      //   - 15.48s First Drop!! 笼内突然点亮一颗炽热洋红「买回的小鸟」，100% 应验打赌魔咒！
+      // -----------------------------------------------------------------------
+      const act2A = win(t, 5 * BAR - 0.15, 0.45, 11 * BAR - 0.38, 0.42);
+      if (act2A > 0.01) {
+        const birdP = seg(t, DROP1_T, 0.80, easeExpoOut);
+        const sway = Math.sin(t * 2.2) * 8;
+
+        ctx.save();
+        ctx.globalAlpha = act2A;
+
+        // 精致黄铜鸟笼
+        drawBirdcage(CX + sway, CY + 20, 240, 260, birdP > 0.2 ? "#FF3B7F" : "#F5C451", act2A, 0);
+
+        // 阶段 1：四周浮现客人追问「鸟呢？？」
+        if (birdP < 0.25) {
+          const qs = [
+            { x: CX - 220, y: CY - 105, txt: "「你的鸟呢？」" },
+            { x: CX + 225, y: CY - 55,  txt: "「鸟飞走了？」" },
+            { x: CX - 210, y: CY + 95,  txt: "「为什么挂空笼？」" }
+          ];
+          qs.forEach((q, idx) => {
+            const qa = seg(t, 5 * BAR + 0.8 + idx * 1.1, 0.6, easeExpoOut);
+            ctx.save();
+            ctx.globalAlpha = act2A * qa * (1 - birdP * 4);
+            ctx.fillStyle = "rgba(18, 16, 30, 0.90)";
+            ctx.strokeStyle = "#F5C451";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(q.x - 105, q.y - 26, 210, 52, 16); ctx.fill(); ctx.stroke();
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+            ctx.fillStyle = "#FCE29A";
+            ctx.fillText(q.txt, q.x, q.y);
+            ctx.restore();
+          });
+        }
+
+        // 阶段 2 (15.48s First Drop!): 笼内被迫飞进一颗发光几何小鸟核心!
+        if (birdP > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = act2A * birdP;
+          ctx.globalCompositeOperation = "lighter";
+          const br = 44 * birdP * (1 + p.kick * 0.08);
+          ctx.fillStyle = "#FF3B7F";
+          ctx.shadowColor = "#FF3B7F";
+          ctx.shadowBlur = 32;
+          // 几何飞鸟剪影
+          ctx.beginPath();
+          ctx.moveTo(CX + sway - br, CY + 25);
+          ctx.quadraticCurveTo(CX + sway, CY - br * 0.9, CX + sway + br, CY + 10);
+          ctx.quadraticCurveTo(CX + sway, CY + br * 0.8, CX + sway - br, CY + 25);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.textAlign = "center";
+        ctx.font = '900 26px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = birdP > 0.2 ? "#FF75A3" : "#F5C451";
+        ctx.fillText(birdP > 0.25 ? "SURRENDERED · BOUGHT A BIRD 100% ✕" : "HARVARD 1907 · THE EMPTY BIRDCAGE BET", CX, CY - 210);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 3 (21.290s - 30.968s): 「狄德罗配套滚雪球账单仪」¥300 → ¥3,800 失控膨胀！
+      //   4 级消费柱状阶梯随节拍一路向上暴涨，26.13s 总额翻红冲破 ¥3,800 天花板！
+      // -----------------------------------------------------------------------
+      const act3A = win(t, 11 * BAR - 0.15, 0.45, 16 * BAR - 0.38, 0.42);
+      if (act3A > 0.01) {
+        const p1 = seg(t, 11 * BAR + 0.2, 4.0, easeExpoOut);
+        const p2 = seg(t, 13 * BAR + BEAT * 2, 1.0, easeExpoOut);
+        const base = CY + 150;
+        const steps = [
+          { dx: -210, lbl: "引子单品", val: "¥300",   h: 68,  col: "#F5C451" },
+          { dx: -70,  lbl: "顺手配套", val: "¥1,100", h: 132, col: "#8B5CF6" },
+          { dx:  70,  lbl: "旧物显丑", val: "¥2,400", h: 200, col: "#FF6B8B" },
+          { dx:  210, lbl: "全套账单", val: "¥3,800", h: 274, col: "#FF3B7F" }
+        ];
+
+        ctx.save();
+        ctx.globalAlpha = act3A;
+
+        steps.forEach((st, idx) => {
+          const prog = clamp01(p1 * 1.45 - idx * 0.18);
+          const hh = st.h * prog * (idx === 3 ? (1 + p2 * 0.08 + p.kick * 0.04) : 1);
+          const isFinal = idx === 3 && p2 > 0.15;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = st.col + (isFinal ? "66" : "38");
+          ctx.strokeStyle = st.col;
+          ctx.lineWidth = isFinal ? 5 : 3.5;
+          ctx.shadowColor = st.col;
+          ctx.shadowBlur = isFinal ? 30 : 16;
+          ctx.beginPath(); ctx.roundRect(CX + st.dx - 48, base - hh, 96, Math.max(16, hh), [16, 16, 6, 6]); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.font = '900 25px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = isFinal ? "#F5C451" : "#FFFFFF";
+          ctx.fillText(st.val, CX + st.dx, base - Math.max(16, hh) - 18);
+          ctx.font = '800 21px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = st.col;
+          ctx.fillText(st.lbl, CX + st.dx, base + 34);
+        });
+
+        ctx.textAlign = "center";
+        ctx.font = '900 26px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = p2 > 0.2 ? "#FF75A3" : "#C9B2FA";
+        ctx.fillText(p2 > 0.25 ? "DIDEROT SPIRAL: ¥300 → ¥3,800 ✕" : "COMPLETION BIAS · UPGRADE SNOWBALL ↗", CX, CY - 196);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 4 (30.968s - 38.710s): 4 圈空鸟笼引力环 -> 34.84s 压缩 -> 38.226s 翡翠剪断准星定格！
+      // -----------------------------------------------------------------------
+      const act4A = win(t, 16 * BAR - 0.25, 0.42, DROP2_T, 0.14);
+      if (act4A > 0.01) {
+        const compP = seg(t, 18 * BAR, BAR * 1.75, easePower2In);
+        const tLoc = inFreeze ? FREEZE_T : t;
+        const rStarts = [16 * BAR, 17 * BAR, 18 * BAR, 18 * BAR + BEAT * 2];
+        const rCols   = ["#F5C451", "#FF3B7F", "#8B5CF6", "#00F0C0"];
+        const rTags   = ["WARDROBE", "DESK SETUP", "COUPON TRAP", "OLD LABEL"];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act4A;
+
+        for (let i = 0; i < 4; i++) {
+          const on = t >= rStarts[i] - 0.08;
+          const rad = (100 + i * 56) * (1 - compP * 0.72) * (1 + (inFreeze ? 0 : p.kick * 0.05));
+          const rot = tLoc * (0.68 + i * 0.32) * (1 + compP * 3.6) * (i % 2 === 0 ? 1 : -1);
+
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(rot);
+          ctx.strokeStyle = rCols[i];
+          ctx.globalAlpha = act4A * (on ? 0.88 : 0.20);
+          ctx.lineWidth = (on ? 4.8 : 2.0) + (inFreeze ? 0 : p.snare * 2.4);
+          ctx.shadowColor = rCols[i];
+          ctx.shadowBlur = on ? 22 : 0;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0.22, Math.PI * 1.78);
+          ctx.stroke();
+
+          if (on) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath(); ctx.arc(Math.cos(0.22) * rad, Math.sin(0.22) * rad, 9 + (inFreeze ? 0 : p.kick * 4), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          if (on && compP < 0.62) {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.shadowBlur = 0;
+            ctx.font = '800 19px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = rCols[i];
+            ctx.textAlign = "center";
+            ctx.fillText(rTags[i], CX, CY - rad - 10);
+            ctx.globalCompositeOperation = "lighter";
+          }
+        }
+
+        // 中央锁定核
+        const cR = 24 + compP * 54 + (inFreeze ? 10 : p.kick * 16);
+        const cg = ctx.createRadialGradient(CX, CY, 4, CX, CY, cR * 2.5);
+        cg.addColorStop(0, "#FFFFFF");
+        cg.addColorStop(0.34, inFreeze ? "#00F0C0" : "#F5C451");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(CX, CY, cR * 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (inFreeze) {
+          const lf = seg(t, FREEZE_T, 0.34, easeExpoOut);
+          ctx.strokeStyle = "#00F0C0";
+          ctx.lineWidth = 4;
+          ctx.shadowColor = "#00F0C0";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          ctx.moveTo(CX - 360 * lf, CY); ctx.lineTo(CX + 360 * lf, CY);
+          ctx.moveTo(CX, CY - 250 * lf); ctx.lineTo(CX, CY + 250 * lf);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 5 (38.710s - 50.323s): BIG DROP!
+      //   - 38.71-44.52s (法则 1 算清隐藏配套账单): 翡翠光刃果断切断「引子 → 配套链条」，守住钱包！
+      //   - 44.52-50.32s (法则 2 扔掉空鸟笼): 鸟笼大门洞开消散，翡翠自由鸟冲破束缚高飞！
+      // -----------------------------------------------------------------------
+      const act5A = win(t, DROP2_T, 0.25, FINALE_T - 0.42, 0.45);
+      if (act5A > 0.01) {
+        const expP  = seg(t, DROP2_T, 0.85, easeExpoOut);
+        const freeP = seg(t, 23 * BAR, 0.90, easeExpoInOut);
+
+        ctx.save();
+        ctx.globalAlpha = act5A;
+
+        // 外圈极简自由刻度环
+        const ringR = 240 * expP * (1 + p.kick * 0.045);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = freeP > 0.4 ? "#F5C451" : "#00F0C0";
+        ctx.lineWidth = 5.5;
+        ctx.shadowColor = freeP > 0.4 ? "#F5C451" : "#00F0C0";
+        ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + t * 0.24;
+          const r1 = ringR - 12;
+          const r2 = ringR - (i % 3 === 0 ? 28 : 19);
+          ctx.strokeStyle = i % 3 === 0 ? "#F5C451" : "rgba(0, 240, 192, 0.46)";
+          ctx.lineWidth = i % 3 === 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+          ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 阶段 1 (38.71-44.52s): 翡翠光盾切断配套连锁链 (CUT HIDDEN COST CHAIN ✓)
+        const cutA = 1 - freeP;
+        if (cutA > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * cutA;
+          ctx.fillStyle = "rgba(0, 240, 192, 0.16)";
+          ctx.strokeStyle = "#00F0C0";
+          ctx.lineWidth = 5;
+          ctx.shadowColor = "#00F0C0";
+          ctx.shadowBlur = 24;
+          ctx.beginPath(); ctx.roundRect(CX - 175, CY - 58, 350, 116, 24); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 32px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#00F0C0"; ctx.fillText("先算隐藏配套账", CX, CY - 14);
+          ctx.font = '800 22px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#F5C451"; ctx.fillText("STOP THE SPIRAL AT ¥0 ✓", CX, CY + 28);
+          ctx.restore();
+        }
+
+        // 阶段 2 (44.52-50.32s): 笼门洞开消散，自由飞跃弧线冲破天空！(TOSS THE EMPTY CAGE ↑)
+        if (freeP > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * freeP;
+          drawBirdcage(CX - 55, CY + 25, 160, 180, "rgba(245, 196, 81, 0.42)", act5A * freeP * 0.55, 1);
+
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = "#00F0C0";
+          ctx.lineWidth = 8 + p.kick * 3;
+          ctx.shadowColor = "#00F0C0";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          ctx.moveTo(CX - 55, CY + 25);
+          ctx.quadraticCurveTo(CX + 35, CY - 10, CX + 135, CY - 115);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.shadowColor = "#F5C451";
+          ctx.beginPath(); ctx.arc(CX + 135, CY - 115, 22 + p.kick * 6, 0, Math.PI * 2); ctx.fill();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center";
+          ctx.font = '900 26px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#F5C451";
+          ctx.fillText("TOSS THE CAGE · STAY LIGHT ↑", CX, CY + 170);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 6 (50.323s - 60.000s): 极简轻盈三色双环终章
+      // -----------------------------------------------------------------------
+      const act6A = seg(t, FINALE_T, 0.95, easeExpoOut);
+      if (act6A > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act6A * 0.46;
+        const r = 342 * (1 + Math.sin(t * 1.5) * 0.02 + p.mar * 0.025);
+        const fg = ctx.createLinearGradient(CX - r, CY + 40 - r, CX + r, CY + 40 + r);
+        fg.addColorStop(0, "#F5C451");
+        fg.addColorStop(0.5, "#FF3B7F");
+        fg.addColorStop(1, "#00F0C0");
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#00F0C0";
+        ctx.shadowBlur = 38;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.globalAlpha = act6A * 0.24;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r * 0.83, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. 确定性踩拍光学冲击波
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < SHOCKS.length; i++) {
+        const ev = SHOCKS[i];
+        const age = t - ev.t;
+        if (age < 0 || age > 0.72) continue;
+        const pp = age / 0.72;
+        const r = lerp(24, ev.maxR, easePower3Out(pp));
+        const a = (1 - pp) * (1 - pp) * 0.90;
+        ctx.strokeStyle = ev.col;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = ev.w * (1 - pp * 0.5);
+        ctx.shadowColor = ev.col;
+        ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore(); // 结束微呼吸镜头
+
+      // 8. Drop 瞬态光学高光闪屏 (15.484s First Drop & 38.710s Big Drop)
+      let flash = 0;
+      if (t >= DROP1_T && t < DROP1_T + 0.52) flash = Math.max(flash, (1 - (t - DROP1_T) / 0.52) * 0.54);
+      if (t >= DROP2_T && t < DROP2_T + 0.62) flash = Math.max(flash, (1 - (t - DROP2_T) / 0.62) * 0.82);
+      if (flash > 0.005) {
+        const fg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 1120);
+        fg.addColorStop(0, `rgba(255, 255, 255, ${flash * 0.74})`);
+        fg.addColorStop(0.5, t >= DROP2_T ? `rgba(0, 240, 192, ${flash * 0.34})` : `rgba(255, 59, 127, ${flash * 0.34})`);
+        fg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // =========================================================================
+    // 7. 音频硬件时钟直驱主循环 + 交互控制
+    // =========================================================================
+    let rafId = null;
+    function mainLoop() {
+      rafId = requestAnimationFrame(mainLoop);
+      let curT = pausedAt;
+      if (isPlaying && audioCtx) {
+        curT = Math.max(0, audioCtx.currentTime - audioStartTime);
+        if (curT >= TOTAL_DUR) {
+          curT = TOTAL_DUR;
+          isPlaying = false;
+          pausedAt = TOTAL_DUR;
+          if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+          el("pauseBtn").textContent = "▶ 重播";
+        }
+      }
+      renderFrame(curT);
+    }
+
+    function launchFilm() {
+      el("startOverlay").style.display = "none";
+      initAudio();
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      pausedAt = 0;
+      nextStep = 0;
+      audioStartTime = audioCtx.currentTime + 0.06;
+      isPlaying = true;
+      el("pauseBtn").textContent = "⏸ 暂停";
+      schedulerLoop();
+      schedTimer = setInterval(schedulerLoop, 20);
+    }
+
+    el("startOverlay").addEventListener("click", launchFilm);
+    el("replayBtn").addEventListener("click", launchFilm);
+
+    el("pauseBtn").addEventListener("click", () => {
+      if (!audioCtx) { launchFilm(); return; }
+      if (isPlaying) {
+        pausedAt = Math.min(TOTAL_DUR, Math.max(0, audioCtx.currentTime - audioStartTime));
+        isPlaying = false;
+        if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+        audioCtx.suspend();
+        el("pauseBtn").textContent = "▶ 继续";
+      } else {
+        if (pausedAt >= TOTAL_DUR - 0.1) { launchFilm(); return; }
+        audioCtx.resume().then(() => {
+          audioStartTime = audioCtx.currentTime - pausedAt;
+          nextStep = Math.ceil(pausedAt / STEP);
+          isPlaying = true;
+          el("pauseBtn").textContent = "⏸ 暂停";
+          schedulerLoop();
+          schedTimer = setInterval(schedulerLoop, 20);
+        });
+      }
+    });
+
+    el("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      el("muteBtn").textContent = isMuted ? "🔇 音效：关" : "🔊 音效：开";
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime);
+      }
+    });
+
+    el("guideBtn").addEventListener("click", () => {
+      const g = el("xhsGuide");
+      const show = !g.classList.contains("show");
+      g.classList.toggle("show", show);
+      el("guideBtn").classList.toggle("active", show);
+      el("guideBtn").textContent = show ? "📐 小红书安全区：开" : "📐 小红书安全区：关";
+    });
+
+    renderFrame(0);
+    mainLoop();
+
+    // =========================================================================
+    // 8. HyperFrame / FFmpeg 无头逐帧渲染与 WAV 导出接口
+    // =========================================================================
+    window.__renderAt = function (t) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      isPlaying = false;
+      el("startOverlay").style.display = "none";
+      const ctrl = document.querySelector(".controls");
+      if (ctrl) ctrl.style.display = "none";
+      el("xhsGuide").classList.remove("show");
+      renderFrame(t);
+    };
+
+    window.__renderAudio = async function () {
+      const SR = 44100;
+      const off = new OfflineAudioContext(2, Math.ceil(SR * TOTAL_DUR), SR);
+      const prevCtx = audioCtx, prevComp = busComp, prevRev = hallSend, prevMg = masterGain, prevNb = noiseBuf;
+      audioCtx = off;
+      const nodes = setupAudioNodes(off);
+      busComp = nodes.comp;
+      hallSend = nodes.rev;
+      masterGain = nodes.mg;
+      masterGain.gain.value = 0.88;
+      noiseBuf = nodes.nb;
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        scheduleStep(step, step * STEP);
+      }
+
+      const rendered = await off.startRendering();
+      audioCtx = prevCtx; busComp = prevComp; hallSend = prevRev; masterGain = prevMg; noiseBuf = prevNb;
+
+      const n = rendered.length;
+      const wav = new ArrayBuffer(44 + n * 4);
+      const dv = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE");
+      ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+      dv.setUint16(22, 2, true); dv.setUint32(24, SR, true);
+      dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+      ws(36, "data"); dv.setUint32(40, n * 4, true);
+
+      const L = rendered.getChannelData(0);
+      const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
+      let p = 44;
+      for (let i = 0; i < n; i++) {
+        const l = Math.max(-1, Math.min(1, L[i]));
+        dv.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7fff, true); p += 2;
+        const r = Math.max(-1, Math.min(1, R[i]));
+        dv.setInt16(p, r < 0 ? r * 0x8000 : r * 0x7fff, true); p += 2;
+      }
+
+      const bytes = new Uint8Array(wav);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 32768) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      }
+      return btoa(bin);
+    };
+
+    window.__ready = true;
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+export function createFeed(app){return {name:'feed',pointer(type,p,e){if(type==='pointerup')app.tap(p,e);}}}

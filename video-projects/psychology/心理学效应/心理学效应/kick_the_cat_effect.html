@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>踢猫效应 · KICK THE CAT EFFECT（60秒 130BPM 情绪高压传导与防火墙高定大片）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #06060C;
+      --ivory: #F8FAFF;
+      --muted: rgba(226, 232, 248, 0.74);
+      --rage: #FF3B52;
+      --amber: #FF9F1C;
+      --violet: #9D4EDD;
+      --shield: #00F0B5;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      background: #020206;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1080x1920 电影级 9:16 竖屏舞台 */
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex-shrink: 0;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      color: var(--ivory);
+    }
+
+    #catCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      opacity: 0.038;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 42%, transparent 43%, rgba(2, 2, 10, 0.88) 100%);
+    }
+
+    /* 顶部极细荧光进度条 */
+    .progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #FF9F1C 0%, #FF3B52 38%, #9D4EDD 70%, #00F0B5 100%);
+      box-shadow: 0 0 22px rgba(255, 59, 82, 0.72);
+    }
+
+    /* 顶部情绪高压 HUD（严格小红书/抖音安全区：left 64px, right 168px） */
+    .hud-top {
+      position: absolute;
+      top: 64px;
+      left: 64px;
+      right: 168px;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 0.14em;
+      color: rgba(226, 232, 248, 0.56);
+      pointer-events: none;
+    }
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-tag {
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: #FF6B7D;
+      font-weight: 700;
+    }
+    .hud-tag.amber  { color: #FFB85C; }
+    .hud-tag.violet { color: #C78BFF; }
+    .hud-tag.shield { color: #00F0B5; }
+
+    .inst-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .inst-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 9, 18, 0.60);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.34);
+      transition: transform 0.05s ease, border-color 0.06s ease, color 0.06s ease, box-shadow 0.06s ease;
+    }
+    .inst-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .inst-pill.hit-r { color: #FF596E; border-color: rgba(255, 59, 82, 0.88);  box-shadow: 0 0 16px rgba(255, 59, 82, 0.56);  transform: scale(1.09); }
+    .inst-pill.hit-a { color: #FFB347; border-color: rgba(255, 159, 28, 0.88); box-shadow: 0 0 16px rgba(255, 159, 28, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-v { color: #C78BFF; border-color: rgba(157, 78, 221, 0.88); box-shadow: 0 0 16px rgba(157, 78, 221, 0.54); transform: scale(1.09); }
+    .inst-pill.hit-s { color: #00F0B5; border-color: rgba(0, 240, 181, 0.88);  box-shadow: 0 0 16px rgba(0, 240, 181, 0.56);  transform: scale(1.09); }
+
+    /* ======================================================
+       严格小红书/抖音 9:16 防遮挡安全区排版系统
+       - 水平安全区: left 64px ~ right 168px (宽 848px)
+       - 顶部标题区: top 156px
+       - 中心情绪传导链舞台: cx = 486, cy = 805 (500px 绝对纯净窗口)
+       - 底部大字核心卡片区: bottom 418px (y <= 1502px)
+    ====================================================== */
+    .text-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .copy-block {
+      position: absolute;
+      left: 64px;
+      right: 168px;
+      opacity: 0;
+      text-align: left;
+      will-change: transform, opacity;
+    }
+    .top-zone { top: 156px; }
+    .bottom-zone { bottom: 418px; }
+    .center-zone {
+      top: 44%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 59, 82, 0.56);
+      background: rgba(255, 59, 82, 0.12);
+      backdrop-filter: blur(14px);
+      font-family: var(--mono);
+      font-size: 21px;
+      letter-spacing: 0.20em;
+      color: #FF8291;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .kicker.amber  { border-color: rgba(255, 159, 28, 0.58); background: rgba(255, 159, 28, 0.12); color: #FFC773; }
+    .kicker.violet { border-color: rgba(157, 78, 221, 0.58); background: rgba(157, 78, 221, 0.12); color: #D7A8FF; }
+    .kicker.shield { border-color: rgba(0, 240, 181, 0.58);  background: rgba(0, 240, 181, 0.12);  color: #00F0B5; }
+
+    .mask-line {
+      display: block;
+      overflow: hidden;
+      padding: 5px 0;
+    }
+    .mask-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .title {
+      font-family: var(--sans);
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: rgba(248, 250, 255, 0.90);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.76);
+    }
+    .title-serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    /* 荧光扫光重点印章 */
+    .hl-mark {
+      position: relative;
+      display: inline-block;
+      padding: 2px 20px 6px;
+      margin: 0 4px;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      border-radius: 16px;
+      vertical-align: -3px;
+      z-index: 1;
+    }
+    .hl-mark::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0 2px;
+      border-radius: 15px;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(var(--sweep, 0));
+    }
+    .hl-r::before { background: linear-gradient(110deg, #FF3B52, #C41230); box-shadow: 0 10px 34px rgba(255, 59, 82, 0.54); }
+    .hl-a::before { background: linear-gradient(110deg, #FF9F1C, #E06E00); box-shadow: 0 10px 34px rgba(255, 159, 28, 0.52); }
+    .hl-a         { color: #120802; text-shadow: none; }
+    .hl-v::before { background: linear-gradient(110deg, #9D4EDD, #6324C4); box-shadow: 0 10px 34px rgba(157, 78, 221, 0.54); }
+    .hl-s::before { background: linear-gradient(110deg, #00F0B5, #00B389); box-shadow: 0 10px 36px rgba(0, 240, 181, 0.54); }
+    .hl-s         { color: #02120E; text-shadow: none; }
+
+    .ul-key {
+      position: relative;
+      display: inline-block;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding-bottom: 4px;
+    }
+    .ul-key::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 6px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #FF3B52, #FF9F1C);
+      box-shadow: 0 0 18px rgba(255, 59, 82, 0.72);
+      transform-origin: left center;
+      transform: scaleX(var(--ul, 0));
+    }
+    .ul-key.shield::after {
+      background: linear-gradient(90deg, #00F0B5, #FF9F1C);
+      box-shadow: 0 0 18px rgba(0, 240, 181, 0.76);
+    }
+
+    .rage-grad   { background: linear-gradient(110deg, #FFA8B3 0%, #FF3B52 55%, #CC1430 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .amber-grad  { background: linear-gradient(110deg, #FFE8C2 0%, #FF9F1C 55%, #E67300 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .violet-grad { background: linear-gradient(110deg, #E8D1FF 0%, #9D4EDD 52%, #6B28D9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .shield-grad { background: linear-gradient(110deg, #D1FFF2 0%, #00F0B5 52%, #00B88A 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+
+    /* ======================================================
+       大号高辨识底部核心卡片系统（专为小红书手机竖屏打造）
+    ====================================================== */
+    .focus-card {
+      width: 100%;
+      padding: 34px 40px;
+      border-radius: 30px;
+      background: rgba(12, 10, 20, 0.89);
+      border: 2px solid rgba(255, 59, 82, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 76px rgba(0, 0, 0, 0.64), 0 0 42px rgba(255, 59, 82, 0.16);
+    }
+    .focus-card.amber  { border-color: rgba(255, 159, 28, 0.70); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(255, 159, 28, 0.22); }
+    .focus-card.violet { border-color: rgba(157, 78, 221, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(157, 78, 221, 0.24); }
+    .focus-card.shield { border-color: rgba(0, 240, 181, 0.72);  box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 46px rgba(0, 240, 181, 0.24); }
+
+    .fc-mega {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .fc-sub {
+      font-size: 35px;
+      font-weight: 500;
+      line-height: 1.46;
+      color: rgba(235, 240, 252, 0.88);
+    }
+    .fc-sub strong { color: #FF9F1C; font-weight: 800; }
+
+    /* Act 2B 4级情绪传导放大冲击卡 */
+    .chain-hero {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 32px 36px;
+      border-radius: 32px;
+      background: rgba(22, 9, 16, 0.91);
+      border: 2.2px solid rgba(255, 59, 82, 0.78);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 74px rgba(255, 59, 82, 0.28);
+    }
+    .ch-num {
+      font-family: var(--mono);
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FF9F1C;
+      text-shadow: 0 0 34px rgba(255, 159, 28, 0.56);
+      flex-shrink: 0;
+    }
+    .ch-h {
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.24;
+      margin-bottom: 10px;
+    }
+    .ch-p {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: rgba(236, 240, 252, 0.86);
+    }
+
+    /* Act 4 2x2 现实四大踢猫名场面 */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+    .scene-card {
+      padding: 24px 24px;
+      border-radius: 26px;
+      background: rgba(12, 11, 22, 0.88);
+      border: 2px solid rgba(255, 59, 82, 0.54);
+      backdrop-filter: blur(18px);
+      text-align: left;
+      opacity: 0;
+      transform: scale(0.84) translateY(24px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+    .scene-card.s-a { border-color: rgba(255, 159, 28, 0.56); }
+    .scene-card.s-v { border-color: rgba(157, 78, 221, 0.56); }
+    .scene-card.s-s { border-color: rgba(0, 240, 181, 0.56); }
+
+    .s-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 10px;
+      background: rgba(255, 59, 82, 0.22);
+      color: #FF8291;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .scene-card.s-a .s-badge { background: rgba(255, 159, 28, 0.20); color: #FFC773; }
+    .scene-card.s-v .s-badge { background: rgba(157, 78, 221, 0.22); color: #D7A8FF; }
+    .scene-card.s-s .s-badge { background: rgba(0, 240, 181, 0.18);  color: #00F0B5; }
+
+    .s-desc {
+      font-size: 30px;
+      font-weight: 500;
+      color: rgba(244, 248, 255, 0.90);
+      line-height: 1.38;
+    }
+    .s-desc strong { color: #FF9F1C; font-weight: 900; }
+
+    /* Act 5 破局标签 */
+    .rule-tag {
+      display: inline-block;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: #00F0B5;
+      color: #02120E;
+      font-family: var(--mono);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+    .rule-tag.amber { background: #FF9F1C; color: #120802; }
+
+    .hairline {
+      width: 210px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #FF3B52, #FF9F1C, #00F0B5, transparent);
+      margin: 44px auto;
+    }
+    .finale-badge {
+      font-family: var(--mono);
+      font-size: 25px;
+      letter-spacing: 0.28em;
+      color: rgba(248, 250, 255, 0.88);
+    }
+
+    /* 小红书安全区参考层 */
+    #xhsGuide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    #xhsGuide.show { display: block; }
+    .guide-safe {
+      position: absolute;
+      top: 146px;
+      left: 64px;
+      right: 168px;
+      bottom: 412px;
+      border: 3px dashed rgba(0, 240, 181, 0.85);
+      background: rgba(0, 240, 181, 0.04);
+      border-radius: 20px;
+    }
+    .guide-label {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #00F0B5;
+      background: rgba(6, 6, 12, 0.88);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .guide-right {
+      position: absolute;
+      top: 760px;
+      right: 18px;
+      width: 132px;
+      height: 700px;
+      border: 2px dashed rgba(255, 59, 82, 0.82);
+      background: rgba(255, 59, 82, 0.14);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 22px;
+      color: #FF8291;
+      font-weight: 700;
+    }
+    .guide-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 406px;
+      border-top: 2px dashed rgba(255, 59, 82, 0.85);
+      background: rgba(255, 59, 82, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #FF8291;
+      font-weight: 700;
+    }
+
+    /* 启动幕布 */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 34%, rgba(255, 59, 82, 0.18), transparent 46%),
+        radial-gradient(circle at 72% 66%, rgba(0, 240, 181, 0.16), transparent 48%),
+        #06060C;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 200;
+      cursor: pointer;
+    }
+    .ov-tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.30em;
+      color: #FF9F1C;
+    }
+    .ov-title {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+    }
+    .ov-badge {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(255, 59, 82, 0.14);
+      border: 1px solid rgba(255, 59, 82, 0.50);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #FF8291;
+      letter-spacing: 0.12em;
+    }
+    .ov-sub {
+      font-size: 14px;
+      color: rgba(226, 232, 248, 0.74);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .start-btn {
+      margin-top: 10px;
+      padding: 16px 54px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 159, 28, 0.82);
+      background: linear-gradient(120deg, rgba(255, 59, 82, 0.28), rgba(255, 159, 28, 0.26), rgba(0, 240, 181, 0.26));
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 14px 48px rgba(255, 59, 82, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 18px 56px rgba(0, 240, 181, 0.44); }
+
+    /* 控制条 */
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 150;
+    }
+    .ctrl-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(10, 9, 18, 0.84);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .ctrl-btn:hover { background: rgba(24, 22, 42, 0.95); }
+    .ctrl-btn.active { border-color: #00F0B5; color: #00F0B5; }
+  </style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <div class="ov-tag">1 MINUTE PSYCHOLOGY · 130 BPM NEON ELECTRO-FUNK &amp; SLAP BASS</div>
+    <div class="ov-title">踢 猫 效 应</div>
+    <div class="ov-badge">EMOTIONAL CHAIN REACTION TO FIREWALL · C# MINOR → E MAJOR</div>
+    <div class="ov-sub">原创 130 BPM 霓虹放克电子（Neon Electro-Funk &amp; Slap Synth）编曲：清脆放克切分扫弦 · 弹性 Slap 合成贝斯 · 紧致节拍组 · 电流传导扫频<br>四级坏情绪多米诺传导 × 弗洛伊德情绪置换机制 × 6 秒情绪防火墙破局 · 严格小红书安全区</div>
+    <button class="start-btn">▶ 启动情绪高压传导仪</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="guideBtn">📐 小红书安全区：关</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="ctrl-btn" id="replayBtn">↺ 重播</button>
+    <button class="ctrl-btn" id="muteBtn">🔊 音效：开</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="catCanvas" width="1080" height="1920"></canvas>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- 顶部 HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <span id="tc">00:00.0 / 01:00.0 · 130 BPM</span>
+        <span class="hud-tag" id="hudPhase">ARC 01 · ANGER FLOWS DOWNHILL</span>
+      </div>
+      <span class="inst-rack">
+        <span class="inst-pill" id="ledChop"><span class="inst-dot"></span>CHOP</span>
+        <span class="inst-pill" id="ledSlap"><span class="inst-dot"></span>SLAP</span>
+        <span class="inst-pill" id="ledBeat"><span class="inst-dot"></span>BEAT</span>
+        <span class="inst-pill" id="ledArc"><span class="inst-dot"></span>ARC</span>
+      </span>
+    </div>
+
+    <!-- 6 幕高定文案层 -->
+    <div class="text-layer">
+
+      <!-- ACT 1 (0.000s - 9.231s | Bars 0-4): 对外客客气气、对家人一点就炸钩子 -->
+      <div class="copy-block top-zone" id="c1">
+        <div class="kicker">01 // THE EMOTIONAL DOMINO</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c1m1">为什么很多人对外人 <span class="hl-mark hl-a" id="hl1">客客气气</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c1m2">一回到家却对最亲的人一点就炸？</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b">
+        <div class="focus-card">
+          <div class="fc-mega">坏情绪永远顺着「强弱链条」向下倾泻</div>
+          <div class="fc-sub">心理学把它称为：<span class="ul-key" id="ul1">踢猫效应（Kick the Cat Effect）</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 2 (9.231s - 20.308s | Bars 5-10): 经典四级传导链：老板→爸爸→妈妈→孩子→小猫 -->
+      <div class="copy-block top-zone" id="c2">
+        <div class="kicker amber">02 // THE 4-TIER CHAIN REACTION</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c2m1">看一条 <span class="hl-mark hl-r" id="hl2">情绪垃圾传导链</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c2m2">是如何把一顿训斥变成全家的灾难</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="focus-card amber">
+          <div class="fc-mega">老板骂爸爸 → 爸爸吼妈妈 → <span class="rage-grad">妈妈凶孩子</span></div>
+          <div class="fc-sub">每个人都在忍受上级委屈后，<strong>顺手把火气转嫁给身边更弱的人</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="chain-hero">
+          <div class="ch-num" id="ampVal">400%</div>
+          <div>
+            <div class="ch-h">最终结局：<span class="rage-grad">孩子一脚踢向无辜小猫</span>！</div>
+            <div class="ch-p">食物链最底端的无辜者，替整条链条扛下了放大四倍的暴怒</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 (20.308s - 29.538s | Bars 11-15): 弗洛伊德「情绪置换 Displacement」心理底层 -->
+      <div class="copy-block top-zone" id="c3">
+        <div class="kicker violet">03 // FREUD'S DISPLACEMENT · 情绪置换</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c3m1">为什么只敢向下发火？叫 <span class="hl-mark hl-v" id="hl3">情绪置换</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c3m2">大脑在潜意识里瞬间算清了「报复成本」</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b1">
+        <div class="focus-card violet">
+          <div class="fc-mega">顶撞强者：<span class="rage-grad">丢工作、代价极高</span></div>
+          <div class="fc-sub">迁怒家人与弱者：<strong>笃定他们不会离开，几乎零反击风险</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b2">
+        <div class="focus-card">
+          <div class="fc-mega">最扎心的真相：<span class="rage-grad">你欺负的，都是偏爱你的人</span></div>
+          <div class="fc-sub">每一次情绪失控的背后，<span class="ul-key" id="ul2">都藏着大脑欺软怕硬的隐秘算计</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 4 (29.538s - 40.615s | Bars 16-21): 4大现实踢猫名场面 + 40.154s 骤停！ -->
+      <div class="copy-block top-zone" id="c4">
+        <div class="kicker">04 // 4 KICK-THE-CAT SCENES IN LIFE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c4m1">这 4 个 <span class="hl-mark hl-r" id="hl4">情绪迁怒现场</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c4m2">几乎每天都在职场、家庭和街头上演</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4b">
+        <div class="scene-grid">
+          <div class="scene-card" id="tr1">
+            <div class="s-badge">01 · 职场压力锅</div>
+            <div class="s-desc">总监在会议室被骂惨，<strong>出门立刻把实习生改了五版的稿子痛批一顿</strong></div>
+          </div>
+          <div class="scene-card s-a" id="tr2">
+            <div class="s-badge">02 · 回家摆臭脸</div>
+            <div class="s-desc">在外面陪笑了一整天，<strong>进家门因一碗汤太咸就摔筷子冷暴力</strong></div>
+          </div>
+          <div class="scene-card s-v" id="tr3">
+            <div class="s-badge">03 · 刁难服务员</div>
+            <div class="s-desc">生活受挫满肚怨气，<strong>把外卖小哥和服务员当成廉价的情绪出气筒</strong></div>
+          </div>
+          <div class="scene-card s-s" id="tr4">
+            <div class="s-badge">04 · 键盘泄愤潮</div>
+            <div class="s-desc">现实里处处憋屈不敢言，<strong>躲进屏幕背后对陌生人疯狂恶语相向</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 5 (40.615s - 51.692s | Bars 22-27): BIG DROP! 斩断踢猫链的双重情绪防火墙 -->
+      <div class="copy-block top-zone" id="c5">
+        <div class="kicker shield">05 // EMOTIONAL FIREWALL · 斩断传导</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c5m1">终结踢猫效应，立起 <span class="hl-mark hl-s" id="hl5">情绪防火墙</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c5m2">顶级情绪强者守护爱与边界的两条铁律</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="focus-card shield">
+          <span class="rule-tag">SHIELD 01 · 强制启动「6 秒冷静阀」</span>
+          <div class="fc-mega">怒火上头先 <span class="shield-grad">暂停 6 秒</span>，等理智归位</div>
+          <div class="fc-sub">大脑杏仁核劫持只需 6 秒就能降温，<strong>把伤害挡在脱口而出之前</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="focus-card amber">
+          <span class="rule-tag amber">SHIELD 02 · 哪里起火，就去哪里灭</span>
+          <div class="fc-mega">对事不对人，把委屈 <span class="amber-grad">精准解决在源头</span></div>
+          <div class="fc-sub">坦诚表达「我今天很累，不是针对你」，<span class="ul-key shield" id="ul3">绝不让无辜者替别人买单</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 6 (51.692s - 60.000s): 情绪防火墙诗意终章 -->
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif" style="font-size: 66px; line-height: 1.54; color: #F8FAFF;">
+          <span class="mask-line"><span class="mask-inner" id="c6m1">把脾气发给弱者，只是低级本能</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c6m2">让坏情绪到此为止，才是 <span class="hl-mark hl-s" id="hl6">顶级修养</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">KICK THE CAT EFFECT · 踢猫效应</div>
+      </div>
+
+    </div>
+
+    <!-- 小红书安全区叠加层 -->
+    <div id="xhsGuide">
+      <div class="guide-safe">
+        <div class="guide-label" style="top: 10px; left: 12px;">✓ 小红书核心安全展示区 (848×1360)</div>
+      </div>
+      <div class="guide-right">右侧互动栏（点赞/收藏/评论）避让区</div>
+      <div class="guide-bottom">底部作者 / 标题 / 音乐条防遮挡安全区 (406px)</div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 屏幕自适应缩放
+    // =========================================================================
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      stage.style.transform = (window.innerWidth < 1080 || window.innerHeight < 1920) ? `scale(${s})` : "scale(1)";
+    }
+    fitStage();
+    window.addEventListener("resize", fitStage);
+
+    // =========================================================================
+    // 2. 130.00 BPM 霓虹放克电子 × Slap Synth 引擎 (520 Steps = 精准 60.000s!)
+    //    1 Beat = 0.4615385s | 1 Step (16th) = 0.1153846s | 1 Bar = 1.8461538s
+    //    调性弧线: C# Minor (0-40.615s 高压传导暗流) → E Major (40.615-60.000s 情绪防火墙澄澈释怀!)
+    // =========================================================================
+    const BPM = 130.0;
+    const BEAT = 60 / BPM;                 // 0.4615385s
+    const STEP = BEAT / 4;                 // 0.1153846s
+    const BAR = BEAT * 4;                  // 1.8461538s
+    const TOTAL_STEPS = 520;               // 32.5 Bars = 60.000s
+    const TOTAL_DUR = 60.0;
+
+    const DROP1_T  = 8 * BAR;              // 14.769s First Drop! 四级传导引爆 400% 踢向无辜小猫!
+    const FREEZE_T = 21 * BAR + BEAT * 3;  // 40.154s 6秒冷静阀凝滞骤停!
+    const DROP2_T  = 22 * BAR;             // 40.615s Big E-Major Emotional Firewall Drop!
+    const FINALE_T = 28 * BAR;             // 51.692s Calm Serenity Finale!
+
+    const N = {
+      Cs1: 34.65, E1: 41.20, Fs1: 46.25, Gs1: 51.91, A1: 55.00, B1: 61.74,
+      Cs2: 69.30, Ds2: 77.78, E2: 82.41, Fs2: 92.50, Gs2: 103.83, A2: 110.00, B2: 123.47,
+      Cs3: 138.59, Ds3: 155.56, E3: 164.81, Fs3: 185.00, Gs3: 207.65, A3: 220.00, B3: 246.94,
+      Bs3: 261.63, Cs4: 277.18, Ds4: 311.13, E4: 329.63, Fs4: 369.99, Gs4: 415.30, A4: 440.00, B4: 493.88,
+      Cs5: 554.37, Ds5: 622.25, E5: 659.25, Fs5: 739.99, Gs5: 830.61, A5: 880.00, B5: 987.77,
+      Cs6: 1108.73, Ds6: 1244.51, E6: 1318.51, Gs6: 1661.22
+    };
+
+    // 确定性 520 步 Neon Electro-Funk & Slap Synth 总谱
+    const score = new Array(TOTAL_STEPS);
+    (function buildScore() {
+      // C# Minor 霓虹放克进行: C#m9 -> Amaj9 -> F#m9 -> G#7sus4
+      const funkMinor = [
+        { bass: N.Cs2, pop: N.Cs3, chord: [N.Cs4, N.E4,  N.Gs4, N.B4,  N.Ds5], chop: [N.Gs4, N.E4,  N.B4,  N.Cs5, N.Gs4, N.Ds5] },
+        { bass: N.A1,  pop: N.A2,  chord: [N.A3,  N.Cs4, N.E4,  N.Gs4, N.B4],  chop: [N.E4,  N.Cs4, N.Gs4, N.A4,  N.E4,  N.B4] },
+        { bass: N.Fs1, pop: N.Fs2, chord: [N.Fs3, N.A3,  N.Cs4, N.E4,  N.Gs4], chop: [N.Cs4, N.A3,  N.E4,  N.Fs4, N.Cs4, N.Gs4] },
+        { bass: N.Gs1, pop: N.Gs2, chord: [N.Gs3, N.Cs4, N.Ds4, N.Fs4, N.B4],  chop: [N.Ds4, N.Cs4, N.Fs4, N.Gs4, N.B4,  N.Ds5] }
+      ];
+      // 40.615s 转调明亮温暖 E 大调情绪防火墙进行: Emaj9 -> B6/9 -> C#m9 -> Amaj9
+      const calmMajor = [
+        { bass: N.E1,  pop: N.E2,  chord: [N.E3,  N.Gs3, N.B3,  N.Ds4, N.Fs4], chop: [N.B4,  N.Gs4, N.Fs4, N.E4,  N.B4,  N.Ds5], lead: [N.B5,0,N.Gs5,0,  N.Fs5,0,N.E5,0,  N.Fs5,0,N.Gs5,0, N.B5,0,N.E6,0] },
+        { bass: N.B1,  pop: N.B2,  chord: [N.B3,  N.Ds4, N.Fs4, N.Gs4, N.Cs5], chop: [N.Fs5, N.Ds5, N.Cs5, N.B4,  N.Fs5, N.B5],  lead: [N.Ds6,0,N.Cs6,0, N.B5,0,N.Fs5,0,  N.Gs5,0,N.B5,0,  N.Cs6,0,N.B5,0] },
+        { bass: N.Cs2, pop: N.Cs3, chord: [N.Cs4, N.E4,  N.Gs4, N.B4,  N.Ds5], chop: [N.Gs5, N.E5,  N.Ds5, N.Cs5, N.Gs5, N.B5],  lead: [N.Cs6,0,N.B5,0,  N.Gs5,0,N.E5,0,  N.Fs5,0,N.Gs5,0, N.B5,0,N.Gs5,0] },
+        { bass: N.A1,  pop: N.A2,  chord: [N.A3,  N.Cs4, N.E4,  N.Gs4, N.B4],  chop: [N.E5,  N.Cs5, N.B4,  N.A4,  N.E5,  N.Gs5], lead: [N.A5,0,N.Gs5,0,  N.E5,0,N.Cs5,0,  N.E5,0,N.Fs5,0,  N.Gs5,0,N.B5,0] }
+      ];
+
+      // 招牌 Slap 合成贝斯型 (1=拇指击弦低音, 2=八度勾弦 Pop!) + 放克切分吉他扫弦
+      const slapPat = [1,0,0,1, 0,2,0,1, 0,0,1,0, 0,2,1,0];
+      const chopPat = [1,0,1,0, 0,0,1,0, 0,1,0,1, 0,0,1,0];
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16;
+        const ev = {
+          chop: null, slap: null, chord: null, lead: null,
+          kick: 0, snare: 0, rim: 0, hat: 0, hatOpen: false,
+          arc: false, bell: null, gliss: null, impact: false
+        };
+        const mC = funkMinor[bar % 4];
+        const jC = calmMajor[(bar - 22 + 16) % 4];
+
+        // --- ACT 1 (Bars 0-4 | 0.000-9.231s): 清脆放克切分扫弦 + 轻巧边击 + 柔和电钢 ---
+        if (bar < 5) {
+          if (chopPat[s]) ev.chop = { f: mC.chop[s % 6], v: s % 4 === 0 ? 0.44 : 0.28 };
+          if (s === 0) ev.chord = { notes: mC.chord, v: 0.28, dur: 1.35 };
+          if (bar >= 1 && (s === 4 || s === 12)) ev.rim = 0.34;
+          if (bar >= 2 && slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? mC.pop : mC.bass, pop: slapPat[s] === 2, v: 0.40 };
+          if (bar >= 2 && s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.16 : 0.08; ev.hatOpen = (s === 14); }
+          if (bar === 0 && s === 4) ev.bell = { f: N.Gs5 * 2, v: 0.26 }; // 「客客气气」晶钟
+          if (bar === 4 && (s === 12 || s === 14)) ev.snare = 0.42;
+        }
+        // --- ACT 2A (Bars 5-7 | 9.231-14.769s): 紧凑放克四拍底鼓切入 + Slap 弹性贝斯推进！---
+        else if (bar < 8) {
+          if (s % 4 === 0) ev.kick = 0.90;
+          if (s === 4 || s === 12) ev.snare = 0.48;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.20 : 0.11; ev.hatOpen = (s === 14); }
+          if (chopPat[s]) ev.chop = { f: mC.chop[s % 6], v: 0.42 };
+          if (slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? mC.pop : mC.bass, pop: slapPat[s] === 2, v: 0.48 };
+          if (s === 0) ev.chord = { notes: mC.chord, v: 0.30, dur: 1.15 };
+          if (bar === 5 && s === 4) { ev.arc = true; ev.bell = { f: N.Cs6, v: 0.26 }; }
+          if (bar === 7 && s >= 12) {
+            ev.snare = 0.36 + (s - 12) * 0.06;
+            ev.lead = { f: [N.Gs5, N.A5, N.B5, N.Cs6][s - 12], v: 0.30 };
+          }
+        }
+        // --- ACT 2B (Bars 8-10 | 14.769-20.308s): First Drop!! 400% 怒火传导链全开 Electro-Funk！---
+        else if (bar < 11) {
+          if (bar === 8 && s === 0) {
+            ev.impact = true;
+            ev.arc = true;
+            ev.bell = { f: N.E6, v: 0.34 };
+            ev.gliss = [N.Cs4, N.E4, N.Gs4, N.B4, N.Cs5, N.E5, N.Gs5];
+          }
+          if (s % 4 === 0) ev.kick = 0.96;
+          if (s === 4 || s === 12) ev.snare = 0.54;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.24 : 0.13; ev.hatOpen = (s === 14); }
+          if (chopPat[s]) ev.chop = { f: mC.chop[s % 6] * (s === 8 ? 2 : 1), v: 0.46 };
+          if (slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? mC.pop : mC.bass, pop: slapPat[s] === 2, v: 0.54 };
+          if (s === 0 || s === 6 || s === 12) ev.chord = { notes: mC.chord, v: 0.30, dur: 0.50 };
+        }
+        // --- ACT 3 (Bars 11-15 | 20.308-29.538s): 弗洛伊德情绪置换，锐利放克律动 ---
+        else if (bar < 16) {
+          if (bar === 11 && s === 0) ev.bell = { f: N.Gs5 * 2, v: 0.28 };
+          if (bar === 13 && s === 8) { ev.arc = true; ev.bell = { f: N.Cs6, v: 0.30 }; }
+          if (s % 4 === 0) ev.kick = 0.92;
+          if (s === 4 || s === 12) ev.snare = 0.50;
+          if (s % 2 === 0) { ev.hat = 0.16; ev.hatOpen = (s === 14); }
+          if (chopPat[s] || bar >= 14) ev.chop = { f: mC.chop[s % 6], v: s % 4 === 0 ? 0.44 : 0.24 };
+          if (slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? mC.pop : mC.bass, pop: slapPat[s] === 2, v: 0.50 };
+          if (s === 0) ev.chord = { notes: mC.chord, v: 0.32, dur: 1.15 };
+        }
+        // --- ACT 4 (Bars 16-21 | 29.538-40.615s): 4大迁怒现场 + 滚奏压缩 -> 40.154s 绝对骤停！---
+        else if (bar < 22) {
+          if (bar < 20) {
+            if (s === 0) {
+              ev.chord = { notes: mC.chord, v: 0.34, dur: 1.0 };
+              ev.bell = { f: [N.E6, N.Ds6, N.Cs6, N.B5][bar - 16], v: 0.26 };
+            }
+            if (s % 4 === 0) ev.kick = 0.94;
+            if (s === 4 || s === 12) ev.snare = 0.52;
+            if (s % 2 === 0) { ev.hat = 0.16; ev.hatOpen = (s === 14); }
+            if (chopPat[s]) ev.chop = { f: mC.chop[s % 6], v: 0.44 };
+            if (slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? mC.pop : mC.bass, pop: slapPat[s] === 2, v: 0.52 };
+          } else if (bar === 20) {
+            // Bar 20 (36.923-38.769s): 8分军鼓滚奏 + 上行放克音阶!
+            const climb = [N.Cs5, N.Ds5, N.E5, N.Fs5, N.Gs5, N.A5, N.B5, N.Cs6];
+            if (s === 0) ev.arc = true;
+            if (s % 4 === 0) ev.kick = 0.86;
+            if (s % 2 === 0) {
+              ev.snare = 0.34 + (s / 2) * 0.025;
+              ev.chop = { f: climb[s / 2], v: 0.44 };
+              ev.lead = { f: climb[s / 2], v: 0.30 + s * 0.008 };
+            }
+            if (s === 0 || s === 8) ev.chord = { notes: [N.Gs3, N.Bs3, N.Ds4, N.Gs4], v: 0.38, dur: 0.78 };
+          } else {
+            // Bar 21 (38.769-40.615s): 前12步 16分极限滚奏 -> Step 12 (40.154s) 绝对静音只留一声 B5 冷静阀清钟!
+            const run = [N.Gs5,N.A5,N.B5,N.Cs6, N.B5,N.Cs6,N.Ds6,N.E6, N.Cs6,N.Ds6,N.E6,N.Gs6*0.5];
+            if (s < 12) {
+              ev.snare = 0.38 + s * 0.022;
+              ev.lead = { f: run[s], v: 0.34 + s * 0.01 };
+              if (s % 2 === 0) ev.chop = { f: run[s], v: 0.44 };
+            } else if (s === 12) {
+              ev.bell = { f: N.B5 * 2, v: 0.44 }; // 40.154s 6秒冷静阀凝滞清钟!
+            }
+          }
+        }
+        // --- ACT 5 (Bars 22-27 | 40.615-51.692s): BIG E-MAJOR DROP!! 情绪防火墙澄澈释怀高潮！---
+        else if (bar < 28) {
+          if (bar === 22 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.E4, N.Gs4, N.B4, N.Ds5, N.E5, N.Gs5, N.B5, N.E6];
+            ev.bell = { f: N.E6, v: 0.34 };
+          }
+          if (bar === 25 && s === 0) {
+            // 46.154s 源头灭火法则切换!
+            ev.gliss = [N.B3, N.Ds4, N.Fs4, N.B4, N.Ds5, N.Fs5, N.B5];
+            ev.bell = { f: N.B5, v: 0.30 };
+          }
+          if (s % 4 === 0) ev.kick = 0.98;
+          if (s === 4 || s === 12) ev.snare = 0.56;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.24 : 0.14; ev.hatOpen = (s === 14); }
+          if (chopPat[s]) ev.chop = { f: jC.chop[s % 6], v: s % 4 === 0 ? 0.48 : 0.30 };
+          if (slapPat[s]) ev.slap = { f: slapPat[s] === 2 ? jC.pop : jC.bass, pop: slapPat[s] === 2, v: 0.56 };
+          if (s === 0 || s === 6 || s === 12) ev.chord = { notes: jC.chord, v: s === 0 ? 0.36 : 0.26, dur: 0.60 };
+          if (jC.lead[s]) ev.lead = { f: jC.lead[s], v: 0.34 };
+        }
+        // --- ACT 6 (Bars 28-32.5 | 51.692-60.000s): 鼓组彻底收起，E大调温暖清澈电吉他 + 竖琴终章 ---
+        else {
+          if (bar === 28 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.E3, N.Gs3, N.B3, N.Ds4, N.E4, N.Gs4, N.B4, N.Ds5, N.E5, N.Gs5, N.B5];
+            ev.chord = { notes: [N.E3, N.Gs3, N.B3, N.Ds4, N.Fs4], v: 0.40, dur: 2.8 };
+            ev.bell = { f: N.E6, v: 0.28 };
+          }
+          if (bar === 28 && (s === 4 || s === 8 || s === 12)) {
+            ev.chop = { f: [N.B5, N.Gs5, N.Fs5][(s / 4) - 1], v: 0.36 };
+          }
+          if (bar === 29 && s === 0) {
+            ev.chord = { notes: [N.A3, N.Cs4, N.E4, N.Gs4, N.B4], v: 0.34, dur: 2.2 };
+          }
+          if (bar === 30 && s === 0) {
+            ev.chord = { notes: [N.E3, N.Gs3, N.B3, N.Ds4, N.E4], v: 0.36, dur: 3.6 };
+            ev.gliss = [N.E4, N.Gs4, N.B4, N.E5, N.Gs5, N.B5, N.E6];
+            ev.bell = { f: N.B5, v: 0.26 }; // 55.38s 最终平和余韵
+          }
+        }
+        score[step] = ev;
+      }
+    })();
+
+    // Web Audio 合成引擎
+    let audioCtx = null, masterGain = null, busComp = null, hallSend = null, noiseBuf = null;
+    let isMuted = false, isPlaying = false, audioStartTime = 0, pausedAt = 0, nextStep = 0, schedTimer = null;
+
+    function setupAudioNodes(ctx) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -11;
+      comp.knee.value = 14;
+      comp.ratio.value = 5.2;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.13;
+
+      const rev = ctx.createGain();
+      rev.gain.value = 0.34;
+      const d1 = ctx.createDelay(); d1.delayTime.value = 0.064;
+      const d2 = ctx.createDelay(); d2.delayTime.value = 0.119;
+      const fb = ctx.createGain(); fb.gain.value = 0.33;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+      rev.connect(d1); d1.connect(lp); lp.connect(d2); d2.connect(fb); fb.connect(d1);
+      lp.connect(comp); d2.connect(comp);
+
+      const mg = ctx.createGain();
+      mg.gain.value = isMuted ? 0 : 0.88;
+      comp.connect(mg); mg.connect(ctx.destination);
+
+      const len = Math.floor(ctx.sampleRate * 1.5);
+      const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+      const out = nb.getChannelData(0);
+      let s = 20261211;
+      for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; out[i] = (s / 2147483647) * 2 - 1; }
+      return { comp, rev, mg, nb };
+    }
+
+    function initAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const n = setupAudioNodes(audioCtx);
+        busComp = n.comp; hallSend = n.rev; masterGain = n.mg; noiseBuf = n.nb;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // 1. 清脆放克切分电吉他扫弦 (Crisp Muted Electro-Funk Guitar Chop)
+    function playFunkChop(time, f, vol = 0.44) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "sawtooth"; o2.type = "triangle";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 1.5, time); // 放克五度质感!
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.22;
+
+      flt.type = "bandpass"; flt.Q.value = 1.6;
+      flt.frequency.setValueAtTime(Math.min(5200, f * 5.2), time);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(680, f * 1.5), time + 0.16);
+
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.46, time + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.21);
+
+      o1.connect(flt); o2.connect(g2); g2.connect(flt);
+      flt.connect(g); g.connect(busComp); g.connect(hallSend);
+      o1.start(time); o2.start(time);
+      o1.stop(time + 0.25); o2.stop(time + 0.25);
+    }
+
+    // 2. 弹性 Slap 合成贝斯 (Bouncy Slap & Pop Synth Bass)
+    function playSlapBass(time, f, pop = false, vol = 0.52) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "sawtooth"; o2.type = "square";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * (pop ? 2.0 : 0.5), time);
+      const g2 = audioCtx.createGain(); g2.gain.value = pop ? 0.34 : 0.42;
+
+      flt.type = "lowpass"; flt.Q.value = pop ? 4.8 : 3.2;
+      flt.frequency.setValueAtTime(pop ? 3200 : 1850, time);
+      flt.frequency.exponentialRampToValueAtTime(190, time + (pop ? 0.14 : 0.19));
+
+      const dur = pop ? 0.17 : 0.24;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.60, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o1.connect(flt); o2.connect(g2); g2.connect(flt);
+      flt.connect(g); g.connect(busComp);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.03); o2.stop(time + dur + 0.03);
+    }
+
+    // 3. 丝绒温暖和弦 + 主音 + 放克鼓组 + 电流传导弧光音效 + 清钟 + 竖琴 + Impact
+    function playChord(time, notes, vol = 0.32, dur = 1.0) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(2300, time);
+      flt.frequency.exponentialRampToValueAtTime(540, time + dur);
+      flt.connect(busComp); flt.connect(hallSend);
+      notes.forEach((f, idx) => {
+        const t = time + idx * 0.008;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = idx % 2 === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f, t);
+        const amp = (vol / Math.sqrt(notes.length)) * 0.46;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.016);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(flt);
+        o.start(t); o.stop(t + dur + 0.05);
+      });
+    }
+
+    function playLead(time, f, vol = 0.34) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(3600, time);
+      flt.frequency.exponentialRampToValueAtTime(1150, time + 0.25);
+      flt.connect(busComp); flt.connect(hallSend);
+      [-7, 7].forEach(det => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime(det, time);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol * 0.22, time + 0.009);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.27);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + 0.30);
+      });
+    }
+
+    function playKick(time, vol = 0.94) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(162, time);
+      o.frequency.exponentialRampToValueAtTime(48, time + 0.056);
+      o.frequency.exponentialRampToValueAtTime(35, time + 0.22);
+      g.gain.setValueAtTime(vol * 0.86, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+      o.connect(g); g.connect(busComp);
+      o.start(time); o.stop(time + 0.26);
+
+      const cl = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      cl.type = "triangle";
+      cl.frequency.setValueAtTime(940, time);
+      cl.frequency.exponentialRampToValueAtTime(175, time + 0.012);
+      cg.gain.setValueAtTime(vol * 0.28, time);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.016);
+      cl.connect(cg); cg.connect(busComp);
+      cl.start(time); cl.stop(time + 0.02);
+    }
+
+    function playSnare(time, vol = 0.50) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 2450; bp.Q.value = 1.2;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.84, time + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+      src.connect(bp); bp.connect(g); g.connect(busComp); g.connect(hallSend);
+      src.start(time); src.stop(time + 0.16);
+
+      const body = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(242, time);
+      body.frequency.exponentialRampToValueAtTime(138, time + 0.045);
+      bg.gain.setValueAtTime(vol * 0.44, time);
+      bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+      body.connect(bg); bg.connect(busComp);
+      body.start(time); body.stop(time + 0.08);
+    }
+
+    function playRim(time, vol = 0.34) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(1320, time);
+      o.frequency.exponentialRampToValueAtTime(610, time + 0.014);
+      g.gain.setValueAtTime(vol * 0.44, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.022);
+      o.connect(g); g.connect(busComp); g.connect(hallSend);
+      o.start(time); o.stop(time + 0.028);
+    }
+
+    function playHat(time, open = false, vol = 0.16) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = open ? 6800 : 9500;
+      const g = audioCtx.createGain();
+      const dur = open ? 0.14 : 0.028;
+      g.gain.setValueAtTime(vol, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      src.connect(hp); hp.connect(g); g.connect(busComp);
+      src.start(time); src.stop(time + dur + 0.02);
+    }
+
+    // 情绪高压传导脉冲弧光音效 (Downhill Voltage Arc!)
+    function playArcSweep(time) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sawtooth";
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "bandpass"; flt.Q.value = 3.5; flt.frequency.value = 1900;
+      o.frequency.setValueAtTime(1420, time);
+      o.frequency.exponentialRampToValueAtTime(260, time + 0.24);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(0.22, time + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.26);
+      o.connect(flt); flt.connect(g); g.connect(busComp); g.connect(hallSend);
+      o.start(time); o.stop(time + 0.30);
+    }
+
+    function playBell(time, f, vol = 0.28) {
+      [1.0, 2.0, 2.756].forEach((ratio, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * ratio, time);
+        const amp = vol * (idx === 0 ? 0.52 : (idx === 1 ? 0.20 : 0.10));
+        const dec = idx === 0 ? 1.45 : 0.70;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dec);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(time); o.stop(time + dec + 0.05);
+      });
+    }
+
+    function playGliss(time, scale) {
+      scale.forEach((f, idx) => {
+        const t = time + idx * 0.024;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.90);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(t); o.stop(t + 0.94);
+      });
+    }
+
+    function playImpact(time) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(150, time);
+      sub.frequency.exponentialRampToValueAtTime(34, time + 0.85);
+      sg.gain.setValueAtTime(0.70, time);
+      sg.gain.exponentialRampToValueAtTime(0.0001, time + 1.05);
+      sub.connect(sg); sg.connect(busComp);
+      sub.start(time); sub.stop(time + 1.10);
+
+      const cr = audioCtx.createBufferSource();
+      cr.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 5400;
+      const cg = audioCtx.createGain();
+      cg.gain.setValueAtTime(0.0001, time);
+      cg.gain.linearRampToValueAtTime(0.24, time + 0.014);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.94);
+      cr.connect(hp); hp.connect(cg); cg.connect(busComp); cg.connect(hallSend);
+      cr.start(time); cr.stop(time + 0.98);
+    }
+
+    function scheduleStep(step, time) {
+      const ev = score[step];
+      if (!ev) return;
+      const swing = (step % 2 === 1) ? 0.010 : 0; // 放克 10ms 弹性微摇摆!
+      if (ev.chop) playFunkChop(time, ev.chop.f, ev.chop.v);
+      if (ev.slap) playSlapBass(time, ev.slap.f, ev.slap.pop, ev.slap.v);
+      if (ev.chord) playChord(time, ev.chord.notes, ev.chord.v, ev.chord.dur);
+      if (ev.lead) playLead(time, ev.lead.f, ev.lead.v);
+      if (ev.kick) playKick(time, ev.kick);
+      if (ev.snare) playSnare(time, ev.snare);
+      if (ev.rim) playRim(time, ev.rim);
+      if (ev.hat) playHat(time + swing, ev.hatOpen, ev.hat);
+      if (ev.arc) playArcSweep(time);
+      if (ev.bell) playBell(time, ev.bell.f, ev.bell.v);
+      if (ev.gliss) playGliss(time, ev.gliss);
+      if (ev.impact) playImpact(time);
+    }
+
+    function schedulerLoop() {
+      if (!isPlaying || !audioCtx) return;
+      const lookAhead = 0.12;
+      while (nextStep < TOTAL_STEPS) {
+        const st = audioStartTime + nextStep * STEP;
+        if (st > audioCtx.currentTime + lookAhead) break;
+        if (st >= audioCtx.currentTime - 0.03) scheduleStep(nextStep, st);
+        nextStep++;
+      }
+    }
+
+    function getPulses(t) {
+      const sf = t / STEP;
+      const cur = Math.floor(sf);
+      const out = { chop: 0, slap: 0, kick: 0, snare: 0, arc: 0 };
+      for (let d = 0; d < 5; d++) {
+        const idx = cur - d;
+        if (idx < 0 || idx >= TOTAL_STEPS) continue;
+        const ev = score[idx];
+        const age = (sf - idx) * STEP;
+        if (ev.chop || ev.lead) out.chop = Math.max(out.chop, Math.exp(-age * 11.0));
+        if (ev.slap || ev.chord) out.slap = Math.max(out.slap, Math.exp(-age * 9.5));
+        if (ev.kick) out.kick = Math.max(out.kick, Math.exp(-age * 11.0) * ev.kick);
+        if (ev.snare || ev.rim) out.snare = Math.max(out.snare, Math.exp(-age * 13.0));
+        if (ev.arc || ev.bell || ev.gliss) out.arc = Math.max(out.arc, Math.exp(-age * 4.5));
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. 零依赖确定性数学缓动工具库
+    // =========================================================================
+    const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeExpoOut = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeExpoInOut = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
+    const easePower2In = t => t * t;
+    const easePower2Out = t => 1 - (1 - t) * (1 - t);
+    const easePower3Out = t => 1 - Math.pow(1 - t, 3);
+    const easeBackOut = (t, s = 1.7) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+    const seg = (t, t0, d, fn = easeExpoOut) => fn(clamp01((t - t0) / d));
+    function win(t, inT, inD, outT, outD) {
+      if (t < inT) return 0;
+      if (t < inT + inD) return easeExpoOut((t - inT) / inD);
+      if (t < outT) return 1;
+      if (t < outT + outD) return 1 - easePower2In((t - outT) / outD);
+      return 0;
+    }
+
+    // =========================================================================
+    // 4. 情绪高压阶梯传导 × 6 秒情绪防火墙 Canvas 2D 引擎
+    //    中心纯净视觉舞台: (CX = 486, CY = 805) 严守小红书防遮挡安全窗
+    // =========================================================================
+    const canvas = document.getElementById("catCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1080, H = 1920;
+    const CX = 486, CY = 805;
+
+    let rng = 20261211;
+    const rnd = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+
+    const dust = [];
+    for (let i = 0; i < 165; i++) {
+      dust.push({
+        a: rnd() * Math.PI * 2,
+        r: 95 + rnd() * 440,
+        sp: (0.14 + rnd() * 0.42) * (i % 2 === 0 ? 1 : -1),
+        yOff: (rnd() - 0.5) * 420,
+        sz: 1.4 + rnd() * 2.5,
+        col: i % 3 === 0 ? "#00F0B5" : (i % 2 === 0 ? "#FF9F1C" : "#FF3B52"),
+        ph: rnd() * Math.PI * 2
+      });
+    }
+
+    // 确定性踩拍光学冲击波清单（锁死 130 BPM 强拍点）
+    const SHOCKS = [
+      { t: BEAT,                col: "#FF9F1C", maxR: 660, w: 5 },  // 0.462s 「客客气气」
+      { t: 5 * BAR,             col: "#FF3B52", maxR: 680, w: 6 },  // 9.231s 4级情绪传导链
+      { t: DROP1_T,             col: "#FF3B52", maxR: 940, w: 9 },  // 14.769s First Drop 400% 踢向小猫!
+      { t: DROP1_T + 0.06,      col: "#FF9F1C", maxR: 760, w: 5 },
+      { t: 11 * BAR,            col: "#9D4EDD", maxR: 800, w: 7 },  // 20.308s 弗洛伊德情绪置换
+      { t: 13 * BAR + BEAT * 2, col: "#FF3B52", maxR: 820, w: 7 },  // 24.923s 欺软怕硬算计!
+      { t: 16 * BAR,            col: "#FF3B52", maxR: 700, w: 5 },  // 29.538s 职场压力锅
+      { t: 17 * BAR,            col: "#FF9F1C", maxR: 700, w: 5 },  // 31.385s 回家摆臭脸
+      { t: 18 * BAR,            col: "#9D4EDD", maxR: 700, w: 5 },  // 33.231s 刁难服务员
+      { t: 19 * BAR,            col: "#00F0B5", maxR: 740, w: 6 },  // 35.077s 键盘泄愤
+      { t: DROP2_T,             col: "#FFFFFF", maxR: 1040, w: 10 },// 40.615s BIG DROP 情绪防火墙!!
+      { t: DROP2_T + 0.05,      col: "#00F0B5", maxR: 880, w: 8 },
+      { t: DROP2_T + 0.11,      col: "#FF9F1C", maxR: 720, w: 5 },
+      { t: 25 * BAR,            col: "#FF9F1C", maxR: 820, w: 7 },  // 46.154s 源头精准灭火
+      { t: FINALE_T,            col: "#00F0B5", maxR: 900, w: 6 }   // 51.692s 终章
+    ];
+
+    // =========================================================================
+    // 5. DOM 文案与重点扫光同步控制器
+    // =========================================================================
+    const el = id => document.getElementById(id);
+
+    function setCopy(id, a, yOff = 0, sc = 1) {
+      const n = el(id);
+      if (!n) return;
+      n.style.opacity = a.toFixed(4);
+      if (id === "c6") {
+        n.style.transform = `translateY(calc(-50% + ${yOff.toFixed(1)}px)) scale(${sc.toFixed(4)})`;
+      } else {
+        n.style.transform = `translateY(${yOff.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      }
+    }
+
+    function setMask(id, t, startT, dur = 0.46) {
+      const n = el(id);
+      if (!n) return;
+      const p = seg(t, startT, dur, easeExpoOut);
+      n.style.transform = `translateY(${((1 - p) * 112).toFixed(1)}%)`;
+      n.style.opacity = clamp01(p * 1.4).toFixed(3);
+    }
+
+    function setHL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      const p1 = seg(t, startT, 0.28, x => easeBackOut(x, 2.0));
+      const p2 = seg(t, startT + 0.28, 0.22, easePower2Out);
+      const sc = t < startT ? 0.92 : (t < startT + 0.28 ? lerp(0.92, 1.07, p1) : lerp(1.07, 1.0, p2));
+      n.style.setProperty("--sweep", clamp01((t - startT) / 0.24).toFixed(4));
+      n.style.transform = `scale(${sc.toFixed(4)})`;
+    }
+
+    function setUL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      n.style.setProperty("--ul", seg(t, startT, 0.46, easeExpoOut).toFixed(4));
+    }
+
+    function updateDOM(t, p) {
+      el("progressFill").style.width = `${clamp01(t / TOTAL_DUR) * 100}%`;
+      el("tc").textContent = t >= 60 ? "01:00.0 / 01:00.0 · 130 BPM" : `00:${t.toFixed(1).padStart(4, "0")} / 01:00.0 · 130 BPM`;
+
+      const ph = el("hudPhase");
+      ph.classList.remove("amber", "violet", "shield");
+      if (t < 5 * BAR) { ph.textContent = "ARC 01 · ANGER FLOWS DOWNHILL"; ph.classList.add("amber"); }
+      else if (t < 11 * BAR) { ph.textContent = "ARC 02 · 4-TIER CHAIN REACTION"; }
+      else if (t < 16 * BAR) { ph.textContent = "ARC 03 · FREUD DISPLACEMENT"; ph.classList.add("violet"); }
+      else if (t < DROP2_T) { ph.textContent = "ARC 04 · 4 VENTING SCENES"; }
+      else if (t < FINALE_T) { ph.textContent = "ARC 05 · 6-SECOND FIREWALL"; ph.classList.add("shield"); }
+      else { ph.textContent = "ARC 06 · STOP IT WITH ME"; ph.classList.add("shield"); }
+
+      const setLed = (id, on, cls) => {
+        const n = el(id);
+        n.classList.remove("hit-r", "hit-a", "hit-v", "hit-s");
+        if (on) n.classList.add(cls);
+      };
+      setLed("ledChop", p.chop > 0.36,  t >= DROP2_T ? "hit-s" : "hit-a");
+      setLed("ledSlap", p.slap > 0.34,  "hit-v");
+      setLed("ledBeat", p.kick > 0.34 || p.snare > 0.40, t >= DROP2_T ? "hit-s" : "hit-r");
+      setLed("ledArc",  p.arc > 0.32,   "hit-a");
+
+      // ACT 1 (0.000s - 9.231s)
+      const a1 = win(t, 0.0, 0.36, 5 * BAR - 0.36, 0.36);
+      setCopy("c1", a1, (1 - a1) * -14);
+      setMask("c1m1", t, 0.02, 0.46);
+      setMask("c1m2", t, BEAT, 0.46);
+      setHL("hl1", t, BEAT);
+      const a1b = win(t, BAR, 0.44, 5 * BAR - 0.36, 0.36);
+      setCopy("c1b", a1b, (1 - a1b) * 26, lerp(0.94, 1, a1b));
+      setUL("ul1", t, BAR + BEAT);
+
+      // ACT 2 (9.231s - 20.308s)
+      const a2 = win(t, 5 * BAR, 0.36, 11 * BAR - 0.36, 0.36);
+      setCopy("c2", a2, (1 - a2) * -14);
+      setMask("c2m1", t, 5 * BAR, 0.46);
+      setMask("c2m2", t, 5 * BAR + BEAT, 0.46);
+      setHL("hl2", t, 5 * BAR + BEAT);
+
+      const a2b1 = win(t, 5 * BAR + BEAT * 2, 0.44, DROP1_T - 0.32, 0.30);
+      setCopy("c2b1", a2b1, (1 - a2b1) * 24, lerp(0.94, 1, a2b1));
+
+      const a2b2 = win(t, DROP1_T, 0.40, 11 * BAR - 0.36, 0.36);
+      const pop2 = t >= DROP1_T ? lerp(0.88, 1.0, seg(t, DROP1_T, 0.40, x => easeBackOut(x, 1.5))) : 0.88;
+      setCopy("c2b2", a2b2, (1 - a2b2) * 26, pop2);
+      const am = Math.round(lerp(100, 400, seg(t, DROP1_T, 0.85, easeExpoOut)));
+      el("ampVal").textContent = `${am}%`;
+
+      // ACT 3 (20.308s - 29.538s)
+      const a3 = win(t, 11 * BAR, 0.36, 16 * BAR - 0.36, 0.36);
+      setCopy("c3", a3, (1 - a3) * -14);
+      setMask("c3m1", t, 11 * BAR, 0.46);
+      setMask("c3m2", t, 11 * BAR + BEAT, 0.46);
+      setHL("hl3", t, 11 * BAR + BEAT);
+
+      const t3Mid = 13 * BAR + BEAT * 2; // 24.923s
+      const a3b1 = win(t, 11 * BAR + BEAT * 1.5, 0.44, t3Mid - 0.32, 0.30);
+      setCopy("c3b1", a3b1, (1 - a3b1) * 26, lerp(0.93, 1, a3b1));
+
+      const a3b2 = win(t, t3Mid, 0.44, 16 * BAR - 0.36, 0.36);
+      setCopy("c3b2", a3b2, (1 - a3b2) * 26, lerp(0.93, 1, a3b2));
+      setUL("ul2", t, t3Mid + BEAT * 1.5);
+
+      // ACT 4 (29.538s - 40.615s)
+      const a4 = win(t, 16 * BAR, 0.36, FREEZE_T - 0.14, 0.30);
+      setCopy("c4", a4, (1 - a4) * -14);
+      setMask("c4m1", t, 16 * BAR, 0.46);
+      setMask("c4m2", t, 16 * BAR + BEAT, 0.46);
+      setHL("hl4", t, 16 * BAR + BEAT);
+
+      setCopy("c4b", a4, 0, lerp(0.93, 1, a4));
+      [16 * BAR + BEAT * 1.5, 17 * BAR, 18 * BAR, 19 * BAR].forEach((st, idx) => {
+        const card = el(`tr${idx + 1}`);
+        const pp = seg(t, st, 0.40, x => easeBackOut(x, 1.65));
+        card.style.opacity = clamp01(pp * 1.4).toFixed(3);
+        card.style.transform = `scale(${lerp(0.84, 1.0, pp).toFixed(4)}) translateY(${lerp(24, 0, pp).toFixed(1)}px)`;
+      });
+
+      // ACT 5 (40.615s - 51.692s)
+      const a5 = win(t, DROP2_T, 0.36, FINALE_T - 0.40, 0.38);
+      setCopy("c5", a5, (1 - a5) * -14);
+      setMask("c5m1", t, DROP2_T, 0.46);
+      setMask("c5m2", t, DROP2_T + BEAT, 0.46);
+      setHL("hl5", t, DROP2_T + BEAT);
+
+      const t5Mid = 25 * BAR; // 46.154s
+      const a5b1 = win(t, DROP2_T + BEAT * 1.5, 0.44, t5Mid - 0.32, 0.30);
+      setCopy("c5b1", a5b1, (1 - a5b1) * 26, lerp(0.92, 1, a5b1));
+
+      const a5b2 = win(t, t5Mid, 0.44, FINALE_T - 0.40, 0.38);
+      setCopy("c5b2", a5b2, (1 - a5b2) * 26, lerp(0.92, 1, a5b2));
+      setUL("ul3", t, t5Mid + BEAT * 2);
+
+      // ACT 6 (51.692s - 60.000s)
+      const a6 = seg(t, FINALE_T, 0.72, easeExpoOut);
+      setCopy("c6", a6, (1 - a6) * 20, lerp(0.96, 1, a6));
+      setMask("c6m1", t, FINALE_T, 0.76);
+      setMask("c6m2", t, FINALE_T + BEAT * 1.2, 0.76);
+      setHL("hl6", t, FINALE_T + BAR);
+      const l6 = seg(t, FINALE_T + BAR + BEAT, 0.75, easeExpoOut);
+      el("c6line").style.transform = `scaleX(${l6.toFixed(4)})`;
+      el("c6line").style.opacity = l6.toFixed(3);
+      const b6 = seg(t, FINALE_T + BAR + BEAT * 1.8, 0.75, easeExpoOut);
+      el("c6badge").style.opacity = b6.toFixed(3);
+      el("c6badge").style.transform = `translateY(${((1 - b6) * 18).toFixed(1)}px)`;
+    }
+
+    // =========================================================================
+    // 6. 主画布渲染器（对外客气vs回家爆表 → 4级多米诺高压传导踢向小猫 → 向上阻断向下泄压置换 → 4怒环骤停 → 6秒防火墙接地！）
+    // =========================================================================
+    function renderFrame(t) {
+      const p = getPulses(t);
+      updateDOM(t, p);
+
+      const inFreeze = (t >= FREEZE_T && t < DROP2_T);
+      const energy = inFreeze ? 0.06 : Math.min(1, p.kick * 0.50 + p.chop * 0.28 + p.slap * 0.25 + p.arc * 0.35);
+
+      ctx.save();
+      const zoom = 1 + energy * 0.017;
+      ctx.translate(CX, CY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-CX, -CY);
+
+      // 1. 情绪动态深空背景
+      const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, 1280);
+      if (inFreeze) {
+        bg.addColorStop(0, "rgba(8, 42, 38, 0.74)");
+        bg.addColorStop(0.55, "rgba(2, 4, 10, 0.90)");
+      } else if (t >= DROP2_T) {
+        // E 大调情绪防火墙：清澄翡翠青 × 温暖琥珀
+        bg.addColorStop(0, `rgba(6, 52, 44, ${0.74 + energy * 0.22})`);
+        bg.addColorStop(0.52, `rgba(34, 22, 10, 0.50)`);
+      } else if (t >= 11 * BAR && t < 16 * BAR) {
+        // 弗洛伊德情绪置换：霓虹深紫 × 警报红
+        bg.addColorStop(0, `rgba(38, 14, 62, ${0.74 + energy * 0.24})`);
+        bg.addColorStop(0.54, `rgba(26, 8, 18, 0.58)`);
+      } else if (t >= 5 * BAR) {
+        // 四级高压传导爆燃：猩红 × 焦橙
+        bg.addColorStop(0, `rgba(56, 12, 24, ${0.76 + energy * 0.24})`);
+        bg.addColorStop(0.55, `rgba(18, 10, 20, 0.60)`);
+      } else {
+        // 压抑琥珀开场
+        bg.addColorStop(0, `rgba(44, 24, 14, ${0.70 + energy * 0.22})`);
+        bg.addColorStop(0.55, `rgba(9, 8, 18, 0.64)`);
+      }
+      bg.addColorStop(1, "#06060C");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-50, -50, W + 100, H + 100);
+
+      // 情绪高压波形等势线底纹
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 159, 28, ${inFreeze ? 0.022 : 0.036 + p.snare * 0.022})`;
+      ctx.lineWidth = 1.2;
+      [140, 250, 365].forEach(r => {
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.moveTo(CX - 390, CY); ctx.lineTo(CX + 390, CY);
+      ctx.moveTo(CX, CY - 310); ctx.lineTo(CX, CY + 310);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 165 颗光尘
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const tDust = inFreeze ? FREEZE_T : t;
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        const ang = d.a + tDust * d.sp;
+        const rad = d.r * (1 + (t >= DROP2_T ? 0.14 : 0) + p.kick * 0.03);
+        const px = CX + Math.cos(ang) * rad;
+        const py = CY + Math.sin(ang) * rad * 0.56 + d.yOff * 0.40;
+        const a = (0.28 + 0.50 * Math.sin(tDust * 2.5 + d.ph)) * (0.55 + p.chop * 0.45);
+        ctx.fillStyle = t >= DROP2_T ? (i % 2 === 0 ? "#00F0B5" : "#FF9F1C") : d.col;
+        ctx.globalAlpha = a * (inFreeze ? 0.36 : 0.72);
+        ctx.beginPath(); ctx.arc(px, py, d.sz * (1 + p.chop * 0.38), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // ACT 1 (0.000s - 9.231s): 「对外人笑脸面具 vs 回家情绪爆表」双面电压表！
+      //   左侧（对外）：压抑忍让 15% 绿灯；右侧（对亲人）：积压的怒火直冲 99% 红线狂闪！
+      // -----------------------------------------------------------------------
+      const act1A = win(t, 0.0, 0.42, 5 * BAR - 0.35, 0.42);
+      if (act1A > 0.01) {
+        const fillP = seg(t, 0.3, 2.8, easeExpoOut);
+        const lx = CX - 175, rx = CX + 175;
+        const cw = 264, ch = 290;
+
+        ctx.save();
+        ctx.globalAlpha = act1A;
+
+        const drawModeCard = (x, title, pct, col, sub) => {
+          ctx.fillStyle = "rgba(12, 11, 22, 0.88)";
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.roundRect(x - cw / 2, CY - ch / 2, cw, ch, 26); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.textAlign = "center";
+          ctx.font = '800 24px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.fillText(title, x, CY - ch / 2 + 48);
+
+          ctx.font = '900 72px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = col;
+          ctx.fillText(`${Math.round(pct * fillP)}%`, x, CY + 12);
+
+          ctx.font = '800 23px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(sub, x, CY + 78);
+        };
+
+        drawModeCard(lx, "面对外人 / 上司", 12, "#00F0B5", "极度克制 · 陪笑忍让");
+        drawModeCard(rx, "面对伴侣 / 家人", 99, "#FF3B52", "高压泄洪 · 一点就炸");
+
+        // 中央隐形高压转移箭头 (左压抑 → 右爆发!)
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "#FF9F1C";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#FF9F1C";
+        ctx.shadowBlur = 20;
+        ctx.beginPath(); ctx.moveTo(lx + cw / 2 + 6, CY); ctx.lineTo(rx - cw / 2 - 6, CY); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 2 (9.231s - 20.308s): 经典四级「踢猫高压多米诺传导链」
+      //   4 层阶梯从左上向右下依次排开：老板 → 爸爸 → 妈妈 → 孩子 → 最底端无辜小猫！
+      //   - 9.23-14.77s: 猩红情绪电弧沿阶梯逐级向下轰击
+      //   - 14.77s First Drop!! 怒火放大 400% 砸向最底端无辜小猫节点，爆出刺眼红环！
+      // -----------------------------------------------------------------------
+      const act2A = win(t, 5 * BAR - 0.15, 0.45, 11 * BAR - 0.38, 0.42);
+      if (act2A > 0.01) {
+        const flowP = seg(t, 5 * BAR + 0.2, 5.4, easeExpoInOut);
+        const hitP  = seg(t, DROP1_T, 0.72, easeExpoOut);
+        const nodes = [
+          { x: CX - 245, y: CY - 140, lbl: "老板", sub: "痛骂 -100", col: "#FF9F1C" },
+          { x: CX - 82,  y: CY - 50,  lbl: "爸爸", sub: "发火 -200", col: "#FF7847" },
+          { x: CX + 82,  y: CY + 40,  lbl: "孩子", sub: "挨骂 -300", col: "#FF5252" },
+          { x: CX + 245, y: CY + 130, lbl: "无辜小猫", sub: "被踢 400%", col: "#FF3B52" }
+        ];
+
+        ctx.save();
+        ctx.globalAlpha = act2A;
+
+        // 逐级传导的猩红高压电弧线
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 3; i++) {
+          const segLit = clamp01(flowP * 3.2 - i);
+          if (segLit <= 0.01) continue;
+          const a = nodes[i], b = nodes[i + 1];
+          ctx.strokeStyle = i === 2 && hitP > 0.1 ? "#FF3B52" : "#FF9F1C";
+          ctx.lineWidth = 6 + i * 2 + p.kick * 2;
+          ctx.shadowColor = "#FF3B52";
+          ctx.shadowBlur = 24;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(lerp(a.x, b.x, segLit), lerp(a.y, b.y, segLit));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 绘制 4 级强弱链节点
+        nodes.forEach((nd, idx) => {
+          const lit = flowP >= idx / 3.4;
+          const isCat = idx === 3 && hitP > 0.1;
+          const rad = idx === 3 ? 56 : 50;
+
+          ctx.fillStyle = isCat ? "rgba(62, 10, 22, 0.92)" : "rgba(12, 11, 24, 0.90)";
+          ctx.strokeStyle = lit ? nd.col : "rgba(224, 232, 248, 0.30)";
+          ctx.lineWidth = isCat ? 5 + p.kick * 2.5 : (lit ? 4 : 2.5);
+          ctx.shadowColor = nd.col;
+          ctx.shadowBlur = isCat ? 30 : (lit ? 16 : 0);
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 24px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(nd.lbl, nd.x, nd.y - 10);
+          ctx.font = '800 17px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = lit ? nd.col : "rgba(255,255,255,0.45)";
+          ctx.fillText(nd.sub, nd.x, nd.y + 18);
+        });
+
+        ctx.textAlign = "center";
+        ctx.font = '900 26px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = hitP > 0.2 ? "#FF6B7D" : "#FFB85C";
+        ctx.fillText(hitP > 0.25 ? "CHAIN AMPLIFIED ×4 → INNOCENT VICTIM ✕" : "HIERARCHY ANGER CASCADE ↘", CX, CY - 215);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 3 (20.308s - 29.538s): 弗洛伊德「情绪置换（Displacement）」双向成本算计仪
+      //   中央「压抑情绪核」向上冲撞「强者高墙（高代价 ✕）」立刻被弹回
+      //   24.92s 转而向下冲向「爱人/弱者（零反击成本）」瞬间泄洪成猩红漩涡！
+      // -----------------------------------------------------------------------
+      const act3A = win(t, 11 * BAR - 0.15, 0.45, 16 * BAR - 0.38, 0.42);
+      if (act3A > 0.01) {
+        const ventP = seg(t, 13 * BAR + BEAT * 2, 0.90, easeExpoInOut);
+        const topY = CY - 165, botY = CY + 155;
+
+        ctx.save();
+        ctx.globalAlpha = act3A;
+
+        // 顶部：强者高墙（顶撞代价极高 -> BLOCKED ✕）
+        ctx.fillStyle = "rgba(24, 14, 42, 0.88)";
+        ctx.strokeStyle = "#9D4EDD";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(CX - 235, topY - 36, 470, 72, 18); ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.font = '800 25px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillStyle = "#D7A8FF";
+        ctx.fillText("向上顶撞强者（高代价 · 立刻退缩 ✕）", CX, topY + 8);
+
+        // 底部：安全弱者/爱人（零反击风险 -> 承接泄洪！）
+        ctx.fillStyle = ventP > 0.3 ? "rgba(56, 12, 24, 0.92)" : "rgba(12, 12, 24, 0.88)";
+        ctx.strokeStyle = ventP > 0.3 ? "#FF3B52" : "#FF9F1C";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(CX - 235, botY - 36, 470, 72, 18); ctx.fill(); ctx.stroke();
+        ctx.font = '800 25px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillStyle = ventP > 0.3 ? "#FF8291" : "#FFC773";
+        ctx.fillText("向下迁怒爱人/弱者（零反击成本 · 泄洪）", CX, botY + 8);
+
+        // 中央置换脉冲流：向上弹回，向下爆冲！
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "#FF3B52";
+        ctx.lineWidth = 7 + p.kick * 2.5;
+        ctx.shadowColor = "#FF3B52";
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.moveTo(CX, CY);
+        ctx.lineTo(CX, lerp(CY + 24, botY - 40, ventP));
+        ctx.stroke();
+
+        // 中央积压怒火核心
+        ctx.fillStyle = "#FF9F1C";
+        ctx.shadowColor = "#FF9F1C";
+        ctx.beginPath(); ctx.arc(CX, CY, 34 + p.slap * 8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.textAlign = "center";
+        ctx.font = '900 20px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = "#0F0802";
+        ctx.fillText("EGO", CX, CY + 7);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 4 (29.538s - 40.615s): 4 圈高压迁怒环 -> 36.92s 向心压缩 -> 40.154s 翡翠冷静阀准星定格！
+      // -----------------------------------------------------------------------
+      const act4A = win(t, 16 * BAR - 0.25, 0.42, DROP2_T, 0.14);
+      if (act4A > 0.01) {
+        const compP = seg(t, 20 * BAR, BAR * 1.75, easePower2In);
+        const tLoc = inFreeze ? FREEZE_T : t;
+        const rStarts = [16 * BAR, 17 * BAR, 18 * BAR, 19 * BAR];
+        const rCols   = ["#FF3B52", "#FF9F1C", "#9D4EDD", "#00F0B5"];
+        const rTags   = ["OFFICE RAGE", "HOME CHILL", "SERVICE VENT", "CYBER TROLL"];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act4A;
+
+        for (let i = 0; i < 4; i++) {
+          const on = t >= rStarts[i] - 0.08;
+          const rad = (100 + i * 56) * (1 - compP * 0.72) * (1 + (inFreeze ? 0 : p.kick * 0.05));
+          const rot = tLoc * (0.68 + i * 0.32) * (1 + compP * 3.6) * (i % 2 === 0 ? 1 : -1);
+
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(rot);
+          ctx.strokeStyle = rCols[i];
+          ctx.globalAlpha = act4A * (on ? 0.88 : 0.20);
+          ctx.lineWidth = (on ? 4.8 : 2.0) + (inFreeze ? 0 : p.snare * 2.4);
+          ctx.shadowColor = rCols[i];
+          ctx.shadowBlur = on ? 22 : 0;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0.22, Math.PI * 1.78);
+          ctx.stroke();
+
+          if (on) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath(); ctx.arc(Math.cos(0.22) * rad, Math.sin(0.22) * rad, 9 + (inFreeze ? 0 : p.kick * 4), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          if (on && compP < 0.62) {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.shadowBlur = 0;
+            ctx.font = '800 19px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = rCols[i];
+            ctx.textAlign = "center";
+            ctx.fillText(rTags[i], CX, CY - rad - 10);
+            ctx.globalCompositeOperation = "lighter";
+          }
+        }
+
+        // 中央锁定核
+        const cR = 24 + compP * 54 + (inFreeze ? 10 : p.kick * 16);
+        const cg = ctx.createRadialGradient(CX, CY, 4, CX, CY, cR * 2.5);
+        cg.addColorStop(0, "#FFFFFF");
+        cg.addColorStop(0.34, inFreeze ? "#00F0B5" : "#FF3B52");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(CX, CY, cR * 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (inFreeze) {
+          const lf = seg(t, FREEZE_T, 0.34, easeExpoOut);
+          ctx.strokeStyle = "#00F0B5";
+          ctx.lineWidth = 4;
+          ctx.shadowColor = "#00F0B5";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          ctx.moveTo(CX - 360 * lf, CY); ctx.lineTo(CX + 360 * lf, CY);
+          ctx.moveTo(CX, CY - 250 * lf); ctx.lineTo(CX, CY + 250 * lf);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 5 (40.615s - 51.692s): BIG DROP!
+      //   - 40.62-46.15s (法则 1 6秒情绪防火墙): 猩红怒火冲向中央六边形「06s 翡翠防火墙」，瞬间被吸收净化成温和清光！
+      //   - 46.15-51.69s (法则 2 源头精准灭火): 精准金色瞄准环直指问题源头，底部爱人节点安然绽放温暖绿盾！
+      // -----------------------------------------------------------------------
+      const act5A = win(t, DROP2_T, 0.25, FINALE_T - 0.42, 0.45);
+      if (act5A > 0.01) {
+        const expP = seg(t, DROP2_T, 0.85, easeExpoOut);
+        const srcP = seg(t, 25 * BAR, 0.90, easeExpoInOut);
+
+        ctx.save();
+        ctx.globalAlpha = act5A;
+
+        // 外圈冷静校准环
+        const ringR = 240 * expP * (1 + p.kick * 0.045);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = srcP > 0.4 ? "#FF9F1C" : "#00F0B5";
+        ctx.lineWidth = 5.5;
+        ctx.shadowColor = srcP > 0.4 ? "#FF9F1C" : "#00F0B5";
+        ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + t * 0.24;
+          const r1 = ringR - 12;
+          const r2 = ringR - (i % 3 === 0 ? 28 : 19);
+          ctx.strokeStyle = i % 3 === 0 ? "#FF9F1C" : "rgba(0, 240, 181, 0.46)";
+          ctx.lineWidth = i % 3 === 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+          ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 阶段 1 (40.62-46.15s): 翡翠 6 秒情绪防火墙盾牌 (6-SECOND FIREWALL · CHAIN BROKEN!)
+        const wallA = 1 - srcP;
+        if (wallA > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * wallA;
+          ctx.globalCompositeOperation = "lighter";
+          const sr = 132 * expP * (1 + p.kick * 0.05);
+          ctx.fillStyle = "rgba(0, 240, 181, 0.16)";
+          ctx.strokeStyle = "#00F0B5";
+          ctx.lineWidth = 6;
+          ctx.shadowColor = "#00F0B5";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+            const px = CX + Math.cos(a) * sr, py = CY + Math.sin(a) * sr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 52px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#00F0B5";
+          ctx.fillText("06s", CX, CY - 10);
+          ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText("情绪防火墙已开启", CX, CY + 36);
+          ctx.restore();
+        }
+
+        // 阶段 2 (46.15-51.69s): 精准源头灭火仪 (SOLVE AT SOURCE · PROTECT LOVED ONES!)
+        if (srcP > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * srcP;
+          ctx.globalCompositeOperation = "lighter";
+          // 精准对准源头的金光箭 + 下方被温柔保护的爱人绿核
+          ctx.strokeStyle = "#FF9F1C";
+          ctx.lineWidth = 6;
+          ctx.shadowColor = "#FF9F1C";
+          ctx.shadowBlur = 24;
+          ctx.beginPath(); ctx.moveTo(CX - 145, CY); ctx.lineTo(CX + 145, CY); ctx.stroke();
+
+          ctx.fillStyle = "#FF9F1C";
+          ctx.beginPath(); ctx.arc(CX - 145, CY, 26 + p.kick * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#00F0B5";
+          ctx.shadowColor = "#00F0B5";
+          ctx.beginPath(); ctx.arc(CX + 145, CY, 26 + p.kick * 4, 0, Math.PI * 2); ctx.fill();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center";
+          ctx.font = '900 26px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#FF9F1C";
+          ctx.fillText("SOLVE AT SOURCE · STOP HERE ✓", CX, CY + 166);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 6 (51.692s - 60.000s): 情绪防火墙三色双环终章
+      // -----------------------------------------------------------------------
+      const act6A = seg(t, FINALE_T, 0.95, easeExpoOut);
+      if (act6A > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act6A * 0.46;
+        const r = 342 * (1 + Math.sin(t * 1.5) * 0.02 + p.chop * 0.025);
+        const fg = ctx.createLinearGradient(CX - r, CY + 40 - r, CX + r, CY + 40 + r);
+        fg.addColorStop(0, "#FF3B52");
+        fg.addColorStop(0.5, "#FF9F1C");
+        fg.addColorStop(1, "#00F0B5");
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#00F0B5";
+        ctx.shadowBlur = 38;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.globalAlpha = act6A * 0.24;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r * 0.83, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. 确定性踩拍光学冲击波
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < SHOCKS.length; i++) {
+        const ev = SHOCKS[i];
+        const age = t - ev.t;
+        if (age < 0 || age > 0.72) continue;
+        const pp = age / 0.72;
+        const r = lerp(24, ev.maxR, easePower3Out(pp));
+        const a = (1 - pp) * (1 - pp) * 0.90;
+        ctx.strokeStyle = ev.col;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = ev.w * (1 - pp * 0.5);
+        ctx.shadowColor = ev.col;
+        ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore(); // 结束微呼吸镜头
+
+      // 8. Drop 瞬态光学高光闪屏 (14.769s First Drop & 40.615s Big Drop)
+      let flash = 0;
+      if (t >= DROP1_T && t < DROP1_T + 0.52) flash = Math.max(flash, (1 - (t - DROP1_T) / 0.52) * 0.54);
+      if (t >= DROP2_T && t < DROP2_T + 0.62) flash = Math.max(flash, (1 - (t - DROP2_T) / 0.62) * 0.82);
+      if (flash > 0.005) {
+        const fg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 1120);
+        fg.addColorStop(0, `rgba(255, 255, 255, ${flash * 0.74})`);
+        fg.addColorStop(0.5, t >= DROP2_T ? `rgba(0, 240, 181, ${flash * 0.34})` : `rgba(255, 59, 82, ${flash * 0.34})`);
+        fg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // =========================================================================
+    // 7. 音频硬件时钟直驱主循环 + 交互控制
+    // =========================================================================
+    let rafId = null;
+    function mainLoop() {
+      rafId = requestAnimationFrame(mainLoop);
+      let curT = pausedAt;
+      if (isPlaying && audioCtx) {
+        curT = Math.max(0, audioCtx.currentTime - audioStartTime);
+        if (curT >= TOTAL_DUR) {
+          curT = TOTAL_DUR;
+          isPlaying = false;
+          pausedAt = TOTAL_DUR;
+          if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+          el("pauseBtn").textContent = "▶ 重播";
+        }
+      }
+      renderFrame(curT);
+    }
+
+    function launchFilm() {
+      el("startOverlay").style.display = "none";
+      initAudio();
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      pausedAt = 0;
+      nextStep = 0;
+      audioStartTime = audioCtx.currentTime + 0.06;
+      isPlaying = true;
+      el("pauseBtn").textContent = "⏸ 暂停";
+      schedulerLoop();
+      schedTimer = setInterval(schedulerLoop, 20);
+    }
+
+    el("startOverlay").addEventListener("click", launchFilm);
+    el("replayBtn").addEventListener("click", launchFilm);
+
+    el("pauseBtn").addEventListener("click", () => {
+      if (!audioCtx) { launchFilm(); return; }
+      if (isPlaying) {
+        pausedAt = Math.min(TOTAL_DUR, Math.max(0, audioCtx.currentTime - audioStartTime));
+        isPlaying = false;
+        if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+        audioCtx.suspend();
+        el("pauseBtn").textContent = "▶ 继续";
+      } else {
+        if (pausedAt >= TOTAL_DUR - 0.1) { launchFilm(); return; }
+        audioCtx.resume().then(() => {
+          audioStartTime = audioCtx.currentTime - pausedAt;
+          nextStep = Math.ceil(pausedAt / STEP);
+          isPlaying = true;
+          el("pauseBtn").textContent = "⏸ 暂停";
+          schedulerLoop();
+          schedTimer = setInterval(schedulerLoop, 20);
+        });
+      }
+    });
+
+    el("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      el("muteBtn").textContent = isMuted ? "🔇 音效：关" : "🔊 音效：开";
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime);
+      }
+    });
+
+    el("guideBtn").addEventListener("click", () => {
+      const g = el("xhsGuide");
+      const show = !g.classList.contains("show");
+      g.classList.toggle("show", show);
+      el("guideBtn").classList.toggle("active", show);
+      el("guideBtn").textContent = show ? "📐 小红书安全区：开" : "📐 小红书安全区：关";
+    });
+
+    renderFrame(0);
+    mainLoop();
+
+    // =========================================================================
+    // 8. HyperFrame / FFmpeg 无头逐帧渲染与 WAV 导出接口
+    // =========================================================================
+    window.__renderAt = function (t) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      isPlaying = false;
+      el("startOverlay").style.display = "none";
+      const ctrl = document.querySelector(".controls");
+      if (ctrl) ctrl.style.display = "none";
+      el("xhsGuide").classList.remove("show");
+      renderFrame(t);
+    };
+
+    window.__renderAudio = async function () {
+      const SR = 44100;
+      const off = new OfflineAudioContext(2, Math.ceil(SR * TOTAL_DUR), SR);
+      const prevCtx = audioCtx, prevComp = busComp, prevRev = hallSend, prevMg = masterGain, prevNb = noiseBuf;
+      audioCtx = off;
+      const nodes = setupAudioNodes(off);
+      busComp = nodes.comp;
+      hallSend = nodes.rev;
+      masterGain = nodes.mg;
+      masterGain.gain.value = 0.88;
+      noiseBuf = nodes.nb;
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        scheduleStep(step, step * STEP);
+      }
+
+      const rendered = await off.startRendering();
+      audioCtx = prevCtx; busComp = prevComp; hallSend = prevRev; masterGain = prevMg; noiseBuf = prevNb;
+
+      const n = rendered.length;
+      const wav = new ArrayBuffer(44 + n * 4);
+      const dv = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE");
+      ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+      dv.setUint16(22, 2, true); dv.setUint32(24, SR, true);
+      dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+      ws(36, "data"); dv.setUint32(40, n * 4, true);
+
+      const L = rendered.getChannelData(0);
+      const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
+      let p = 44;
+      for (let i = 0; i < n; i++) {
+        const l = Math.max(-1, Math.min(1, L[i]));
+        dv.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7fff, true); p += 2;
+        const r = Math.max(-1, Math.min(1, R[i]));
+        dv.setInt16(p, r < 0 ? r * 0x8000 : r * 0x7fff, true); p += 2;
+      }
+
+      const bytes = new Uint8Array(wav);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 32768) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      }
+      return btoa(bin);
+    };
+
+    window.__ready = true;
+  </script>
+</body>
+</html>

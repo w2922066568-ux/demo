@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>曝光效应 · MERE EXPOSURE EFFECT（60秒 120BPM 暗房胶片合成器浪潮高定大片）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07050A;
+      --ivory: #FAF8FF;
+      --muted: rgba(232, 228, 246, 0.74);
+      --film: #FF9E2C;
+      --ruby: #FF3864;
+      --violet: #A855F7;
+      --cyan: #18F0D8;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      background: #020105;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1080x1920 电影级 9:16 竖屏舞台 */
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex-shrink: 0;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      color: var(--ivory);
+    }
+
+    #filmCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      opacity: 0.042;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 42%, transparent 43%, rgba(3, 1, 8, 0.88) 100%);
+    }
+
+    /* 顶部极细荧光进度条 */
+    .progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #FF9E2C 0%, #FF3864 38%, #A855F7 70%, #18F0D8 100%);
+      box-shadow: 0 0 22px rgba(255, 158, 44, 0.72);
+    }
+
+    /* 顶部暗房胶片 HUD（严格小红书/抖音安全区：left 64px, right 168px） */
+    .hud-top {
+      position: absolute;
+      top: 64px;
+      left: 64px;
+      right: 168px;
+      z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 0.14em;
+      color: rgba(232, 228, 246, 0.56);
+      pointer-events: none;
+    }
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-tag {
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: #FF9E2C;
+      font-weight: 700;
+    }
+    .hud-tag.ruby   { color: #FF6E8E; }
+    .hud-tag.violet { color: #C98BFF; }
+    .hud-tag.cyan   { color: #18F0D8; }
+
+    .inst-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .inst-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(11, 8, 18, 0.60);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.34);
+      transition: transform 0.05s ease, border-color 0.06s ease, color 0.06s ease, box-shadow 0.06s ease;
+    }
+    .inst-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .inst-pill.hit-f { color: #FFB347; border-color: rgba(255, 158, 44, 0.88); box-shadow: 0 0 16px rgba(255, 158, 44, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-r { color: #FF6184; border-color: rgba(255, 56, 100, 0.88); box-shadow: 0 0 16px rgba(255, 56, 100, 0.54); transform: scale(1.09); }
+    .inst-pill.hit-v { color: #C98BFF; border-color: rgba(168, 85, 247, 0.88); box-shadow: 0 0 16px rgba(168, 85, 247, 0.56); transform: scale(1.09); }
+    .inst-pill.hit-c { color: #18F0D8; border-color: rgba(24, 240, 216, 0.88); box-shadow: 0 0 16px rgba(24, 240, 216, 0.56); transform: scale(1.09); }
+
+    /* ======================================================
+       严格小红书/抖音 9:16 防遮挡安全区排版系统
+       - 水平安全区: left 64px ~ right 168px (宽 848px)
+       - 顶部标题区: top 156px
+       - 中心暗房胶片曝光舞台: cx = 486, cy = 805 (500px 绝对纯净窗口)
+       - 底部大字核心卡片区: bottom 418px (y <= 1502px)
+    ====================================================== */
+    .text-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .copy-block {
+      position: absolute;
+      left: 64px;
+      right: 168px;
+      opacity: 0;
+      text-align: left;
+      will-change: transform, opacity;
+    }
+    .top-zone { top: 156px; }
+    .bottom-zone { bottom: 418px; }
+    .center-zone {
+      top: 44%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 158, 44, 0.56);
+      background: rgba(255, 158, 44, 0.12);
+      backdrop-filter: blur(14px);
+      font-family: var(--mono);
+      font-size: 21px;
+      letter-spacing: 0.20em;
+      color: #FFC982;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .kicker.ruby   { border-color: rgba(255, 56, 100, 0.58); background: rgba(255, 56, 100, 0.12); color: #FF85A1; }
+    .kicker.violet { border-color: rgba(168, 85, 247, 0.58); background: rgba(168, 85, 247, 0.12); color: #D7A8FF; }
+    .kicker.cyan   { border-color: rgba(24, 240, 216, 0.58); background: rgba(24, 240, 216, 0.12); color: #18F0D8; }
+
+    .mask-line {
+      display: block;
+      overflow: hidden;
+      padding: 5px 0;
+    }
+    .mask-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .title {
+      font-family: var(--sans);
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: rgba(250, 248, 255, 0.90);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.76);
+    }
+    .title-serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+
+    /* 荧光扫光重点印章 */
+    .hl-mark {
+      position: relative;
+      display: inline-block;
+      padding: 2px 20px 6px;
+      margin: 0 4px;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      border-radius: 16px;
+      vertical-align: -3px;
+      z-index: 1;
+    }
+    .hl-mark::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0 2px;
+      border-radius: 15px;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(var(--sweep, 0));
+    }
+    .hl-f::before { background: linear-gradient(110deg, #FF9E2C, #E06E00); box-shadow: 0 10px 34px rgba(255, 158, 44, 0.54); }
+    .hl-f         { color: #120802; text-shadow: none; }
+    .hl-r::before { background: linear-gradient(110deg, #FF3864, #C71242); box-shadow: 0 10px 34px rgba(255, 56, 100, 0.54); }
+    .hl-v::before { background: linear-gradient(110deg, #A855F7, #6D28D9); box-shadow: 0 10px 34px rgba(168, 85, 247, 0.54); }
+    .hl-c::before { background: linear-gradient(110deg, #18F0D8, #00B0A0); box-shadow: 0 10px 36px rgba(24, 240, 216, 0.54); }
+    .hl-c         { color: #021210; text-shadow: none; }
+
+    .ul-key {
+      position: relative;
+      display: inline-block;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding-bottom: 4px;
+    }
+    .ul-key::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 6px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #FF9E2C, #FF3864);
+      box-shadow: 0 0 18px rgba(255, 158, 44, 0.72);
+      transform-origin: left center;
+      transform: scaleX(var(--ul, 0));
+    }
+    .ul-key.cyan::after {
+      background: linear-gradient(90deg, #18F0D8, #FF9E2C);
+      box-shadow: 0 0 18px rgba(24, 240, 216, 0.76);
+    }
+
+    .film-grad   { background: linear-gradient(110deg, #FFE8C2 0%, #FF9E2C 55%, #E07000 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .ruby-grad   { background: linear-gradient(110deg, #FFA8BC 0%, #FF3864 55%, #CC1440 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .violet-grad { background: linear-gradient(110deg, #EBD4FF 0%, #A855F7 52%, #7C3AED 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+    .cyan-grad   { background: linear-gradient(110deg, #D1FFFA 0%, #18F0D8 52%, #00B5A3 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+
+    /* ======================================================
+       大号高辨识底部核心卡片系统（专为小红书手机竖屏打造）
+    ====================================================== */
+    .focus-card {
+      width: 100%;
+      padding: 34px 40px;
+      border-radius: 30px;
+      background: rgba(13, 10, 22, 0.89);
+      border: 2px solid rgba(255, 158, 44, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 76px rgba(0, 0, 0, 0.64), 0 0 42px rgba(255, 158, 44, 0.16);
+    }
+    .focus-card.ruby   { border-color: rgba(255, 56, 100, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(255, 56, 100, 0.24); }
+    .focus-card.violet { border-color: rgba(168, 85, 247, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 44px rgba(168, 85, 247, 0.24); }
+    .focus-card.cyan   { border-color: rgba(24, 240, 216, 0.72); box-shadow: 0 26px 76px rgba(0,0,0,0.64), 0 0 46px rgba(24, 240, 216, 0.24); }
+
+    .fc-mega {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .fc-sub {
+      font-size: 35px;
+      font-weight: 500;
+      line-height: 1.46;
+      color: rgba(235, 240, 252, 0.88);
+    }
+    .fc-sub strong { color: #FF9E2C; font-weight: 800; }
+
+    /* Act 2B +68% 扎荣茨实证数据冲击卡 */
+    .exp-hero {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 32px 36px;
+      border-radius: 32px;
+      background: rgba(22, 9, 18, 0.91);
+      border: 2.2px solid rgba(255, 56, 100, 0.78);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 26px 74px rgba(255, 56, 100, 0.28);
+    }
+    .eh-num {
+      font-family: var(--mono);
+      font-size: 80px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FF9E2C;
+      text-shadow: 0 0 34px rgba(255, 158, 44, 0.56);
+      flex-shrink: 0;
+    }
+    .eh-h {
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.24;
+      margin-bottom: 10px;
+    }
+    .eh-p {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: rgba(236, 240, 252, 0.86);
+    }
+
+    /* Act 4 2x2 现实四大曝光刷脸名场面 */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+    .scene-card {
+      padding: 24px 24px;
+      border-radius: 26px;
+      background: rgba(13, 10, 22, 0.88);
+      border: 2px solid rgba(255, 158, 44, 0.54);
+      backdrop-filter: blur(18px);
+      text-align: left;
+      opacity: 0;
+      transform: scale(0.84) translateY(24px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+    .scene-card.s-r { border-color: rgba(255, 56, 100, 0.56); }
+    .scene-card.s-v { border-color: rgba(168, 85, 247, 0.56); }
+    .scene-card.s-c { border-color: rgba(24, 240, 216, 0.56); }
+
+    .s-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 10px;
+      background: rgba(255, 158, 44, 0.20);
+      color: #FFC982;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .scene-card.s-r .s-badge { background: rgba(255, 56, 100, 0.22); color: #FF85A1; }
+    .scene-card.s-v .s-badge { background: rgba(168, 85, 247, 0.22); color: #D7A8FF; }
+    .scene-card.s-c .s-badge { background: rgba(24, 240, 216, 0.18); color: #18F0D8; }
+
+    .s-desc {
+      font-size: 30px;
+      font-weight: 500;
+      color: rgba(245, 248, 255, 0.90);
+      line-height: 1.38;
+    }
+    .s-desc strong { color: #FF9E2C; font-weight: 900; }
+
+    /* Act 5 破局标签 */
+    .rule-tag {
+      display: inline-block;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: #18F0D8;
+      color: #021210;
+      font-family: var(--mono);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+    .rule-tag.film { background: #FF9E2C; color: #120802; }
+
+    .hairline {
+      width: 210px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #FF9E2C, #FF3864, #18F0D8, transparent);
+      margin: 44px auto;
+    }
+    .finale-badge {
+      font-family: var(--mono);
+      font-size: 25px;
+      letter-spacing: 0.28em;
+      color: rgba(250, 248, 255, 0.88);
+    }
+
+    /* 小红书安全区参考层 */
+    #xhsGuide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+    }
+    #xhsGuide.show { display: block; }
+    .guide-safe {
+      position: absolute;
+      top: 146px;
+      left: 64px;
+      right: 168px;
+      bottom: 412px;
+      border: 3px dashed rgba(24, 240, 216, 0.85);
+      background: rgba(24, 240, 216, 0.04);
+      border-radius: 20px;
+    }
+    .guide-label {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #18F0D8;
+      background: rgba(7, 5, 10, 0.88);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .guide-right {
+      position: absolute;
+      top: 760px;
+      right: 18px;
+      width: 132px;
+      height: 700px;
+      border: 2px dashed rgba(255, 56, 100, 0.82);
+      background: rgba(255, 56, 100, 0.14);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 22px;
+      color: #FF85A1;
+      font-weight: 700;
+    }
+    .guide-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 406px;
+      border-top: 2px dashed rgba(255, 56, 100, 0.85);
+      background: rgba(255, 56, 100, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #FF85A1;
+      font-weight: 700;
+    }
+
+    /* 启动幕布 */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 34%, rgba(255, 158, 44, 0.20), transparent 46%),
+        radial-gradient(circle at 72% 66%, rgba(255, 56, 100, 0.18), transparent 48%),
+        #07050A;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 200;
+      cursor: pointer;
+    }
+    .ov-tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.30em;
+      color: #FF9E2C;
+    }
+    .ov-title {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+    }
+    .ov-badge {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(255, 56, 100, 0.14);
+      border: 1px solid rgba(255, 56, 100, 0.50);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #FF85A1;
+      letter-spacing: 0.12em;
+    }
+    .ov-sub {
+      font-size: 14px;
+      color: rgba(232, 228, 246, 0.74);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .start-btn {
+      margin-top: 10px;
+      padding: 16px 54px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 158, 44, 0.82);
+      background: linear-gradient(120deg, rgba(255, 158, 44, 0.28), rgba(255, 56, 100, 0.26), rgba(24, 240, 216, 0.26));
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 14px 48px rgba(255, 158, 44, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 18px 56px rgba(24, 240, 216, 0.44); }
+
+    /* 控制条 */
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 150;
+    }
+    .ctrl-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(11, 8, 18, 0.84);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .ctrl-btn:hover { background: rgba(26, 20, 44, 0.95); }
+    .ctrl-btn.active { border-color: #18F0D8; color: #18F0D8; }
+  </style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <div class="ov-tag">1 MINUTE PSYCHOLOGY · 120 BPM ANALOG SYNTHWAVE &amp; DARKROOM SHUTTER</div>
+    <div class="ov-title">曝 光 效 应</div>
+    <div class="ov-badge">ANALOG DARKROOM TO SWEET-SPOT CURVE · G MINOR → Bb MAJOR</div>
+    <div class="ov-sub">原创 120 BPM 复古胶片合成器浪潮（Retro-Analog Synthwave）编曲：模拟磁带琶音 · 丰满八分合成贝斯 · 机械快门咔哒声 · 温暖铜管和弦<br>1968 扎荣茨 25 次曝光显影实验 × 倒 U 型过曝拐点 × 高频轻量刷脸破局 · 严格小红书安全区</div>
+    <button class="start-btn">▶ 推开暗房胶片快门</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="guideBtn">📐 小红书安全区：关</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="ctrl-btn" id="replayBtn">↺ 重播</button>
+    <button class="ctrl-btn" id="muteBtn">🔊 音效：开</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="filmCanvas" width="1080" height="1920"></canvas>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- 顶部 HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <span id="tc">00:00.0 / 01:00.0 · 120 BPM</span>
+        <span class="hud-tag" id="hudPhase">EXP 01 · FAMILIARITY BREEDS LOVE</span>
+      </div>
+      <span class="inst-rack">
+        <span class="inst-pill" id="ledArp"><span class="inst-dot"></span>TAPE</span>
+        <span class="inst-pill" id="ledBass"><span class="inst-dot"></span>ANALOG</span>
+        <span class="inst-pill" id="ledDrum"><span class="inst-dot"></span>WAVE</span>
+        <span class="inst-pill" id="ledShut"><span class="inst-dot"></span>SHUTTER</span>
+      </span>
+    </div>
+
+    <!-- 6 幕高定文案层 -->
+    <div class="text-layer">
+
+      <!-- ACT 1 (0.000s - 10.000s | Bars 0-4): 日久生情 & 听歌真香钩子 -->
+      <div class="copy-block top-zone" id="c1">
+        <div class="kicker">01 // WHY REPETITION WINS</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c1m1">为什么起初无感的一首歌或一张脸</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c1m2">多看几眼，竟真的会 <span class="hl-mark hl-f" id="hl1">越看越顺眼</span>？</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b">
+        <div class="focus-card">
+          <div class="fc-mega">「日久生情」背后最硬核的心理学密码</div>
+          <div class="fc-sub">叫做：<span class="ul-key" id="ul1">曝光效应（Mere Exposure Effect）</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 2 (10.000s - 22.000s | Bars 5-10): 1968 罗伯特·扎荣茨经典曝光显影实验 -->
+      <div class="copy-block top-zone" id="c2">
+        <div class="kicker ruby">02 // ROBERT ZAJONC · 1968</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c2m1">心理学家向学生闪现 <span class="hl-mark hl-r" id="hl2">完全陌生的符号</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c2m2">分别只展示 1 次、5 次、10 次和 25 次</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="focus-card ruby">
+          <div class="fc-mega">没人知道符号含义，却要猜 <span class="film-grad">哪个更吉利</span></div>
+          <div class="fc-sub">结果惊人一致：<strong>仅仅因为露面次数更多，好感度直接飙升！</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="exp-hero">
+          <div class="eh-num" id="likeVal">+68%</div>
+          <div>
+            <div class="eh-h">25 次高频曝光：<span class="ruby-grad">好感评分暴涨</span>！</div>
+            <div class="eh-p">哪怕连一毫秒都没刻意记住，大脑潜意识早已悄悄投了赞成票</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 (22.000s - 32.000s | Bars 11-15): 进化安全感 + 倒 U 型过曝拐点 -->
+      <div class="copy-block top-zone" id="c3">
+        <div class="kicker violet">03 // EVOLUTIONARY SAFETY · 熟悉即安全</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c3m1">大脑把「反复无害出现」翻译成 <span class="hl-mark hl-v" id="hl3">绝对安全</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c3m2">但记住：超过临界点，就会触发过曝反感！</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b1">
+        <div class="focus-card violet">
+          <div class="fc-mega">远古本能：陌生 = 危险，熟悉 = <span class="cyan-grad">省力安心</span></div>
+          <div class="fc-sub">识别熟悉事物能耗最低，<strong>大脑顺手把「流畅感」错当成了喜欢</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b2">
+        <div class="focus-card ruby">
+          <div class="fc-mega">致命陷阱：好感曲线是 <span class="ruby-grad">倒 U 型</span> 的！</div>
+          <div class="fc-sub">如果在讨厌时死缠烂打或轰炸刷屏，<span class="ul-key" id="ul2">曝光越多只会越让人烦躁拉黑</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 4 (32.000s - 40.000s | Bars 16-19): 4大日常曝光效应名场面 + 39.500s 快门定格！ -->
+      <div class="copy-block top-zone" id="c4">
+        <div class="kicker">04 // 4 MERE EXPOSURE SCENES IN LIFE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c4m1">这 4 个 <span class="hl-mark hl-f" id="hl4">刷脸即好感现场</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c4m2">全都在精准拿捏你大脑的曝光开关</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4b">
+        <div class="scene-grid">
+          <div class="scene-card" id="tr1">
+            <div class="s-badge">01 · 电梯洗脑广告</div>
+            <div class="s-desc">不讲参数只反复喊品牌名，<strong>逛超市手就会自动伸向最眼熟那瓶</strong></div>
+          </div>
+          <div class="scene-card s-r" id="tr2">
+            <div class="s-badge">02 · 日久生情密码</div>
+            <div class="s-desc">同桌与通勤偶遇的同事，<strong>高频轻松照面比一次硬撩更容易心动</strong></div>
+          </div>
+          <div class="scene-card s-v" id="tr3">
+            <div class="s-badge">03 · 职场隐形加分</div>
+            <div class="s-desc">闷头干活不如定期同步进展，<strong>在关键人视野里稳稳刷脸最吃香</strong></div>
+          </div>
+          <div class="scene-card s-c" id="tr4">
+            <div class="s-badge">04 · 听歌真香定律</div>
+            <div class="s-desc">初听觉得土到脚趾抠地，<strong>短视频刷到第十遍竟跟着哼了起来</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 5 (40.000s - 52.000s | Bars 20-25): BIG DROP! 驾驭曝光效应的攻防双铁律 -->
+      <div class="copy-block top-zone" id="c5">
+        <div class="kicker cyan">05 // MASTER THE EXPOSURE · 黄金节奏</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner" id="c5m1">用好曝光效应，拿捏 <span class="hl-mark hl-c" id="hl5">黄金甜点区</span></span></span>
+          <span class="mask-line"><span class="mask-inner" id="c5m2">提升人缘与看穿营销催眠的两条铁律</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="focus-card cyan">
+          <span class="rule-tag">OFFENSE 01 · 高频轻量，而非低频憋大招</span>
+          <div class="fc-mega">每周 3 次 <span class="cyan-grad">1 分钟轻松互动</span>，胜过半年请顿大餐</div>
+          <div class="fc-sub">社交、做内容与恋爱都一样，<strong>稳定且无压力的出现就是顶级复利</strong></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="focus-card">
+          <span class="rule-tag film">DEFENSE 02 · 留出呼吸感 + 识破刷屏催眠</span>
+          <div class="fc-mega">点到为止防过曝，买单前问 <span class="film-grad">「是真爱还是眼熟」</span></div>
+          <div class="fc-sub">不被洗脑广告牵着钱包走，<span class="ul-key cyan" id="ul3">把注意力留给真正值得反复重逢的人</span></div>
+        </div>
+      </div>
+
+      <!-- ACT 6 (52.000s - 60.000s): 胶片暗房诗意终章 -->
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif" style="font-size: 66px; line-height: 1.54; color: #FAF8FF;">
+          <span class="mask-line"><span class="mask-inner" id="c6m1">心动未必始于惊艳的初见</span></span>
+          <span class="mask-line"><span class="mask-inner" id="c6m2">很多偏爱，都藏在一次次 <span class="hl-mark hl-f" id="hl6">重逢里</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">MERE EXPOSURE EFFECT · 曝光效应</div>
+      </div>
+
+    </div>
+
+    <!-- 小红书安全区叠加层 -->
+    <div id="xhsGuide">
+      <div class="guide-safe">
+        <div class="guide-label" style="top: 10px; left: 12px;">✓ 小红书核心安全展示区 (848×1360)</div>
+      </div>
+      <div class="guide-right">右侧互动栏（点赞/收藏/评论）避让区</div>
+      <div class="guide-bottom">底部作者 / 标题 / 音乐条防遮挡安全区 (406px)</div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 屏幕自适应缩放
+    // =========================================================================
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      stage.style.transform = (window.innerWidth < 1080 || window.innerHeight < 1920) ? `scale(${s})` : "scale(1)";
+    }
+    fitStage();
+    window.addEventListener("resize", fitStage);
+
+    // =========================================================================
+    // 2. 120.00 BPM 复古胶片合成器浪潮 (Retro-Analog Synthwave) 引擎
+    //    480 Steps = 30 Bars = 精准 60.000000s | 1 Beat = 0.500s | 1 Step = 0.125s | 1 Bar = 2.000s
+    //    调性弧线: G Minor (0-40.000s 胶片暗房显影迷恋) → Bb Major (40.000-60.000s 黄金节奏清醒破局!)
+    // =========================================================================
+    const BPM = 120.0;
+    const BEAT = 60 / BPM;                // 0.500s
+    const STEP = BEAT / 4;                // 0.125s
+    const BAR = BEAT * 4;                 // 2.000s
+    const TOTAL_STEPS = 480;              // 30 Bars = 60.000s
+    const TOTAL_DUR = 60.0;
+
+    const DROP1_T  = 8 * BAR;             // 16.000s First Drop! 25次曝光显影好感暴涨 +68%!
+    const FREEZE_T = 19 * BAR + BEAT * 3; // 39.500s 胶片快门绝对骤停!
+    const DROP2_T  = 20 * BAR;            // 40.000s Big Bb-Major Synthwave Drop!
+    const FINALE_T = 26 * BAR;            // 52.000s Analog Dawn Finale!
+
+    const N = {
+      C1: 32.70, D1: 36.71, Eb1: 38.89, F1: 43.65, G1: 49.00, A1: 55.00, Bb1: 58.27,
+      C2: 65.41, D2: 73.42, Eb2: 77.78, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54,
+      C3: 130.81, D3: 146.83, Eb3: 155.56, F3: 174.61, Fs3: 185.00, G3: 196.00, A3: 220.00, Bb3: 233.08,
+      C4: 261.63, D4: 293.66, Eb4: 311.13, F4: 349.23, Fs4: 369.99, G4: 392.00, A4: 440.00, Bb4: 466.16,
+      C5: 523.25, D5: 587.33, Eb5: 622.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33,
+      C6: 1046.50, D6: 1174.66, Eb6: 1244.51, F6: 1396.91, G6: 1567.98
+    };
+
+    // 确定性 480 步 Retro-Analog Synthwave 总谱
+    const score = new Array(TOTAL_STEPS);
+    (function buildScore() {
+      // G Minor 经典 80s 合成器浪潮进行: Gm9 -> Ebmaj9 -> Cm9 -> D7sus4
+      const waveMinor = [
+        { bass: N.G1,  chord: [N.G3,  N.Bb3, N.D4,  N.F4,  N.A4],  arp: [N.G4,  N.Bb4, N.D5,  N.F5,  N.D5,  N.Bb4, N.A4,  N.D5] },
+        { bass: N.Eb1, chord: [N.Eb3, N.G3,  N.Bb3, N.D4,  N.F4],  arp: [N.Eb4, N.G4,  N.Bb4, N.D5,  N.Bb4, N.G4,  N.F4,  N.Bb4] },
+        { bass: N.C2,  chord: [N.C3,  N.Eb3, N.G3,  N.Bb3, N.D4],  arp: [N.C4,  N.Eb4, N.G4,  N.Bb4, N.G4,  N.Eb4, N.D4,  N.G4] },
+        { bass: N.D2,  chord: [N.D3,  N.G3,  N.A3,  N.C4,  N.F4],  arp: [N.D4,  N.G4,  N.A4,  N.C5,  N.A4,  N.Fs4, N.D4,  N.A4] }
+      ];
+      // 40.000s 转调璀璨 Bb 大调合成器高潮进行: Bbmaj9 -> F6/9 -> Gm9 -> Ebmaj9
+      const waveMajor = [
+        { bass: N.Bb1, chord: [N.Bb3, N.D4,  N.F4,  N.A4,  N.C5],  arp: [N.Bb4, N.D5,  N.F5,  N.A5,  N.F5,  N.D5,  N.C5,  N.F5], lead: [N.F5,0,N.D5,0,  N.C5,0,N.Bb4,0,  N.C5,0,N.D5,0,  N.F5,0,N.Bb5,0] },
+        { bass: N.F1,  chord: [N.F3,  N.A3,  N.C4,  N.D4,  N.G4],  arp: [N.F4,  N.A4,  N.C5,  N.G5,  N.C5,  N.A4,  N.G4,  N.C5], lead: [N.A5,0,N.G5,0,  N.F5,0,N.C5,0,   N.D5,0,N.F5,0,  N.G5,0,N.F5,0] },
+        { bass: N.G1,  chord: [N.G3,  N.Bb3, N.D4,  N.F4,  N.A4],  arp: [N.G4,  N.Bb4, N.D5,  N.F5,  N.D5,  N.Bb4, N.A4,  N.D5], lead: [N.G5,0,N.F5,0,  N.D5,0,N.Bb4,0,  N.C5,0,N.D5,0,  N.F5,0,N.D5,0] },
+        { bass: N.Eb1, chord: [N.Eb3, N.G3,  N.Bb3, N.D4,  N.F4],  arp: [N.Eb4, N.G4,  N.Bb4, N.D5,  N.Bb4, N.G4,  N.F4,  N.Bb4],lead: [N.Eb5,0,N.D5,0, N.Bb4,0,N.G4,0,  N.Bb4,0,N.C5,0, N.D5,0,N.F5,0] }
+      ];
+
+      // 80s Synthwave 标志性 8 分驱动模拟贝斯型!
+      const driveBass = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,2,0]; // 2 = 高八度跃动!
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16;
+        const ev = {
+          arp: null, bass: null, brass: null, lead: null,
+          kick: 0, snare: 0, hat: 0, hatOpen: false,
+          shutter: false, bell: null, gliss: null, impact: false
+        };
+        const mC = waveMinor[bar % 4];
+        const jC = waveMajor[(bar - 20 + 16) % 4];
+
+        // --- ACT 1 (Bars 0-4 | 0.000-10.000s): 温暖复古磁带琶音 + 胶片快门咔哒 + 温暖铜管和弦 ---
+        if (bar < 5) {
+          if (s % 2 === 0) ev.arp = { f: mC.arp[(s / 2) % 8], v: s % 4 === 0 ? 0.44 : 0.28 };
+          if (s === 0) ev.brass = { notes: mC.chord, v: 0.30, dur: 1.65 };
+          if (bar >= 1 && (s === 4 || s === 12)) ev.shutter = true; // 胶片快门咔哒作节奏!
+          if (bar >= 2 && s % 4 === 0) ev.bass = { f: mC.bass * 2, dur: 0.38, v: 0.42 };
+          if (bar >= 2 && s % 2 === 1) ev.hat = 0.12;
+          if (bar === 0 && s === 4) ev.bell = { f: N.D6, v: 0.26 }; // 「越看越顺眼」晶钟
+          if (bar === 4 && (s === 12 || s === 14)) ev.snare = 0.42;
+        }
+        // --- ACT 2A (Bars 5-7 | 10.000-16.000s): 经典 Synthwave 门限军鼓 + 8分模拟推进贝斯切入！---
+        else if (bar < 8) {
+          if (s % 4 === 0) ev.kick = 0.90;
+          if (s === 4 || s === 12) ev.snare = 0.50;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.20 : 0.10; ev.hatOpen = (s === 14); }
+          if (s % 2 === 0) ev.arp = { f: mC.arp[(s / 2) % 8], v: 0.42 };
+          if (driveBass[s]) ev.bass = { f: driveBass[s] === 2 ? mC.bass * 4 : mC.bass * 2, dur: 0.20, v: 0.48 };
+          if (s === 0) ev.brass = { notes: mC.chord, v: 0.32, dur: 1.50 };
+          if (bar === 5 && s === 4) { ev.shutter = true; ev.bell = { f: N.G5 * 2, v: 0.26 }; }
+          if (bar === 7 && s >= 12) {
+            ev.snare = 0.36 + (s - 12) * 0.06;
+            ev.lead = { f: [N.G5, N.A5, N.Bb5, N.C6][s - 12], v: 0.30 };
+          }
+        }
+        // --- ACT 2B (Bars 8-10 | 16.000-22.000s): First Drop!! 25次曝光 +68% 全开 Synthwave！---
+        else if (bar < 11) {
+          if (bar === 8 && s === 0) {
+            ev.impact = true;
+            ev.shutter = true;
+            ev.bell = { f: N.D6, v: 0.34 };
+            ev.gliss = [N.G3, N.Bb3, N.D4, N.F4, N.G4, N.Bb4, N.D5];
+          }
+          if (s % 4 === 0) ev.kick = 0.96;
+          if (s === 4 || s === 12) ev.snare = 0.56;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.24 : 0.13; ev.hatOpen = (s === 14); }
+          ev.arp = { f: mC.arp[s % 8] * (s === 8 ? 2 : 1), v: s % 2 === 0 ? 0.44 : 0.24 };
+          if (driveBass[s]) ev.bass = { f: driveBass[s] === 2 ? mC.bass * 4 : mC.bass * 2, dur: 0.21, v: 0.54 };
+          if (s === 0 || s === 8) ev.brass = { notes: mC.chord, v: 0.32, dur: 0.95 };
+        }
+        // --- ACT 3 (Bars 11-15 | 22.000-32.000s): 进化安全感与倒 U 型过曝曲线 ---
+        else if (bar < 16) {
+          if (bar === 11 && s === 0) ev.bell = { f: N.D6, v: 0.28 };
+          if (bar === 13 && s === 8) { ev.shutter = true; ev.bell = { f: N.G5 * 2, v: 0.30 }; }
+          if (s % 4 === 0) ev.kick = 0.92;
+          if (s === 4 || s === 12) ev.snare = 0.50;
+          if (s % 2 === 0) { ev.hat = 0.17; ev.hatOpen = (s === 14); }
+          if (s % 2 === 0 || bar >= 14) ev.arp = { f: mC.arp[s % 8], v: s % 4 === 0 ? 0.42 : 0.22 };
+          if (driveBass[s]) ev.bass = { f: driveBass[s] === 2 ? mC.bass * 4 : mC.bass * 2, dur: 0.20, v: 0.50 };
+          if (s === 0) ev.brass = { notes: mC.chord, v: 0.34, dur: 1.45 };
+        }
+        // --- ACT 4 (Bars 16-19 | 32.000-40.000s): 4大刷脸现场 + 滚奏压缩 -> 39.500s 胶片快门骤停！---
+        else if (bar < 20) {
+          if (bar < 18) {
+            if (s === 0) {
+              ev.brass = { notes: mC.chord, v: 0.36, dur: 1.25 };
+              ev.bell = { f: [N.G5, N.F5][bar - 16] * 2, v: 0.26 };
+              ev.shutter = true;
+            }
+            if (s % 4 === 0) ev.kick = 0.94;
+            if (s === 4 || s === 12) ev.snare = 0.52;
+            if (s % 2 === 0) { ev.hat = 0.17; ev.hatOpen = (s === 14); }
+            if (s % 2 === 0) ev.arp = { f: mC.arp[(s / 2) % 8], v: 0.44 };
+            if (driveBass[s]) ev.bass = { f: mC.bass * 2, dur: 0.20, v: 0.52 };
+          } else if (bar === 18) {
+            // Bar 18 (36.000-38.000s): 第3-4张卡点亮 + 8分门限军鼓滚奏爬升!
+            const climb = [N.G4, N.A4, N.Bb4, N.C5, N.D5, N.Eb5, N.F5, N.G5];
+            if (s === 0) { ev.shutter = true; ev.bell = { f: N.Eb5 * 2, v: 0.28 }; }
+            if (s % 4 === 0) ev.kick = 0.88;
+            if (s % 2 === 0) {
+              ev.snare = 0.34 + (s / 2) * 0.025;
+              ev.arp = { f: climb[s / 2], v: 0.44 };
+              ev.lead = { f: climb[s / 2], v: 0.30 + s * 0.008 };
+            }
+            if (s === 0 || s === 8) ev.brass = { notes: [N.D3, N.Fs3, N.A3, N.D4], v: 0.38, dur: 0.90 };
+          } else {
+            // Bar 19 (38.000-40.000s): 前12步 16分极限滚奏 -> Step 12 (39.500s) 绝对静音只留一声「快门咔哒 + F6 晶钟」!
+            const run = [N.D5,N.Eb5,N.F5,N.G5, N.F5,N.G5,N.A5,N.Bb5, N.A5,N.Bb5,N.C6,N.D6];
+            if (s < 12) {
+              ev.snare = 0.38 + s * 0.022;
+              ev.lead = { f: run[s], v: 0.34 + s * 0.01 };
+              if (s % 2 === 0) ev.arp = { f: run[s], v: 0.44 };
+            } else if (s === 12) {
+              ev.shutter = true;
+              ev.bell = { f: N.F6, v: 0.44 }; // 39.500s 胶片定格唯一清钟!
+            }
+          }
+        }
+        // --- ACT 5 (Bars 20-25 | 40.000-52.000s): BIG Bb-MAJOR SYNTHWAVE DROP!! 黄金节奏破局高潮！---
+        else if (bar < 26) {
+          if (bar === 20 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.Bb3, N.D4, N.F4, N.A4, N.Bb4, N.D5, N.F5, N.Bb5];
+            ev.bell = { f: N.Bb5, v: 0.34 };
+          }
+          if (bar === 23 && s === 0) {
+            // 46.000s 防过曝与反广告催眠法则切换!
+            ev.gliss = [N.F4, N.A4, N.C5, N.F5, N.A5, N.C6];
+            ev.bell = { f: N.F6, v: 0.30 };
+          }
+          if (s % 4 === 0) ev.kick = 0.98;
+          if (s === 4 || s === 12) ev.snare = 0.58;
+          if (s % 2 === 0) { ev.hat = (s % 4 === 2) ? 0.24 : 0.14; ev.hatOpen = (s === 14); }
+          if (s % 2 === 0) ev.arp = { f: jC.arp[(s / 2) % 8], v: s % 4 === 0 ? 0.48 : 0.30 };
+          if (driveBass[s]) ev.bass = { f: driveBass[s] === 2 ? jC.bass * 4 : jC.bass * 2, dur: 0.22, v: 0.56 };
+          if (s === 0 || s === 8) ev.brass = { notes: jC.chord, v: 0.38, dur: 1.0 };
+          if (jC.lead[s]) ev.lead = { f: jC.lead[s], v: 0.36 };
+        }
+        // --- ACT 6 (Bars 26-29 | 52.000-60.000s): 鼓组收束，Bb大调温暖模拟铜管 + 磁带琶音 + 竖琴终章 ---
+        else {
+          if (bar === 26 && s === 0) {
+            ev.impact = true;
+            ev.gliss = [N.Bb3, N.D4, N.F4, N.A4, N.Bb4, N.D5, N.F5, N.A5, N.Bb5];
+            ev.brass = { notes: [N.Bb3, N.D4, N.F4, N.A4, N.C5], v: 0.42, dur: 3.0 };
+            ev.bell = { f: N.Bb5, v: 0.28 };
+          }
+          if (bar === 26 && (s === 4 || s === 8 || s === 12)) {
+            ev.arp = { f: [N.F5, N.D5, N.C5][(s / 4) - 1], v: 0.36 };
+          }
+          if (bar === 27 && s === 0) {
+            ev.brass = { notes: [N.Eb3, N.G3, N.Bb3, N.D4, N.F4], v: 0.36, dur: 2.4 };
+          }
+          if (bar === 28 && s === 0) {
+            ev.brass = { notes: [N.Bb3, N.D4, N.F4, N.A4, N.Bb4], v: 0.38, dur: 3.8 };
+            ev.gliss = [N.Bb4, N.D5, N.F5, N.Bb5, N.D6];
+            ev.bell = { f: N.F6, v: 0.26 }; // 56.00s 最终胶片余韵
+          }
+        }
+        score[step] = ev;
+      }
+    })();
+
+    // Web Audio 合成引擎
+    let audioCtx = null, masterGain = null, busComp = null, hallSend = null, noiseBuf = null;
+    let isMuted = false, isPlaying = false, audioStartTime = 0, pausedAt = 0, nextStep = 0, schedTimer = null;
+
+    function setupAudioNodes(ctx) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -11;
+      comp.knee.value = 14;
+      comp.ratio.value = 5.2;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.14;
+
+      const rev = ctx.createGain();
+      rev.gain.value = 0.36;
+      const d1 = ctx.createDelay(); d1.delayTime.value = 0.074;
+      const d2 = ctx.createDelay(); d2.delayTime.value = 0.134;
+      const fb = ctx.createGain(); fb.gain.value = 0.35;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3100;
+      rev.connect(d1); d1.connect(lp); lp.connect(d2); d2.connect(fb); fb.connect(d1);
+      lp.connect(comp); d2.connect(comp);
+
+      const mg = ctx.createGain();
+      mg.gain.value = isMuted ? 0 : 0.88;
+      comp.connect(mg); mg.connect(ctx.destination);
+
+      const len = Math.floor(ctx.sampleRate * 1.5);
+      const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+      const out = nb.getChannelData(0);
+      let s = 20261211;
+      for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; out[i] = (s / 2147483647) * 2 - 1; }
+      return { comp, rev, mg, nb };
+    }
+
+    function initAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const n = setupAudioNodes(audioCtx);
+        busComp = n.comp; hallSend = n.rev; masterGain = n.mg; noiseBuf = n.nb;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // 1. 复古模拟磁带合成器琶音 (Warm Retro-Analog Juno Tape Arp)
+    function playTapeArp(time, f, vol = 0.42) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "sawtooth"; o2.type = "triangle";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f, time);
+      o1.detune.setValueAtTime(-6, time);
+      o2.detune.setValueAtTime(6, time);
+
+      flt.type = "lowpass"; flt.Q.value = 2.4;
+      flt.frequency.setValueAtTime(Math.min(4800, f * 6.0), time);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(450, f * 1.3), time + 0.24);
+
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.42, time + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.30);
+
+      o1.connect(flt); o2.connect(flt); flt.connect(g);
+      g.connect(busComp); g.connect(hallSend);
+      o1.start(time); o2.start(time);
+      o1.stop(time + 0.34); o2.stop(time + 0.34);
+    }
+
+    // 2. 80s 驱动模拟锯齿贝斯 (Classic Synthwave 8th-Note Analog Bass)
+    function playAnalogBass(time, f, dur = 0.21, vol = 0.52) {
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      o1.type = "sawtooth"; o2.type = "sine";
+      o1.frequency.setValueAtTime(f, time);
+      o2.frequency.setValueAtTime(f * 0.5, time);
+      flt.type = "lowpass"; flt.Q.value = 3.0;
+      flt.frequency.setValueAtTime(1600, time);
+      flt.frequency.exponentialRampToValueAtTime(190, time + Math.min(dur, 0.17));
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.60, time + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(busComp);
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.03); o2.stop(time + dur + 0.03);
+    }
+
+    // 3. 温暖模拟铜管和弦 (Warm Analog Poly-Brass — 零滞留底噪)
+    function playAnalogBrass(time, notes, vol = 0.34, dur = 1.4) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(480, time);
+      flt.frequency.exponentialRampToValueAtTime(2350, time + Math.min(0.18, dur * 0.22));
+      flt.frequency.exponentialRampToValueAtTime(520, time + dur);
+      flt.connect(busComp); flt.connect(hallSend);
+      notes.forEach((f, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime((idx - 2) * 5.5, time);
+        const amp = (vol / Math.sqrt(notes.length)) * 0.38;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.035);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + dur + 0.05);
+      });
+    }
+
+    // 4. 辉煌主音 / 80s 门限大军鼓 / 紧致底鼓 / 复古胶片相机机械快门声 / 踩镲 / 竖琴 / 晶钟 / Impact
+    function playLead(time, f, vol = 0.36) {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(3800, time);
+      flt.frequency.exponentialRampToValueAtTime(1200, time + 0.28);
+      flt.connect(busComp); flt.connect(hallSend);
+      [-7, 7].forEach(det => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f, time);
+        o.detune.setValueAtTime(det, time);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol * 0.22, time + 0.010);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.30);
+        o.connect(g); g.connect(flt);
+        o.start(time); o.stop(time + 0.34);
+      });
+    }
+
+    function playKick(time, vol = 0.94) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(155, time);
+      o.frequency.exponentialRampToValueAtTime(46, time + 0.065);
+      o.frequency.exponentialRampToValueAtTime(34, time + 0.26);
+      g.gain.setValueAtTime(vol * 0.86, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.28);
+      o.connect(g); g.connect(busComp);
+      o.start(time); o.stop(time + 0.30);
+
+      const cl = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      cl.type = "triangle";
+      cl.frequency.setValueAtTime(860, time);
+      cl.frequency.exponentialRampToValueAtTime(155, time + 0.014);
+      cg.gain.setValueAtTime(vol * 0.25, time);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.018);
+      cl.connect(cg); cg.connect(busComp);
+      cl.start(time); cl.stop(time + 0.022);
+    }
+
+    // 80s 复古门限大军鼓 (Gated Reverb Synthwave Snare!)
+    function playGatedSnare(time, vol = 0.54) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 2150; bp.Q.value = 0.9;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol * 0.82, time + 0.003);
+      g.gain.setValueAtTime(vol * 0.55, time + 0.11); // 经典门限平台!
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+      src.connect(bp); bp.connect(g); g.connect(busComp); g.connect(hallSend);
+      src.start(time); src.stop(time + 0.20);
+
+      const body = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(220, time);
+      body.frequency.exponentialRampToValueAtTime(125, time + 0.055);
+      bg.gain.setValueAtTime(vol * 0.48, time);
+      bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.080);
+      body.connect(bg); bg.connect(busComp);
+      body.start(time); body.stop(time + 0.095);
+    }
+
+    // 胶片相机机械快门双响 (Analog Camera Shutter Ka-Chik!)
+    function playShutterClick(time) {
+      [0, 0.028].forEach((d, idx) => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = idx === 0 ? 3400 : 5200; bp.Q.value = 2.6;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, time + d);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.34 : 0.24, time + d + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + d + 0.022);
+        src.connect(bp); bp.connect(g); g.connect(busComp); g.connect(hallSend);
+        src.start(time + d); src.stop(time + d + 0.032);
+      });
+    }
+
+    function playHat(time, open = false, vol = 0.16) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = open ? 6800 : 9400;
+      const g = audioCtx.createGain();
+      const dur = open ? 0.15 : 0.032;
+      g.gain.setValueAtTime(vol, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      src.connect(hp); hp.connect(g); g.connect(busComp);
+      src.start(time); src.stop(time + dur + 0.02);
+    }
+
+    function playBell(time, f, vol = 0.28) {
+      [1.0, 2.0, 2.756].forEach((ratio, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * ratio, time);
+        const amp = vol * (idx === 0 ? 0.52 : (idx === 1 ? 0.20 : 0.10));
+        const dec = idx === 0 ? 1.45 : 0.70;
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp, time + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dec);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(time); o.stop(time + dec + 0.05);
+      });
+    }
+
+    function playGliss(time, scale) {
+      scale.forEach((f, idx) => {
+        const t = time + idx * 0.024;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.92);
+        o.connect(g); g.connect(busComp); g.connect(hallSend);
+        o.start(t); o.stop(t + 0.96);
+      });
+    }
+
+    function playImpact(time) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(148, time);
+      sub.frequency.exponentialRampToValueAtTime(34, time + 0.85);
+      sg.gain.setValueAtTime(0.70, time);
+      sg.gain.exponentialRampToValueAtTime(0.0001, time + 1.05);
+      sub.connect(sg); sg.connect(busComp);
+      sub.start(time); sub.stop(time + 1.10);
+
+      const cr = audioCtx.createBufferSource();
+      cr.buffer = noiseBuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 5400;
+      const cg = audioCtx.createGain();
+      cg.gain.setValueAtTime(0.0001, time);
+      cg.gain.linearRampToValueAtTime(0.24, time + 0.014);
+      cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.94);
+      cr.connect(hp); hp.connect(cg); cg.connect(busComp); cg.connect(hallSend);
+      cr.start(time); cr.stop(time + 0.98);
+    }
+
+    function scheduleStep(step, time) {
+      const ev = score[step];
+      if (!ev) return;
+      if (ev.arp) playTapeArp(time, ev.arp.f, ev.arp.v);
+      if (ev.bass) playAnalogBass(time, ev.bass.f, ev.bass.dur, ev.bass.v);
+      if (ev.brass) playAnalogBrass(time, ev.brass.notes, ev.brass.v, ev.brass.dur);
+      if (ev.lead) playLead(time, ev.lead.f, ev.lead.v);
+      if (ev.kick) playKick(time, ev.kick);
+      if (ev.snare) playGatedSnare(time, ev.snare);
+      if (ev.shutter) playShutterClick(time);
+      if (ev.hat) playHat(time, ev.hatOpen, ev.hat);
+      if (ev.bell) playBell(time, ev.bell.f, ev.bell.v);
+      if (ev.gliss) playGliss(time, ev.gliss);
+      if (ev.impact) playImpact(time);
+    }
+
+    function schedulerLoop() {
+      if (!isPlaying || !audioCtx) return;
+      const lookAhead = 0.12;
+      while (nextStep < TOTAL_STEPS) {
+        const st = audioStartTime + nextStep * STEP;
+        if (st > audioCtx.currentTime + lookAhead) break;
+        if (st >= audioCtx.currentTime - 0.03) scheduleStep(nextStep, st);
+        nextStep++;
+      }
+    }
+
+    function getPulses(t) {
+      const sf = t / STEP;
+      const cur = Math.floor(sf);
+      const out = { arp: 0, bass: 0, kick: 0, snare: 0, shut: 0 };
+      for (let d = 0; d < 5; d++) {
+        const idx = cur - d;
+        if (idx < 0 || idx >= TOTAL_STEPS) continue;
+        const ev = score[idx];
+        const age = (sf - idx) * STEP;
+        if (ev.arp || ev.lead) out.arp = Math.max(out.arp, Math.exp(-age * 10.0));
+        if (ev.bass || ev.brass) out.bass = Math.max(out.bass, Math.exp(-age * 9.0));
+        if (ev.kick) out.kick = Math.max(out.kick, Math.exp(-age * 11.0) * ev.kick);
+        if (ev.snare) out.snare = Math.max(out.snare, Math.exp(-age * 12.0));
+        if (ev.shutter || ev.bell || ev.gliss) out.shut = Math.max(out.shut, Math.exp(-age * 4.5));
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. 零依赖确定性数学缓动工具库
+    // =========================================================================
+    const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeExpoOut = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeExpoInOut = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
+    const easePower2In = t => t * t;
+    const easePower2Out = t => 1 - (1 - t) * (1 - t);
+    const easePower3Out = t => 1 - Math.pow(1 - t, 3);
+    const easeBackOut = (t, s = 1.7) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+    const seg = (t, t0, d, fn = easeExpoOut) => fn(clamp01((t - t0) / d));
+    function win(t, inT, inD, outT, outD) {
+      if (t < inT) return 0;
+      if (t < inT + inD) return easeExpoOut((t - inT) / inD);
+      if (t < outT) return 1;
+      if (t < outT + outD) return 1 - easePower2In((t - outT) / outD);
+      return 0;
+    }
+
+    // =========================================================================
+    // 4. 胶片暗房曝光显影 × 倒 U 型甜点区曲线 Canvas 2D 引擎
+    //    中心纯净视觉舞台: (CX = 486, CY = 805) 严守小红书防遮挡安全窗
+    // =========================================================================
+    const canvas = document.getElementById("filmCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1080, H = 1920;
+    const CX = 486, CY = 805;
+
+    let rng = 20261211;
+    const rnd = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+
+    const dust = [];
+    for (let i = 0; i < 165; i++) {
+      dust.push({
+        a: rnd() * Math.PI * 2,
+        r: 95 + rnd() * 440,
+        sp: (0.14 + rnd() * 0.42) * (i % 2 === 0 ? 1 : -1),
+        yOff: (rnd() - 0.5) * 420,
+        sz: 1.4 + rnd() * 2.5,
+        col: i % 3 === 0 ? "#18F0D8" : (i % 2 === 0 ? "#FF9E2C" : "#FF3864"),
+        ph: rnd() * Math.PI * 2
+      });
+    }
+
+    // 确定性踩拍光学冲击波清单（锁死 120 BPM 强拍点）
+    const SHOCKS = [
+      { t: BEAT,                col: "#FF9E2C", maxR: 660, w: 5 },  // 0.500s 「越看越顺眼」
+      { t: 5 * BAR,             col: "#FF3864", maxR: 680, w: 6 },  // 10.000s 1968 扎荣茨实验
+      { t: DROP1_T,             col: "#FF3864", maxR: 940, w: 9 },  // 16.000s First Drop 25次曝光 +68%!
+      { t: DROP1_T + 0.06,      col: "#FF9E2C", maxR: 760, w: 5 },
+      { t: 11 * BAR,            col: "#A855F7", maxR: 800, w: 7 },  // 22.000s 进化安全感
+      { t: 13 * BAR + BEAT * 2, col: "#FF3864", maxR: 820, w: 7 },  // 27.000s 倒 U 型过曝反感!
+      { t: 16 * BAR,            col: "#FF9E2C", maxR: 700, w: 5 },  // 32.000s 电梯广告
+      { t: 17 * BAR,            col: "#FF3864", maxR: 700, w: 5 },  // 34.000s 日久生情
+      { t: 18 * BAR,            col: "#A855F7", maxR: 700, w: 5 },  // 36.000s 职场刷脸
+      { t: 18 * BAR + BEAT * 2, col: "#18F0D8", maxR: 740, w: 6 },  // 37.000s 听歌真香
+      { t: DROP2_T,             col: "#FFFFFF", maxR: 1040, w: 10 },// 40.000s BIG DROP 黄金甜点区!!
+      { t: DROP2_T + 0.05,      col: "#18F0D8", maxR: 880, w: 8 },
+      { t: DROP2_T + 0.11,      col: "#FF9E2C", maxR: 720, w: 5 },
+      { t: 23 * BAR,            col: "#FF9E2C", maxR: 820, w: 7 },  // 46.000s 防过曝与反广告催眠
+      { t: FINALE_T,            col: "#FF9E2C", maxR: 900, w: 6 }   // 52.000s 终章
+    ];
+
+    // =========================================================================
+    // 5. DOM 文案与重点扫光同步控制器
+    // =========================================================================
+    const el = id => document.getElementById(id);
+
+    function setCopy(id, a, yOff = 0, sc = 1) {
+      const n = el(id);
+      if (!n) return;
+      n.style.opacity = a.toFixed(4);
+      if (id === "c6") {
+        n.style.transform = `translateY(calc(-50% + ${yOff.toFixed(1)}px)) scale(${sc.toFixed(4)})`;
+      } else {
+        n.style.transform = `translateY(${yOff.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      }
+    }
+
+    function setMask(id, t, startT, dur = 0.48) {
+      const n = el(id);
+      if (!n) return;
+      const p = seg(t, startT, dur, easeExpoOut);
+      n.style.transform = `translateY(${((1 - p) * 112).toFixed(1)}%)`;
+      n.style.opacity = clamp01(p * 1.4).toFixed(3);
+    }
+
+    function setHL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      const p1 = seg(t, startT, 0.30, x => easeBackOut(x, 2.0));
+      const p2 = seg(t, startT + 0.30, 0.24, easePower2Out);
+      const sc = t < startT ? 0.92 : (t < startT + 0.30 ? lerp(0.92, 1.07, p1) : lerp(1.07, 1.0, p2));
+      n.style.setProperty("--sweep", clamp01((t - startT) / 0.26).toFixed(4));
+      n.style.transform = `scale(${sc.toFixed(4)})`;
+    }
+
+    function setUL(id, t, startT) {
+      const n = el(id);
+      if (!n) return;
+      n.style.setProperty("--ul", seg(t, startT, 0.48, easeExpoOut).toFixed(4));
+    }
+
+    function updateDOM(t, p) {
+      el("progressFill").style.width = `${clamp01(t / TOTAL_DUR) * 100}%`;
+      el("tc").textContent = t >= 60 ? "01:00.0 / 01:00.0 · 120 BPM" : `00:${t.toFixed(1).padStart(4, "0")} / 01:00.0 · 120 BPM`;
+
+      const ph = el("hudPhase");
+      ph.classList.remove("ruby", "violet", "cyan");
+      if (t < 5 * BAR) { ph.textContent = "EXP 01 · FAMILIARITY BREEDS LOVE"; }
+      else if (t < 11 * BAR) { ph.textContent = "EXP 02 · ZAJONC STUDY 1968"; ph.classList.add("ruby"); }
+      else if (t < 16 * BAR) { ph.textContent = "EXP 03 · INVERTED-U CURVE"; ph.classList.add(t >= 13 * BAR + BEAT * 2 ? "ruby" : "violet"); }
+      else if (t < DROP2_T) { ph.textContent = "EXP 04 · 4 EXPOSURE SCENES"; }
+      else if (t < FINALE_T) { ph.textContent = "EXP 05 · SWEET-SPOT RHYTHM"; ph.classList.add("cyan"); }
+      else { ph.textContent = "EXP 06 · WARM REUNION"; ph.classList.add("cyan"); }
+
+      const setLed = (id, on, cls) => {
+        const n = el(id);
+        n.classList.remove("hit-f", "hit-r", "hit-v", "hit-c");
+        if (on) n.classList.add(cls);
+      };
+      setLed("ledArp",  p.arp > 0.36,   t >= DROP2_T ? "hit-c" : "hit-f");
+      setLed("ledBass", p.bass > 0.34,  "hit-v");
+      setLed("ledDrum", p.kick > 0.34 || p.snare > 0.40, t >= DROP2_T ? "hit-c" : "hit-r");
+      setLed("ledShut", p.shut > 0.32,  "hit-f");
+
+      // ACT 1 (0.000s - 10.000s)
+      const a1 = win(t, 0.0, 0.36, 5 * BAR - 0.38, 0.38);
+      setCopy("c1", a1, (1 - a1) * -14);
+      setMask("c1m1", t, 0.02, 0.48);
+      setMask("c1m2", t, BEAT, 0.48);
+      setHL("hl1", t, BEAT);
+      const a1b = win(t, BAR, 0.46, 5 * BAR - 0.38, 0.38);
+      setCopy("c1b", a1b, (1 - a1b) * 26, lerp(0.94, 1, a1b));
+      setUL("ul1", t, BAR + BEAT);
+
+      // ACT 2 (10.000s - 22.000s)
+      const a2 = win(t, 5 * BAR, 0.38, 11 * BAR - 0.38, 0.38);
+      setCopy("c2", a2, (1 - a2) * -14);
+      setMask("c2m1", t, 5 * BAR, 0.48);
+      setMask("c2m2", t, 5 * BAR + BEAT, 0.48);
+      setHL("hl2", t, 5 * BAR + BEAT);
+
+      const a2b1 = win(t, 5 * BAR + BEAT * 2, 0.46, DROP1_T - 0.34, 0.32);
+      setCopy("c2b1", a2b1, (1 - a2b1) * 24, lerp(0.94, 1, a2b1));
+
+      const a2b2 = win(t, DROP1_T, 0.42, 11 * BAR - 0.38, 0.38);
+      const pop2 = t >= DROP1_T ? lerp(0.88, 1.0, seg(t, DROP1_T, 0.42, x => easeBackOut(x, 1.5))) : 0.88;
+      setCopy("c2b2", a2b2, (1 - a2b2) * 26, pop2);
+      const lk = Math.round(lerp(8, 68, seg(t, DROP1_T, 0.88, easeExpoOut)));
+      el("likeVal").textContent = `+${lk}%`;
+
+      // ACT 3 (22.000s - 32.000s)
+      const a3 = win(t, 11 * BAR, 0.38, 16 * BAR - 0.38, 0.38);
+      setCopy("c3", a3, (1 - a3) * -14);
+      setMask("c3m1", t, 11 * BAR, 0.48);
+      setMask("c3m2", t, 11 * BAR + BEAT, 0.48);
+      setHL("hl3", t, 11 * BAR + BEAT);
+
+      const t3Mid = 13 * BAR + BEAT * 2; // 27.000s
+      const a3b1 = win(t, 11 * BAR + BEAT * 1.5, 0.44, t3Mid - 0.34, 0.32);
+      setCopy("c3b1", a3b1, (1 - a3b1) * 26, lerp(0.93, 1, a3b1));
+
+      const a3b2 = win(t, t3Mid, 0.44, 16 * BAR - 0.38, 0.38);
+      setCopy("c3b2", a3b2, (1 - a3b2) * 26, lerp(0.93, 1, a3b2));
+      setUL("ul2", t, t3Mid + BEAT * 1.5);
+
+      // ACT 4 (32.000s - 40.000s)
+      const a4 = win(t, 16 * BAR, 0.38, FREEZE_T - 0.14, 0.30);
+      setCopy("c4", a4, (1 - a4) * -14);
+      setMask("c4m1", t, 16 * BAR, 0.48);
+      setMask("c4m2", t, 16 * BAR + BEAT, 0.48);
+      setHL("hl4", t, 16 * BAR + BEAT);
+
+      setCopy("c4b", a4, 0, lerp(0.93, 1, a4));
+      [16 * BAR + BEAT * 1.0, 17 * BAR, 18 * BAR, 18 * BAR + BEAT * 2].forEach((st, idx) => {
+        const card = el(`tr${idx + 1}`);
+        const pp = seg(t, st, 0.42, x => easeBackOut(x, 1.65));
+        card.style.opacity = clamp01(pp * 1.4).toFixed(3);
+        card.style.transform = `scale(${lerp(0.84, 1.0, pp).toFixed(4)}) translateY(${lerp(24, 0, pp).toFixed(1)}px)`;
+      });
+
+      // ACT 5 (40.000s - 52.000s)
+      const a5 = win(t, DROP2_T, 0.38, FINALE_T - 0.42, 0.40);
+      setCopy("c5", a5, (1 - a5) * -14);
+      setMask("c5m1", t, DROP2_T, 0.48);
+      setMask("c5m2", t, DROP2_T + BEAT, 0.48);
+      setHL("hl5", t, DROP2_T + BEAT);
+
+      const t5Mid = 23 * BAR; // 46.000s
+      const a5b1 = win(t, DROP2_T + BEAT * 1.5, 0.46, t5Mid - 0.34, 0.32);
+      setCopy("c5b1", a5b1, (1 - a5b1) * 26, lerp(0.92, 1, a5b1));
+
+      const a5b2 = win(t, t5Mid, 0.46, FINALE_T - 0.42, 0.40);
+      setCopy("c5b2", a5b2, (1 - a5b2) * 26, lerp(0.92, 1, a5b2));
+      setUL("ul3", t, t5Mid + BEAT * 2);
+
+      // ACT 6 (52.000s - 60.000s)
+      const a6 = seg(t, FINALE_T, 0.72, easeExpoOut);
+      setCopy("c6", a6, (1 - a6) * 20, lerp(0.96, 1, a6));
+      setMask("c6m1", t, FINALE_T, 0.78);
+      setMask("c6m2", t, FINALE_T + BEAT * 1.2, 0.78);
+      setHL("hl6", t, FINALE_T + BAR);
+      const l6 = seg(t, FINALE_T + BAR + BEAT, 0.75, easeExpoOut);
+      el("c6line").style.transform = `scaleX(${l6.toFixed(4)})`;
+      el("c6line").style.opacity = l6.toFixed(3);
+      const b6 = seg(t, FINALE_T + BAR + BEAT * 1.8, 0.75, easeExpoOut);
+      el("c6badge").style.opacity = b6.toFixed(3);
+      el("c6badge").style.transform = `translateY(${((1 - b6) * 18).toFixed(1)}px)`;
+    }
+
+    // =========================================================================
+    // 6. 主画布渲染器（暗房胶片逐次曝光显影 → 1968 1/5/10/25次柱状显影 → 倒U型过曝曲线 → 4光环骤停 → 黄金甜点节拍+去催眠！）
+    // =========================================================================
+    function renderFrame(t) {
+      const p = getPulses(t);
+      updateDOM(t, p);
+
+      const inFreeze = (t >= FREEZE_T && t < DROP2_T);
+      const energy = inFreeze ? 0.06 : Math.min(1, p.kick * 0.50 + p.arp * 0.28 + p.bass * 0.25 + p.shut * 0.35);
+
+      ctx.save();
+      const zoom = 1 + energy * 0.017;
+      ctx.translate(CX, CY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-CX, -CY);
+
+      // 1. 情绪动态暗房胶片深空背景
+      const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, 1280);
+      if (inFreeze) {
+        bg.addColorStop(0, "rgba(8, 44, 42, 0.74)");
+        bg.addColorStop(0.55, "rgba(3, 2, 8, 0.90)");
+      } else if (t >= DROP2_T) {
+        // Bb 大调黄金节奏：极光电青 × 暖胶片琥珀
+        bg.addColorStop(0, `rgba(6, 52, 48, ${0.74 + energy * 0.22})`);
+        bg.addColorStop(0.52, `rgba(38, 24, 12, 0.50)`);
+      } else if (t >= 11 * BAR && t < 16 * BAR) {
+        // 进化安全感与倒 U 型过曝：暗夜紫红
+        bg.addColorStop(0, `rgba(42, 16, 62, ${0.74 + energy * 0.24})`);
+        bg.addColorStop(0.54, `rgba(24, 8, 22, 0.58)`);
+      } else if (t >= 5 * BAR) {
+        // 1968 暗房红灯显影室
+        bg.addColorStop(0, `rgba(56, 14, 28, ${0.76 + energy * 0.24})`);
+        bg.addColorStop(0.55, `rgba(18, 10, 22, 0.60)`);
+      } else {
+        // 温暖胶片琥珀开场
+        bg.addColorStop(0, `rgba(48, 28, 12, ${0.72 + energy * 0.22})`);
+        bg.addColorStop(0.55, `rgba(10, 8, 18, 0.64)`);
+      }
+      bg.addColorStop(1, "#07050A");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-50, -50, W + 100, H + 100);
+
+      // 复古 35mm 胶片取景框与齿孔底纹
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 158, 44, ${inFreeze ? 0.022 : 0.042 + p.snare * 0.024})`;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(CX - 340, CY - 245, 680, 490);
+      for (let gx = CX - 300; gx <= CX + 300; gx += 60) {
+        ctx.strokeRect(gx - 12, CY - 235, 24, 14);
+        ctx.strokeRect(gx - 12, CY + 221, 24, 14);
+      }
+      ctx.restore();
+
+      // 2. 165 颗暖光微粒
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const tDust = inFreeze ? FREEZE_T : t;
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        const ang = d.a + tDust * d.sp;
+        const rad = d.r * (1 + (t >= DROP2_T ? 0.14 : 0) + p.kick * 0.03);
+        const px = CX + Math.cos(ang) * rad;
+        const py = CY + Math.sin(ang) * rad * 0.56 + d.yOff * 0.40;
+        const a = (0.28 + 0.50 * Math.sin(tDust * 2.5 + d.ph)) * (0.55 + p.arp * 0.45);
+        ctx.fillStyle = t >= DROP2_T ? (i % 2 === 0 ? "#18F0D8" : "#FF9E2C") : d.col;
+        ctx.globalAlpha = a * (inFreeze ? 0.36 : 0.72);
+        ctx.beginPath(); ctx.arc(px, py, d.sz * (1 + p.arp * 0.38), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // -----------------------------------------------------------------------
+      // ACT 1 (0.000s - 10.000s): 复古胶片帧「逐次曝光显影」
+      //   随着快门次数从 1× → 3× → 7× → 12× 跳升，中央模糊胶片剪影越来越亮、温暖金光彻底绽放！
+      // -----------------------------------------------------------------------
+      const act1A = win(t, 0.0, 0.42, 5 * BAR - 0.35, 0.42);
+      if (act1A > 0.01) {
+        const devP = seg(t, 0.4, 5.2, easeExpoOut);
+        const expCount = Math.max(1, Math.round(lerp(1, 15, devP)));
+        const R = 185 * (1 + p.arp * 0.035);
+
+        ctx.save();
+        ctx.globalAlpha = act1A;
+
+        // 逐次叠加的曝光光环（次数越多，暖意越浓！）
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let k = 1; k <= 4; k++) {
+          const rRing = R * (0.45 + k * 0.16);
+          ctx.strokeStyle = k === 4 ? "#FF3864" : "#FF9E2C";
+          ctx.globalAlpha = act1A * clamp01(devP * 1.4 - (k - 1) * 0.22) * 0.72;
+          ctx.lineWidth = 3.5 + p.shut * 2;
+          ctx.shadowColor = "#FF9E2C";
+          ctx.shadowBlur = 22;
+          ctx.beginPath(); ctx.arc(CX, CY, rRing, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // 中央显影暖核
+        const cg = ctx.createRadialGradient(CX, CY, 12, CX, CY, R * 0.72);
+        cg.addColorStop(0, `rgba(255, 240, 200, ${0.25 + devP * 0.65})`);
+        cg.addColorStop(0.55, `rgba(255, 158, 44, ${0.15 + devP * 0.32})`);
+        cg.addColorStop(1, "rgba(255, 56, 100, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(CX, CY, R * 0.72, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = '900 58px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(`EXP ×${String(expCount).padStart(2, "0")}`, CX, CY - 12);
+        ctx.font = '800 23px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillStyle = "#FFC982";
+        ctx.fillText(`好感度显影中：${Math.round(lerp(28, 92, devP))}%`, CX, CY + 36);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 2 (10.000s - 22.000s): 1968 罗伯特·扎荣茨「1 / 5 / 10 / 25 次曝光柱状图」
+      //   - 10.00-16.00s: 4 根暗房柱子随快门逐根显影
+      //   - 16.00s First Drop!! 25 次曝光柱子爆闪炽热红金光冲顶 (+68% 喜好度飙升)!
+      // -----------------------------------------------------------------------
+      const act2A = win(t, 5 * BAR - 0.15, 0.45, 11 * BAR - 0.38, 0.42);
+      if (act2A > 0.01) {
+        const growP = seg(t, 5 * BAR + 0.2, 4.2, easeExpoOut);
+        const dropP = seg(t, DROP1_T, 0.75, easeExpoOut);
+        const base = CY + 148;
+        const bars = [
+          { dx: -210, lbl: "1 次",  h: 82,  sc: "3.1", col: "#A855F7" },
+          { dx: -70,  lbl: "5 次",  h: 138, sc: "3.8", col: "#FF9E2C" },
+          { dx:  70,  lbl: "10 次", h: 196, sc: "4.4", col: "#FF6B57" },
+          { dx:  210, lbl: "25 次", h: 272, sc: "5.2★",col: "#FF3864" }
+        ];
+
+        ctx.save();
+        ctx.globalAlpha = act2A;
+
+        bars.forEach((b, idx) => {
+          const prog = clamp01(growP * 1.4 - idx * 0.14);
+          const hh = b.h * prog * (idx === 3 ? (1 + dropP * 0.08 + p.kick * 0.04) : 1);
+          const isTop = idx === 3 && dropP > 0.1;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = b.col + (isTop ? "66" : "38");
+          ctx.strokeStyle = b.col;
+          ctx.lineWidth = isTop ? 5 : 3.5;
+          ctx.shadowColor = b.col;
+          ctx.shadowBlur = isTop ? 30 : 16;
+          ctx.beginPath(); ctx.roundRect(CX + b.dx - 48, base - hh, 96, Math.max(16, hh), [16, 16, 6, 6]); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.font = '900 26px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = isTop ? "#FF9E2C" : "#FFFFFF";
+          ctx.fillText(b.sc, CX + b.dx, base - Math.max(16, hh) - 18);
+          ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = b.col;
+          ctx.fillText(b.lbl, CX + b.dx, base + 34);
+        });
+
+        ctx.textAlign = "center";
+        ctx.font = '900 26px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = dropP > 0.2 ? "#FF6E8E" : "#FFC982";
+        ctx.fillText(dropP > 0.25 ? "25× EXPOSURE → LIKING SURGED +68%!" : "ZAJONC 1968 · FREQUENCY VS LIKING", CX, CY - 196);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 3 (22.000s - 32.000s): 标志性「倒 U 型曝光好感曲线」与「过曝反感拐点」！
+      //   - 22.00-27.00s: 左侧紫→青顺滑爬升至最高甜点区 (SWEET SPOT · 安全感满分)
+      //   - 27.00-32.00s: 光点越过峰顶继续狂刷屏，瞬间坠入右侧猩红「OVEREXPOSURE 过曝反感区」！
+      // -----------------------------------------------------------------------
+      const act3A = win(t, 11 * BAR - 0.15, 0.45, 16 * BAR - 0.38, 0.42);
+      if (act3A > 0.01) {
+        const left = CX - 305, right = CX + 305, topY = CY - 175, botY = CY + 148;
+        const pRise = seg(t, 11 * BAR + 0.2, 3.6, easeExpoInOut);
+        const pOver = seg(t, 13 * BAR + BEAT * 2, 1.4, easeExpoInOut);
+        const curU  = lerp(lerp(0.05, 0.52, pRise), 0.94, pOver);
+
+        const invU = u => 4 * u * (1 - u); // 0->0, 0.5->1.0(峰顶), 1.0->0(过曝跌落!)
+
+        ctx.save();
+        ctx.globalAlpha = act3A;
+
+        // 坐标轴
+        ctx.strokeStyle = "rgba(232, 228, 246, 0.35)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(left, topY); ctx.lineTo(left, botY); ctx.lineTo(right, botY); ctx.stroke();
+
+        // 倒 U 型霓虹曲线
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const gC = ctx.createLinearGradient(left, CY, right, CY);
+        gC.addColorStop(0.0, "#A855F7");
+        gC.addColorStop(0.5, "#18F0D8");
+        gC.addColorStop(1.0, "#FF3864");
+        ctx.strokeStyle = gC;
+        ctx.lineWidth = 8 + p.kick * 2.5;
+        ctx.shadowColor = pOver > 0.3 ? "#FF3864" : "#18F0D8";
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const u = (i / 80) * curU;
+          const px = lerp(left, right, u);
+          const py = lerp(botY - 12, topY + 24, invU(u));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // 运动光球
+        const hx = lerp(left, right, curU);
+        const hy = lerp(botY - 12, topY + 24, invU(curU));
+        ctx.fillStyle = "#FFFFFF";
+        ctx.shadowColor = curU > 0.62 ? "#FF3864" : "#18F0D8";
+        ctx.shadowBlur = 32;
+        ctx.beginPath(); ctx.arc(hx, hy, 14 + p.kick * 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.textAlign = "center";
+        ctx.font = '800 24px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillStyle = "#18F0D8"; ctx.fillText("黄金甜点区 ★", CX, topY + 4);
+        if (pOver > 0.25) {
+          ctx.fillStyle = "#FF6E8E"; ctx.fillText("过曝反感区 ✕", right - 75, botY - 58);
+        }
+        ctx.font = '700 20px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = "rgba(232, 228, 246, 0.72)";
+        ctx.textAlign = "left";  ctx.fillText("LIKING ↑", left + 12, topY + 18);
+        ctx.textAlign = "right"; ctx.fillText("EXPOSURE COUNT →", right, botY + 34);
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 4 (32.000s - 40.000s): 4 圈胶片曝光光圈 -> 36.00s 压缩 -> 39.500s 电青快门定格！
+      // -----------------------------------------------------------------------
+      const act4A = win(t, 16 * BAR - 0.25, 0.42, DROP2_T, 0.14);
+      if (act4A > 0.01) {
+        const compP = seg(t, 18 * BAR, BAR * 1.75, easePower2In);
+        const tLoc = inFreeze ? FREEZE_T : t;
+        const rStarts = [16 * BAR, 17 * BAR, 18 * BAR, 18 * BAR + BEAT * 2];
+        const rCols   = ["#FF9E2C", "#FF3864", "#A855F7", "#18F0D8"];
+        const rTags   = ["ELEVATOR AD", "DAILY SPARK", "OFFICE FACE", "BRAINWORM"];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act4A;
+
+        for (let i = 0; i < 4; i++) {
+          const on = t >= rStarts[i] - 0.08;
+          const rad = (100 + i * 56) * (1 - compP * 0.72) * (1 + (inFreeze ? 0 : p.kick * 0.05));
+          const rot = tLoc * (0.68 + i * 0.32) * (1 + compP * 3.6) * (i % 2 === 0 ? 1 : -1);
+
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(rot);
+          ctx.strokeStyle = rCols[i];
+          ctx.globalAlpha = act4A * (on ? 0.88 : 0.20);
+          ctx.lineWidth = (on ? 4.8 : 2.0) + (inFreeze ? 0 : p.snare * 2.4);
+          ctx.shadowColor = rCols[i];
+          ctx.shadowBlur = on ? 22 : 0;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0.22, Math.PI * 1.78);
+          ctx.stroke();
+
+          if (on) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath(); ctx.arc(Math.cos(0.22) * rad, Math.sin(0.22) * rad, 9 + (inFreeze ? 0 : p.kick * 4), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          if (on && compP < 0.62) {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.shadowBlur = 0;
+            ctx.font = '800 19px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = rCols[i];
+            ctx.textAlign = "center";
+            ctx.fillText(rTags[i], CX, CY - rad - 10);
+            ctx.globalCompositeOperation = "lighter";
+          }
+        }
+
+        // 中央镜头焦点核
+        const cR = 24 + compP * 54 + (inFreeze ? 10 : p.kick * 16);
+        const cg = ctx.createRadialGradient(CX, CY, 4, CX, CY, cR * 2.5);
+        cg.addColorStop(0, "#FFFFFF");
+        cg.addColorStop(0.34, inFreeze ? "#18F0D8" : "#FF9E2C");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(CX, CY, cR * 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (inFreeze) {
+          const lf = seg(t, FREEZE_T, 0.34, easeExpoOut);
+          ctx.strokeStyle = "#18F0D8";
+          ctx.lineWidth = 4;
+          ctx.shadowColor = "#18F0D8";
+          ctx.shadowBlur = 28;
+          ctx.beginPath();
+          ctx.moveTo(CX - 360 * lf, CY); ctx.lineTo(CX + 360 * lf, CY);
+          ctx.moveTo(CX, CY - 250 * lf); ctx.lineTo(CX, CY + 250 * lf);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 5 (40.000s - 52.000s): BIG DROP!
+      //   - 40.00-46.00s (法则 1 高频轻量刷脸): 均匀清澈的 5 组电青脉冲波（高频 × 轻量 = 复利好感！）
+      //   - 46.00-52.00s (法则 2 呼吸感与去广告催眠): 琥珀黄金光圈稳锁「真需求」核心，弹开洗脑噪音！
+      // -----------------------------------------------------------------------
+      const act5A = win(t, DROP2_T, 0.25, FINALE_T - 0.42, 0.45);
+      if (act5A > 0.01) {
+        const expP = seg(t, DROP2_T, 0.85, easeExpoOut);
+        const defP = seg(t, 23 * BAR, 0.90, easeExpoInOut);
+
+        ctx.save();
+        ctx.globalAlpha = act5A;
+
+        // 外圈精密光圈刻度环
+        const ringR = 240 * expP * (1 + p.kick * 0.045);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = defP > 0.4 ? "#FF9E2C" : "#18F0D8";
+        ctx.lineWidth = 5.5;
+        ctx.shadowColor = defP > 0.4 ? "#FF9E2C" : "#18F0D8";
+        ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
+
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + t * 0.24;
+          const r1 = ringR - 12;
+          const r2 = ringR - (i % 3 === 0 ? 28 : 19);
+          ctx.strokeStyle = i % 3 === 0 ? "#FF9E2C" : "rgba(24, 240, 216, 0.46)";
+          ctx.lineWidth = i % 3 === 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+          ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 阶段 1 (40.00-46.00s): 高频轻量节拍脉冲 (HIGH-FREQ · LOW-PRESSURE!)
+        const pulseA = 1 - defP;
+        if (pulseA > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * pulseA;
+          ctx.globalCompositeOperation = "lighter";
+          const xs = [-160, -80, 0, 80, 160];
+          xs.forEach((dx, idx) => {
+            const h = (75 + idx * 24) * expP * (1 + Math.sin(t * 4.5 - idx * 0.7) * 0.14);
+            ctx.fillStyle = "rgba(24, 240, 216, 0.32)";
+            ctx.strokeStyle = "#18F0D8";
+            ctx.lineWidth = 4;
+            ctx.shadowColor = "#18F0D8";
+            ctx.shadowBlur = 20;
+            ctx.beginPath(); ctx.roundRect(CX + dx - 22, CY + 65 - h, 44, h, 14); ctx.fill(); ctx.stroke();
+          });
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center";
+          ctx.font = '900 26px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#18F0D8";
+          ctx.fillText("CONSISTENT & LIGHT · COMPOUND WARMTH", CX, CY + 165);
+          ctx.restore();
+        }
+
+        // 阶段 2 (46.00-52.00s): 识破刷屏催眠滤镜 (REAL NEED VS FAMILIARITY!)
+        if (defP > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = act5A * defP;
+          ctx.globalCompositeOperation = "lighter";
+          const sr = 128 * defP * (1 + p.kick * 0.05);
+          ctx.fillStyle = "rgba(255, 158, 44, 0.18)";
+          ctx.strokeStyle = "#FF9E2C";
+          ctx.lineWidth = 6;
+          ctx.shadowColor = "#FF9E2C";
+          ctx.shadowBlur = 28;
+          ctx.beginPath(); ctx.arc(CX, CY, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = '900 34px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = "#FF9E2C";
+          ctx.fillText("真实需要", CX, CY - 10);
+          ctx.font = '800 20px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = "#18F0D8";
+          ctx.fillText("NOT JUST FAMILIAR ✓", CX, CY + 30);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT 6 (52.000s - 60.000s): 暖胶片双星环诗意终章
+      // -----------------------------------------------------------------------
+      const act6A = seg(t, FINALE_T, 0.95, easeExpoOut);
+      if (act6A > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = act6A * 0.46;
+        const r = 342 * (1 + Math.sin(t * 1.5) * 0.02 + p.arp * 0.025);
+        const fg = ctx.createLinearGradient(CX - r, CY + 40 - r, CX + r, CY + 40 + r);
+        fg.addColorStop(0, "#FF9E2C");
+        fg.addColorStop(0.5, "#FF3864");
+        fg.addColorStop(1, "#18F0D8");
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#FF9E2C";
+        ctx.shadowBlur = 38;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.globalAlpha = act6A * 0.24;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(CX, CY + 40, r * 0.83, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. 确定性踩拍光学冲击波
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < SHOCKS.length; i++) {
+        const ev = SHOCKS[i];
+        const age = t - ev.t;
+        if (age < 0 || age > 0.72) continue;
+        const pp = age / 0.72;
+        const r = lerp(24, ev.maxR, easePower3Out(pp));
+        const a = (1 - pp) * (1 - pp) * 0.90;
+        ctx.strokeStyle = ev.col;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = ev.w * (1 - pp * 0.5);
+        ctx.shadowColor = ev.col;
+        ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore(); // 结束微呼吸镜头
+
+      // 8. Drop 瞬态光学高光闪屏 (16.000s First Drop & 40.000s Big Drop)
+      let flash = 0;
+      if (t >= DROP1_T && t < DROP1_T + 0.52) flash = Math.max(flash, (1 - (t - DROP1_T) / 0.52) * 0.54);
+      if (t >= DROP2_T && t < DROP2_T + 0.62) flash = Math.max(flash, (1 - (t - DROP2_T) / 0.62) * 0.82);
+      if (flash > 0.005) {
+        const fg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 1120);
+        fg.addColorStop(0, `rgba(255, 255, 255, ${flash * 0.74})`);
+        fg.addColorStop(0.5, t >= DROP2_T ? `rgba(24, 240, 216, ${flash * 0.34})` : `rgba(255, 56, 100, ${flash * 0.34})`);
+        fg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // =========================================================================
+    // 7. 音频硬件时钟直驱主循环 + 交互控制
+    // =========================================================================
+    let rafId = null;
+    function mainLoop() {
+      rafId = requestAnimationFrame(mainLoop);
+      let curT = pausedAt;
+      if (isPlaying && audioCtx) {
+        curT = Math.max(0, audioCtx.currentTime - audioStartTime);
+        if (curT >= TOTAL_DUR) {
+          curT = TOTAL_DUR;
+          isPlaying = false;
+          pausedAt = TOTAL_DUR;
+          if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+          el("pauseBtn").textContent = "▶ 重播";
+        }
+      }
+      renderFrame(curT);
+    }
+
+    function launchFilm() {
+      el("startOverlay").style.display = "none";
+      initAudio();
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      pausedAt = 0;
+      nextStep = 0;
+      audioStartTime = audioCtx.currentTime + 0.06;
+      isPlaying = true;
+      el("pauseBtn").textContent = "⏸ 暂停";
+      schedulerLoop();
+      schedTimer = setInterval(schedulerLoop, 20);
+    }
+
+    el("startOverlay").addEventListener("click", launchFilm);
+    el("replayBtn").addEventListener("click", launchFilm);
+
+    el("pauseBtn").addEventListener("click", () => {
+      if (!audioCtx) { launchFilm(); return; }
+      if (isPlaying) {
+        pausedAt = Math.min(TOTAL_DUR, Math.max(0, audioCtx.currentTime - audioStartTime));
+        isPlaying = false;
+        if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+        audioCtx.suspend();
+        el("pauseBtn").textContent = "▶ 继续";
+      } else {
+        if (pausedAt >= TOTAL_DUR - 0.1) { launchFilm(); return; }
+        audioCtx.resume().then(() => {
+          audioStartTime = audioCtx.currentTime - pausedAt;
+          nextStep = Math.ceil(pausedAt / STEP);
+          isPlaying = true;
+          el("pauseBtn").textContent = "⏸ 暂停";
+          schedulerLoop();
+          schedTimer = setInterval(schedulerLoop, 20);
+        });
+      }
+    });
+
+    el("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      el("muteBtn").textContent = isMuted ? "🔇 音效：关" : "🔊 音效：开";
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime);
+      }
+    });
+
+    el("guideBtn").addEventListener("click", () => {
+      const g = el("xhsGuide");
+      const show = !g.classList.contains("show");
+      g.classList.toggle("show", show);
+      el("guideBtn").classList.toggle("active", show);
+      el("guideBtn").textContent = show ? "📐 小红书安全区：开" : "📐 小红书安全区：关";
+    });
+
+    renderFrame(0);
+    mainLoop();
+
+    // =========================================================================
+    // 8. HyperFrame / FFmpeg 无头逐帧渲染与 WAV 导出接口
+    // =========================================================================
+    window.__renderAt = function (t) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      isPlaying = false;
+      el("startOverlay").style.display = "none";
+      const ctrl = document.querySelector(".controls");
+      if (ctrl) ctrl.style.display = "none";
+      el("xhsGuide").classList.remove("show");
+      renderFrame(t);
+    };
+
+    window.__renderAudio = async function () {
+      const SR = 44100;
+      const off = new OfflineAudioContext(2, Math.ceil(SR * TOTAL_DUR), SR);
+      const prevCtx = audioCtx, prevComp = busComp, prevRev = hallSend, prevMg = masterGain, prevNb = noiseBuf;
+      audioCtx = off;
+      const nodes = setupAudioNodes(off);
+      busComp = nodes.comp;
+      hallSend = nodes.rev;
+      masterGain = nodes.mg;
+      masterGain.gain.value = 0.88;
+      noiseBuf = nodes.nb;
+
+      for (let step = 0; step < TOTAL_STEPS; step++) {
+        scheduleStep(step, step * STEP);
+      }
+
+      const rendered = await off.startRendering();
+      audioCtx = prevCtx; busComp = prevComp; hallSend = prevRev; masterGain = prevMg; noiseBuf = prevNb;
+
+      const n = rendered.length;
+      const wav = new ArrayBuffer(44 + n * 4);
+      const dv = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE");
+      ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+      dv.setUint16(22, 2, true); dv.setUint32(24, SR, true);
+      dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+      ws(36, "data"); dv.setUint32(40, n * 4, true);
+
+      const L = rendered.getChannelData(0);
+      const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
+      let p = 44;
+      for (let i = 0; i < n; i++) {
+        const l = Math.max(-1, Math.min(1, L[i]));
+        dv.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7fff, true); p += 2;
+        const r = Math.max(-1, Math.min(1, R[i]));
+        dv.setInt16(p, r < 0 ? r * 0x8000 : r * 0x7fff, true); p += 2;
+      }
+
+      const bytes = new Uint8Array(wav);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 32768) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+      }
+      return btoa(bin);
+    };
+
+    window.__ready = true;
+  </script>
+</body>
+</html>

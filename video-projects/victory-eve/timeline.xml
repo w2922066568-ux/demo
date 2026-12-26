@@ -1,0 +1,3577 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xmeml>
+<xmeml version="5">
+  <sequence id="sequence-1">
+    <name>他们 死在了祖国胜利的前夜</name>
+    <duration>7215</duration>
+    <rate>
+      <timebase>25</timebase>
+      <ntsc>FALSE</ntsc>
+    </rate>
+    <timecode>
+      <rate>
+        <timebase>25</timebase>
+        <ntsc>FALSE</ntsc>
+      </rate>
+      <string>00:00:00:00</string>
+      <frame>0</frame>
+      <displayformat>NDF</displayformat>
+    </timecode>
+    <media>
+      <video>
+        <format>
+          <samplecharacteristics>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <width>1920</width>
+            <height>1080</height>
+            <anamorphic>FALSE</anamorphic>
+            <pixelaspectratio>square</pixelaspectratio>
+            <fielddominance>none</fielddominance>
+          </samplecharacteristics>
+        </format>
+        <track>
+          <clipitem id="clipitem-1">
+            <name>觉醒年代 001 上海街头</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>47</end>
+            <in>0</in>
+            <out>47</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1">
+              <name>画面.mp4</name>
+              <pathurl>file:///media/%E7%94%BB%E9%9D%A2.mp4</pathurl>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>7215</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>792</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <clipitem id="clipitem-2">
+            <name>觉醒年代 002 兄弟望向父亲</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>47</start>
+            <end>92</end>
+            <in>47</in>
+            <out>92</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-3">
+            <name>觉醒年代 003 父亲抬眼</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>92</start>
+            <end>151</end>
+            <in>92</in>
+            <out>151</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-4">
+            <name>觉醒年代 004 少年</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>151</start>
+            <end>200</end>
+            <in>151</in>
+            <out>200</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-5">
+            <name>觉醒年代 005 听讲</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>200</start>
+            <end>220</end>
+            <in>200</in>
+            <out>220</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-6">
+            <name>觉醒年代 006 举手</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>220</start>
+            <end>270</end>
+            <in>220</in>
+            <out>270</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-7">
+            <name>觉醒年代 007 雨中屋檐</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>270</start>
+            <end>408</end>
+            <in>270</in>
+            <out>408</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-8">
+            <name>觉醒年代 008 报纸</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>408</start>
+            <end>467</end>
+            <in>408</in>
+            <out>467</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-9">
+            <name>建党伟业 009 合约</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>467</start>
+            <end>501</end>
+            <in>467</in>
+            <out>501</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-10">
+            <name>建党伟业 010 巴黎和会</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>501</start>
+            <end>546</end>
+            <in>501</in>
+            <out>546</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-11">
+            <name>觉醒年代 011 还我青岛</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>546</start>
+            <end>583</end>
+            <in>546</in>
+            <out>583</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-12">
+            <name>觉醒年代 012 质问</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>583</start>
+            <end>602</end>
+            <in>583</in>
+            <out>602</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-13">
+            <name>建党伟业 013 学生</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>602</start>
+            <end>741</end>
+            <in>602</in>
+            <out>741</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-14">
+            <name>建党伟业 014 从校门涌出</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>741</start>
+            <end>783</end>
+            <in>741</in>
+            <out>783</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-15">
+            <name>建党伟业 015 邓中夏</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>783</start>
+            <end>836</end>
+            <in>783</in>
+            <out>836</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-16">
+            <name>建党伟业 016 全景</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>836</start>
+            <end>859</end>
+            <in>836</in>
+            <out>859</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-17">
+            <name>建党伟业 017 楼上发言</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>859</start>
+            <end>960</end>
+            <in>859</in>
+            <out>960</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-18">
+            <name>建党伟业 018 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>960</start>
+            <end>999</end>
+            <in>960</in>
+            <out>999</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-19">
+            <name>建党伟业 019 蔡元培</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>999</start>
+            <end>1053</end>
+            <in>999</in>
+            <out>1053</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-20">
+            <name>建党伟业 020 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1053</start>
+            <end>1119</end>
+            <in>1053</in>
+            <out>1119</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-21">
+            <name>建党伟业 021 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1119</start>
+            <end>1140</end>
+            <in>1119</in>
+            <out>1140</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-22">
+            <name>建党伟业 022 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1140</start>
+            <end>1172</end>
+            <in>1140</in>
+            <out>1172</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-23">
+            <name>建党伟业 023 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1172</start>
+            <end>1197</end>
+            <in>1172</in>
+            <out>1197</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-24">
+            <name>建党伟业 024 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1197</start>
+            <end>1236</end>
+            <in>1197</in>
+            <out>1236</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-25">
+            <name>建党伟业 025 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1236</start>
+            <end>1256</end>
+            <in>1236</in>
+            <out>1256</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-26">
+            <name>建党伟业 026 女学生举拳</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1256</start>
+            <end>1286</end>
+            <in>1256</in>
+            <out>1286</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-27">
+            <name>建党伟业 027 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1286</start>
+            <end>1316</end>
+            <in>1286</in>
+            <out>1316</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-28">
+            <name>觉醒年代 028 李大钊</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1316</start>
+            <end>1363</end>
+            <in>1316</in>
+            <out>1363</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-29">
+            <name>觉醒年代 029 陈独秀</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1363</start>
+            <end>1431</end>
+            <in>1363</in>
+            <out>1431</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-30">
+            <name>觉醒年代 030 河滩</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1431</start>
+            <end>1488</end>
+            <in>1431</in>
+            <out>1488</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-31">
+            <name>觉醒年代 031 孩子</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1488</start>
+            <end>1529</end>
+            <in>1488</in>
+            <out>1529</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-32">
+            <name>觉醒年代 032 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1529</start>
+            <end>1562</end>
+            <in>1529</in>
+            <out>1562</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-33">
+            <name>觉醒年代 033 手</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1562</start>
+            <end>1580</end>
+            <in>1562</in>
+            <out>1580</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-34">
+            <name>觉醒年代 034 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1580</start>
+            <end>1639</end>
+            <in>1580</in>
+            <out>1639</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-35">
+            <name>觉醒年代 035 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1639</start>
+            <end>1678</end>
+            <in>1639</in>
+            <out>1678</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-36">
+            <name>觉醒年代 036 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1678</start>
+            <end>1728</end>
+            <in>1678</in>
+            <out>1728</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-37">
+            <name>觉醒年代 037 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1728</start>
+            <end>1780</end>
+            <in>1728</in>
+            <out>1780</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-38">
+            <name>觉醒年代 038 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1780</start>
+            <end>1822</end>
+            <in>1780</in>
+            <out>1822</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-39">
+            <name>觉醒年代 039 握拳</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1822</start>
+            <end>1869</end>
+            <in>1822</in>
+            <out>1869</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-40">
+            <name>觉醒年代 040 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1869</start>
+            <end>1908</end>
+            <in>1869</in>
+            <out>1908</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-41">
+            <name>觉醒年代 041 誓言</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1908</start>
+            <end>1966</end>
+            <in>1908</in>
+            <out>1966</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-42">
+            <name>建军大业 042 刑场</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1966</start>
+            <end>2008</end>
+            <in>1966</in>
+            <out>2008</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-43">
+            <name>建军大业 043 噩耗</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2008</start>
+            <end>2053</end>
+            <in>2008</in>
+            <out>2053</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-44">
+            <name>建军大业 044 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2053</start>
+            <end>2095</end>
+            <in>2053</in>
+            <out>2095</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-45">
+            <name>建军大业 045 李大钊就义</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2095</start>
+            <end>2164</end>
+            <in>2095</in>
+            <out>2164</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-46">
+            <name>建军大业 046 电报</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2164</start>
+            <end>2203</end>
+            <in>2164</in>
+            <out>2203</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-47">
+            <name>建军大业 047 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2203</start>
+            <end>2234</end>
+            <in>2203</in>
+            <out>2234</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-48">
+            <name>建军大业 048 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2234</start>
+            <end>2239</end>
+            <in>2234</in>
+            <out>2239</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-49">
+            <name>建军大业 049 河山统一</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2239</start>
+            <end>2270</end>
+            <in>2239</in>
+            <out>2270</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-50">
+            <name>建军大业 050 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2270</start>
+            <end>2283</end>
+            <in>2270</in>
+            <out>2283</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-51">
+            <name>建军大业 051 南昌</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2283</start>
+            <end>2362</end>
+            <in>2283</in>
+            <out>2362</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-52">
+            <name>建军大业 052 俯瞰</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2362</start>
+            <end>2392</end>
+            <in>2362</in>
+            <out>2392</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-53">
+            <name>建军大业 053 发令</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2392</start>
+            <end>2471</end>
+            <in>2392</in>
+            <out>2471</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-54">
+            <name>建军大业 054 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2471</start>
+            <end>2484</end>
+            <in>2471</in>
+            <out>2484</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-55">
+            <name>建军大业 055 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2484</start>
+            <end>2515</end>
+            <in>2484</in>
+            <out>2515</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-56">
+            <name>建军大业 056 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2515</start>
+            <end>2535</end>
+            <in>2515</in>
+            <out>2535</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-57">
+            <name>建军大业 057 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2535</start>
+            <end>2555</end>
+            <in>2535</in>
+            <out>2555</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-58">
+            <name>建军大业 058 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2555</start>
+            <end>2570</end>
+            <in>2555</in>
+            <out>2570</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-59">
+            <name>建军大业 059 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2570</start>
+            <end>2584</end>
+            <in>2570</in>
+            <out>2584</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-60">
+            <name>建军大业 060 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2584</start>
+            <end>2604</end>
+            <in>2584</in>
+            <out>2604</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-61">
+            <name>建军大业 061 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2604</start>
+            <end>2614</end>
+            <in>2604</in>
+            <out>2614</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-62">
+            <name>建军大业 062 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2614</start>
+            <end>2624</end>
+            <in>2614</in>
+            <out>2624</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-63">
+            <name>建军大业 063 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2624</start>
+            <end>2634</end>
+            <in>2624</in>
+            <out>2634</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-64">
+            <name>建军大业 064 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2634</start>
+            <end>2649</end>
+            <in>2634</in>
+            <out>2649</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-65">
+            <name>建军大业 065 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2649</start>
+            <end>2664</end>
+            <in>2649</in>
+            <out>2664</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-66">
+            <name>建军大业 066 炮火</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2664</start>
+            <end>2713</end>
+            <in>2664</in>
+            <out>2713</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-67">
+            <name>建军大业 067 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2713</start>
+            <end>2747</end>
+            <in>2713</in>
+            <out>2747</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-68">
+            <name>建军大业 068 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2747</start>
+            <end>2767</end>
+            <in>2747</in>
+            <out>2767</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-69">
+            <name>建军大业 069 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2767</start>
+            <end>2791</end>
+            <in>2767</in>
+            <out>2791</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-70">
+            <name>建军大业 070 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2791</start>
+            <end>2821</end>
+            <in>2791</in>
+            <out>2821</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-71">
+            <name>建军大业 071 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2821</start>
+            <end>2861</end>
+            <in>2821</in>
+            <out>2861</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-72">
+            <name>建军大业 072 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2861</start>
+            <end>2876</end>
+            <in>2861</in>
+            <out>2876</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-73">
+            <name>建军大业 073 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2876</start>
+            <end>2905</end>
+            <in>2876</in>
+            <out>2905</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-74">
+            <name>建军大业 074 炮口</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2905</start>
+            <end>2934</end>
+            <in>2905</in>
+            <out>2934</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-75">
+            <name>觉醒年代 075 南瓜子</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2934</start>
+            <end>3014</end>
+            <in>2934</in>
+            <out>3014</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-76">
+            <name>觉醒年代 076 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3014</start>
+            <end>3085</end>
+            <in>3014</in>
+            <out>3085</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-77">
+            <name>觉醒年代 077 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3085</start>
+            <end>3112</end>
+            <in>3085</in>
+            <out>3112</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-78">
+            <name>觉醒年代 078 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3112</start>
+            <end>3152</end>
+            <in>3112</in>
+            <out>3152</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-79">
+            <name>觉醒年代 079 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3152</start>
+            <end>3215</end>
+            <in>3152</in>
+            <out>3215</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-80">
+            <name>觉醒年代 080 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3215</start>
+            <end>3325</end>
+            <in>3215</in>
+            <out>3325</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-81">
+            <name>觉醒年代 081 拥抱</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3325</start>
+            <end>3419</end>
+            <in>3325</in>
+            <out>3419</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-82">
+            <name>觉醒年代 082 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3419</start>
+            <end>3482</end>
+            <in>3419</in>
+            <out>3482</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-83">
+            <name>觉醒年代 083 欲言又止</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3482</start>
+            <end>3566</end>
+            <in>3482</in>
+            <out>3566</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-84">
+            <name>觉醒年代 084 转身</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3566</start>
+            <end>3626</end>
+            <in>3566</in>
+            <out>3626</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-85">
+            <name>觉醒年代 085 脚步</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3626</start>
+            <end>3744</end>
+            <in>3626</in>
+            <out>3744</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-86">
+            <name>觉醒年代 086 脚镣</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3744</start>
+            <end>3785</end>
+            <in>3744</in>
+            <out>3785</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-87">
+            <name>觉醒年代 087 就义</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3785</start>
+            <end>3876</end>
+            <in>3785</in>
+            <out>3876</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-88">
+            <name>建军大业 088 三河坝</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3876</start>
+            <end>3915</end>
+            <in>3876</in>
+            <out>3915</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-89">
+            <name>建军大业 089 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3915</start>
+            <end>3999</end>
+            <in>3915</in>
+            <out>3999</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-90">
+            <name>建军大业 090 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3999</start>
+            <end>4061</end>
+            <in>3999</in>
+            <out>4061</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-91">
+            <name>建军大业 091 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4061</start>
+            <end>4075</end>
+            <in>4061</in>
+            <out>4075</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-92">
+            <name>建军大业 092 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4075</start>
+            <end>4174</end>
+            <in>4075</in>
+            <out>4174</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-93">
+            <name>建军大业 093 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4174</start>
+            <end>4236</end>
+            <in>4174</in>
+            <out>4236</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-94">
+            <name>建军大业 094 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4236</start>
+            <end>4269</end>
+            <in>4236</in>
+            <out>4269</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-95">
+            <name>建军大业 095 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4269</start>
+            <end>4325</end>
+            <in>4269</in>
+            <out>4325</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-96">
+            <name>建军大业 096 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4325</start>
+            <end>4366</end>
+            <in>4325</in>
+            <out>4366</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-97">
+            <name>建军大业 097 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4366</start>
+            <end>4406</end>
+            <in>4366</in>
+            <out>4406</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-98">
+            <name>建军大业 098 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4406</start>
+            <end>4438</end>
+            <in>4406</in>
+            <out>4438</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-99">
+            <name>建军大业 099 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4438</start>
+            <end>4493</end>
+            <in>4438</in>
+            <out>4493</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-100">
+            <name>建军大业 100 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4493</start>
+            <end>4508</end>
+            <in>4493</in>
+            <out>4508</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-101">
+            <name>建军大业 101 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4508</start>
+            <end>4527</end>
+            <in>4508</in>
+            <out>4527</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-102">
+            <name>建军大业 102 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4527</start>
+            <end>4548</end>
+            <in>4527</in>
+            <out>4548</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-103">
+            <name>建军大业 103 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4548</start>
+            <end>4568</end>
+            <in>4548</in>
+            <out>4568</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-104">
+            <name>建军大业 104 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4568</start>
+            <end>4589</end>
+            <in>4568</in>
+            <out>4589</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-105">
+            <name>建军大业 105 帽徽落地</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4589</start>
+            <end>4636</end>
+            <in>4589</in>
+            <out>4636</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-106">
+            <name>建军大业 106 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4636</start>
+            <end>4657</end>
+            <in>4636</in>
+            <out>4657</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-107">
+            <name>建军大业 107 新中国的希望</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4657</start>
+            <end>4691</end>
+            <in>4657</in>
+            <out>4691</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-108">
+            <name>建军大业 108 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4691</start>
+            <end>4730</end>
+            <in>4691</in>
+            <out>4730</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-109">
+            <name>建军大业 109 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4730</start>
+            <end>4770</end>
+            <in>4730</in>
+            <out>4770</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-110">
+            <name>建军大业 110 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4770</start>
+            <end>4809</end>
+            <in>4770</in>
+            <out>4809</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-111">
+            <name>建军大业 111 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4809</start>
+            <end>4848</end>
+            <in>4809</in>
+            <out>4848</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-112">
+            <name>建军大业 112 握手</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4848</start>
+            <end>4897</end>
+            <in>4848</in>
+            <out>4897</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-113">
+            <name>建军大业 113 活着回来</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4897</start>
+            <end>4960</end>
+            <in>4897</in>
+            <out>4960</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-114">
+            <name>建军大业 114 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4960</start>
+            <end>5006</end>
+            <in>4960</in>
+            <out>5006</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-115">
+            <name>建军大业 115 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5006</start>
+            <end>5050</end>
+            <in>5006</in>
+            <out>5050</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-116">
+            <name>建军大业 116 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5050</start>
+            <end>5086</end>
+            <in>5050</in>
+            <out>5086</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-117">
+            <name>建军大业 117 撤离</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5086</start>
+            <end>5125</end>
+            <in>5086</in>
+            <out>5125</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-118">
+            <name>建军大业 118 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5125</start>
+            <end>5164</end>
+            <in>5125</in>
+            <out>5164</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-119">
+            <name>建军大业 119 红领巾</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5164</start>
+            <end>5224</end>
+            <in>5164</in>
+            <out>5224</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-120">
+            <name>建军大业 120 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5224</start>
+            <end>5259</end>
+            <in>5224</in>
+            <out>5259</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-121">
+            <name>建军大业 121 敬礼</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5259</start>
+            <end>5294</end>
+            <in>5259</in>
+            <out>5294</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-122">
+            <name>建军大业 122 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5294</start>
+            <end>5322</end>
+            <in>5294</in>
+            <out>5322</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-123">
+            <name>建军大业 123 山岗</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5322</start>
+            <end>5362</end>
+            <in>5322</in>
+            <out>5362</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-124">
+            <name>建军大业 124 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5362</start>
+            <end>5391</end>
+            <in>5362</in>
+            <out>5391</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-125">
+            <name>建军大业 125 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5391</start>
+            <end>5411</end>
+            <in>5391</in>
+            <out>5411</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-126">
+            <name>建军大业 126 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5411</start>
+            <end>5441</end>
+            <in>5411</in>
+            <out>5441</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-127">
+            <name>建军大业 127 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5441</start>
+            <end>5471</end>
+            <in>5441</in>
+            <out>5471</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-128">
+            <name>建军大业 128 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5471</start>
+            <end>5500</end>
+            <in>5471</in>
+            <out>5500</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-129">
+            <name>建军大业 129 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5500</start>
+            <end>5540</end>
+            <in>5500</in>
+            <out>5540</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-130">
+            <name>建军大业 130 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5540</start>
+            <end>5579</end>
+            <in>5540</in>
+            <out>5579</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-131">
+            <name>建军大业 131 还礼</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5579</start>
+            <end>5618</end>
+            <in>5579</in>
+            <out>5618</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-132">
+            <name>建军大业 132 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5618</start>
+            <end>5651</end>
+            <in>5618</in>
+            <out>5651</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-133">
+            <name>建国大业 133 闻一多</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5651</start>
+            <end>5724</end>
+            <in>5651</in>
+            <out>5724</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-134">
+            <name>建国大业 134 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5724</start>
+            <end>5788</end>
+            <in>5724</in>
+            <out>5788</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-135">
+            <name>建国大业 135 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5788</start>
+            <end>5846</end>
+            <in>5788</in>
+            <out>5846</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-136">
+            <name>建国大业 136 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5846</start>
+            <end>5878</end>
+            <in>5846</in>
+            <out>5878</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-137">
+            <name>建国大业 137 听众</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5878</start>
+            <end>5894</end>
+            <in>5878</in>
+            <out>5894</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-138">
+            <name>建国大业 138 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5894</start>
+            <end>5914</end>
+            <in>5894</in>
+            <out>5914</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-139">
+            <name>建国大业 139 眼镜</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5914</start>
+            <end>5950</end>
+            <in>5914</in>
+            <out>5950</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-140">
+            <name>建国大业 140 开国大典</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5950</start>
+            <end>6068</end>
+            <in>5950</in>
+            <out>6068</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-141">
+            <name>建国大业 141 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6068</start>
+            <end>6098</end>
+            <in>6068</in>
+            <out>6098</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-142">
+            <name>觉醒年代 142 延年回望</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6098</start>
+            <end>6158</end>
+            <in>6098</in>
+            <out>6158</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-143">
+            <name>觉醒年代 143 乔年回望</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6158</start>
+            <end>6210</end>
+            <in>6158</in>
+            <out>6210</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-144">
+            <name>建国大业 144 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6210</start>
+            <end>6269</end>
+            <in>6210</in>
+            <out>6269</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-145">
+            <name>建国大业 145 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6269</start>
+            <end>6289</end>
+            <in>6269</in>
+            <out>6289</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-146">
+            <name>建国大业 146 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6289</start>
+            <end>6308</end>
+            <in>6289</in>
+            <out>6308</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-147">
+            <name>建国大业 147 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6308</start>
+            <end>6328</end>
+            <in>6308</in>
+            <out>6328</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-148">
+            <name>建国大业 148 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6328</start>
+            <end>6388</end>
+            <in>6328</in>
+            <out>6388</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-149">
+            <name>建国大业 149 </name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6388</start>
+            <end>6462</end>
+            <in>6388</in>
+            <out>6462</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-150">
+            <name>建国大业 150 国旗</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6462</start>
+            <end>6541</end>
+            <in>6462</in>
+            <out>6541</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-151">
+            <name>觉醒年代 151 笑着的延年</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6541</start>
+            <end>6604</end>
+            <in>6541</in>
+            <out>6604</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-152">
+            <name>觉醒年代 152 笑着的乔年</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6604</start>
+            <end>6684</end>
+            <in>6604</in>
+            <out>6684</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-153">
+            <name>觉醒年代 153 父亲</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6684</start>
+            <end>6749</end>
+            <in>6684</in>
+            <out>6749</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-154">
+            <name>觉醒年代 154 父亲低头</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6749</start>
+            <end>6846</end>
+            <in>6749</in>
+            <out>6846</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-155">
+            <name>觉醒年代 155 并肩</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6846</start>
+            <end>6980</end>
+            <in>6846</in>
+            <out>6980</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <clipitem id="clipitem-156">
+            <name>片尾致敬 156 致敬</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6980</start>
+            <end>7215</end>
+            <in>6980</in>
+            <out>7215</out>
+            <alphatype>none</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-1" />
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+        </track>
+        <track>
+          <clipitem id="clipitem-200">
+            <name>片名、年代与献词</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>7215</end>
+            <in>0</in>
+            <out>7215</out>
+            <alphatype>straight</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-2">
+              <name>片名与年代.mov</name>
+              <pathurl>file:///media/%E7%89%87%E5%90%8D%E4%B8%8E%E5%B9%B4%E4%BB%A3.mov</pathurl>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>7215</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+        </track>
+        <track>
+          <clipitem id="clipitem-201">
+            <name>对白字幕</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>7215</end>
+            <in>0</in>
+            <out>7215</out>
+            <alphatype>straight</alphatype>
+            <pixelaspectratio>square</pixelaspectratio>
+            <anamorphic>FALSE</anamorphic>
+            <file id="file-3">
+              <name>对白字幕.mov</name>
+              <pathurl>file:///media/%E5%AF%B9%E7%99%BD%E5%AD%97%E5%B9%95.mov</pathurl>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>7215</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+              </timecode>
+              <media>
+                <video>
+                  <samplecharacteristics>
+                    <rate>
+                      <timebase>25</timebase>
+                      <ntsc>FALSE</ntsc>
+                    </rate>
+                    <width>1920</width>
+                    <height>1080</height>
+                    <anamorphic>FALSE</anamorphic>
+                    <pixelaspectratio>square</pixelaspectratio>
+                    <fielddominance>none</fielddominance>
+                  </samplecharacteristics>
+                </video>
+              </media>
+            </file>
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+        </track>
+      </video>
+      <audio>
+        <numOutputChannels>2</numOutputChannels>
+        <format>
+          <samplecharacteristics>
+            <depth>24</depth>
+            <samplerate>44100</samplerate>
+          </samplecharacteristics>
+        </format>
+        <track>
+          <clipitem id="clipitem-300">
+            <name>爸 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>16</start>
+            <end>86</end>
+            <in>16</in>
+            <out>86</out>
+            <file id="file-4">
+              <name>人声.wav</name>
+              <pathurl>file:///media/%E4%BA%BA%E5%A3%B0.wav</pathurl>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>7215</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+              </timecode>
+              <media>
+                <audio>
+                  <samplecharacteristics>
+                    <depth>24</depth>
+                    <samplerate>44100</samplerate>
+                  </samplecharacteristics>
+                  <channelcount>1</channelcount>
+                </audio>
+              </media>
+            </file>
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-301">
+            <name>我想成为一个能报效国家 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>88</start>
+            <end>279</end>
+            <in>88</in>
+            <out>279</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-302">
+            <name>我们不是打赢了吗 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>436</start>
+            <end>593</end>
+            <in>436</in>
+            <out>593</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-303">
+            <name>同学们 · 建党伟业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>601</start>
+            <end>740</end>
+            <in>601</in>
+            <out>740</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-304">
+            <name>同胞们 · 建党伟业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>759</start>
+            <end>841</end>
+            <in>759</in>
+            <out>841</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-305">
+            <name>国家有难 · 建党伟业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>860</start>
+            <end>968</end>
+            <in>860</in>
+            <out>968</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-306">
+            <name>我问你们 · 建党伟业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>976</start>
+            <end>1166</end>
+            <in>976</in>
+            <out>1166</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-307">
+            <name>誓死力争！ · 建党伟业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1172</start>
+            <end>1286</end>
+            <in>1172</in>
+            <out>1286</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-308">
+            <name>你为什么要建这个政党 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1310</start>
+            <end>1831</end>
+            <in>1310</in>
+            <out>1831</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-309">
+            <name>我愿意 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1841</start>
+            <end>1946</end>
+            <in>1841</in>
+            <out>1946</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-310">
+            <name>李大钊同志 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>1959</start>
+            <end>2166</end>
+            <in>1959</in>
+            <out>2166</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-311">
+            <name>三枪为记 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2204</start>
+            <end>2280</end>
+            <in>2204</in>
+            <out>2280</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-312">
+            <name>弟兄们 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2389</start>
+            <end>2486</end>
+            <in>2389</in>
+            <out>2486</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-313">
+            <name>出发！ · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2525</start>
+            <end>2548</end>
+            <in>2525</in>
+            <out>2548</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-314">
+            <name>杀！ · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2556</start>
+            <end>2622</end>
+            <in>2556</in>
+            <out>2622</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-315">
+            <name>如果说我们现在经历的是一场失败 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2730</start>
+            <end>2915</end>
+            <in>2730</in>
+            <out>2915</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-316">
+            <name>南瓜子 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>2950</start>
+            <end>3102</end>
+            <in>2950</in>
+            <out>3102</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-317">
+            <name>是糊了 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3106</start>
+            <end>3223</end>
+            <in>3106</in>
+            <out>3223</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-318">
+            <name>这些够你们吃到法国的了 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3238</start>
+            <end>3330</end>
+            <in>3238</in>
+            <out>3330</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-319">
+            <name>因此我决定留下两百人断后 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>3890</start>
+            <end>4066</end>
+            <in>3890</in>
+            <out>4066</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-320">
+            <name>父子同军的 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4073</start>
+            <end>4243</end>
+            <in>4073</in>
+            <out>4243</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-321">
+            <name>十一军二十五师七十三团 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4269</start>
+            <end>4412</end>
+            <in>4269</in>
+            <out>4412</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-322">
+            <name>报告！ · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4420</start>
+            <end>4603</end>
+            <in>4420</in>
+            <out>4603</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-323">
+            <name>你们要留下性命 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4658</start>
+            <end>4830</end>
+            <in>4658</in>
+            <out>4830</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-324">
+            <name>当勇士 · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>4897</start>
+            <end>5060</end>
+            <in>4897</in>
+            <out>5060</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-325">
+            <name>敬礼！ · 建军大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5260</start>
+            <end>5315</end>
+            <in>5260</in>
+            <out>5315</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-326">
+            <name>正义 · 建国大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5652</start>
+            <end>5899</end>
+            <in>5652</in>
+            <out>5899</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-327">
+            <name>中华人民共和国 · 建国大业</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>5944</start>
+            <end>6302</end>
+            <in>5944</in>
+            <out>6302</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-328">
+            <name>爸 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6629</start>
+            <end>6700</end>
+            <in>6629</in>
+            <out>6700</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <clipitem id="clipitem-329">
+            <name>走吧 · 觉醒年代</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>6752</start>
+            <end>6784</end>
+            <in>6752</in>
+            <out>6784</out>
+            <file id="file-4" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+          <outputchannelindex>1</outputchannelindex>
+        </track>
+        <track>
+          <clipitem id="clipitem-400">
+            <name>cocoon [2020Mix] L</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>7215</end>
+            <in>0</in>
+            <out>7215</out>
+            <file id="file-5">
+              <name>配乐.wav</name>
+              <pathurl>file:///media/%E9%85%8D%E4%B9%90.wav</pathurl>
+              <rate>
+                <timebase>25</timebase>
+                <ntsc>FALSE</ntsc>
+              </rate>
+              <duration>7215</duration>
+              <timecode>
+                <rate>
+                  <timebase>25</timebase>
+                  <ntsc>FALSE</ntsc>
+                </rate>
+                <string>00:00:00:00</string>
+                <frame>0</frame>
+                <displayformat>NDF</displayformat>
+              </timecode>
+              <media>
+                <audio>
+                  <samplecharacteristics>
+                    <depth>24</depth>
+                    <samplerate>44100</samplerate>
+                  </samplecharacteristics>
+                  <channelcount>2</channelcount>
+                </audio>
+              </media>
+            </file>
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>1</trackindex>
+            </sourcetrack>
+            <link>
+              <linkclipref>clipitem-400</linkclipref>
+              <mediatype>audio</mediatype>
+              <trackindex>2</trackindex>
+              <clipindex>1</clipindex>
+              <groupindex>1</groupindex>
+            </link>
+            <link>
+              <linkclipref>clipitem-401</linkclipref>
+              <mediatype>audio</mediatype>
+              <trackindex>3</trackindex>
+              <clipindex>1</clipindex>
+              <groupindex>1</groupindex>
+            </link>
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+          <outputchannelindex>1</outputchannelindex>
+        </track>
+        <track>
+          <clipitem id="clipitem-401">
+            <name>cocoon [2020Mix] R</name>
+            <enabled>TRUE</enabled>
+            <duration>7215</duration>
+            <rate>
+              <timebase>25</timebase>
+              <ntsc>FALSE</ntsc>
+            </rate>
+            <start>0</start>
+            <end>7215</end>
+            <in>0</in>
+            <out>7215</out>
+            <file id="file-5" />
+            <sourcetrack>
+              <mediatype>audio</mediatype>
+              <trackindex>2</trackindex>
+            </sourcetrack>
+            <link>
+              <linkclipref>clipitem-400</linkclipref>
+              <mediatype>audio</mediatype>
+              <trackindex>2</trackindex>
+              <clipindex>1</clipindex>
+              <groupindex>1</groupindex>
+            </link>
+            <link>
+              <linkclipref>clipitem-401</linkclipref>
+              <mediatype>audio</mediatype>
+              <trackindex>3</trackindex>
+              <clipindex>1</clipindex>
+              <groupindex>1</groupindex>
+            </link>
+          </clipitem>
+          <enabled>TRUE</enabled>
+          <locked>FALSE</locked>
+          <outputchannelindex>2</outputchannelindex>
+        </track>
+      </audio>
+    </media>
+    <marker>
+      <name>告别</name>
+      <in>0</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>五四</name>
+      <in>408</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>为了他们</name>
+      <in>1310</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>噩耗</name>
+      <in>1966</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>南昌</name>
+      <in>2283</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>南瓜子</name>
+      <in>2934</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>三河坝</name>
+      <in>3876</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>帽徽</name>
+      <in>4589</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>敬礼</name>
+      <in>5260</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>最后一次讲演</name>
+      <in>5651</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>开国大典</name>
+      <in>5950</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>回望</name>
+      <in>6541</in>
+      <out>-1</out>
+    </marker>
+    <marker>
+      <name>致敬</name>
+      <in>6980</in>
+      <out>-1</out>
+    </marker>
+  </sequence>
+</xmeml>

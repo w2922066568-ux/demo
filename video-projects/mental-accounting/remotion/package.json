@@ -1,0 +1,9 @@
+{
+  "name": "mental-accounting-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"studio": "remotion studio src/index.jsx --no-open", "preview:html": "node build-preview.mjs"},
+  "dependencies": {"react": "19.2.0", "react-dom": "19.2.0", "remotion": "4.0.548", "@remotion/player": "4.0.548"},
+  "devDependencies": {"@remotion/cli": "4.0.548", "esbuild": "0.27.3"}
+}

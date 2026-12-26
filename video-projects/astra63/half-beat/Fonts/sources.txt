@@ -1,0 +1,7 @@
+NotoSerifSC.ttf    https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf
+CormorantGaramond.ttf    https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf
+CormorantGaramond-Italic.ttf    https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf
+Manrope.ttf    https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf
+NotoSerifSC-OFL.txt    https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/OFL.txt
+CormorantGaramond-OFL.txt    https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt
+Manrope-OFL.txt    https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt

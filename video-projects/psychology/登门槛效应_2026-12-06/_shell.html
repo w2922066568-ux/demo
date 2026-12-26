@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>登门槛效应 · THE FOOT-IN-THE-DOOR EFFECT（60秒 132BPM 卡点大片）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07060A;
+    --ivory: #FAF8F2;
+    --muted: rgba(226, 232, 246, 0.58);
+    --ice: #3A86FF;
+    --amber: #FF6B35;
+    --peak: #FF006E;
+    --mint: #FFE14D;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", "SimSun", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Noto Sans SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body {
+    background: #020103;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh; overflow: hidden;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative; width: 1080px; height: 1920px; flex-shrink: 0;
+    background: var(--bg); overflow: hidden;
+    transform-origin: center center; color: var(--ivory);
+  }
+
+  #heroCanvas { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 1; }
+
+  .film-grain {
+    position: absolute; inset: 0; z-index: 44; opacity: 0.048; pointer-events: none; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vignette {
+    position: absolute; inset: 0; z-index: 40; pointer-events: none;
+    background: radial-gradient(circle at 50% 42%, transparent 42%, rgba(2, 3, 9, 0.84) 100%);
+  }
+
+  .progress-line { position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: rgba(255, 255, 255, 0.08); z-index: 50; }
+  .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #3A86FF, #FF6B35, #FF006E, #FFE14D); box-shadow: 0 0 18px rgba(255, 107, 53, 0.65); }
+
+  .hud {
+    position: absolute; left: 72px; right: 72px; top: 66px; z-index: 35;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    font-family: var(--mono); font-size: 20px; letter-spacing: 0.16em;
+    color: rgba(232, 238, 252, 0.46); pointer-events: none;
+  }
+  .hud-l { justify-self: start; }
+  .hud-c { justify-self: center; color: rgba(232, 238, 252, 0.72); letter-spacing: 0.10em; }
+  .hud-r { justify-self: end; display: inline-flex; align-items: center; gap: 14px; }
+  .beat-rack { display: inline-flex; gap: 8px; }
+  .beat-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.20); transition: background 0.05s ease, box-shadow 0.05s ease, transform 0.05s ease; }
+  .beat-dot.on { background: var(--amber); box-shadow: 0 0 14px rgba(255, 107, 53, 0.9); transform: scale(1.35); }
+  .beat-dot.on.down { background: var(--ice); box-shadow: 0 0 16px rgba(58, 134, 255, 0.95); }
+
+  /* ============ 文案层 ============ */
+  .text-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+  .copy-block { position: absolute; left: 78px; right: 78px; opacity: 0; text-align: center; }
+  .top-zone { top: 158px; }
+  .bottom-zone { top: 1040px; right: 126px; }
+  .center-zone { top: 43%; transform: translateY(-50%); }
+
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 22px; border-radius: 999px;
+    border: 1px solid rgba(255, 107, 53, 0.48);
+    background: rgba(255, 107, 53, 0.10);
+    backdrop-filter: blur(12px);
+    font-family: var(--mono); font-size: 21px; letter-spacing: 0.24em;
+    color: var(--amber); margin-bottom: 22px; font-weight: 700;
+  }
+  .kicker.peak { border-color: rgba(255, 0, 110, 0.52); background: rgba(255, 0, 110, 0.11); color: #FF6FB0; }
+  .kicker.mint { border-color: rgba(255, 225, 77, 0.48); background: rgba(255, 225, 77, 0.10); color: var(--mint); }
+  .kicker.ice  { border-color: rgba(58, 134, 255, 0.48); background: rgba(58, 134, 255, 0.10); color: #7FB0FF; }
+
+  .mask-line { display: block; overflow: hidden; padding: 6px 0; }
+  .mask-inner { display: inline-block; will-change: transform, opacity; }
+
+  .title {
+    font-family: var(--sans); font-size: 64px; font-weight: 600;
+    line-height: 1.38; letter-spacing: -0.01em;
+    color: rgba(250, 248, 242, 0.80);
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+  }
+  .title-serif { font-family: var(--serif); font-weight: 400; letter-spacing: 0.05em; }
+
+  .hl-mark {
+    position: relative; display: inline-block;
+    padding: 2px 22px 6px; margin: 0 6px;
+    font-size: 80px; font-weight: 900; color: #FFFFFF;
+    border-radius: 18px; vertical-align: -4px; z-index: 1;
+  }
+  .hl-mark::before {
+    content: ""; position: absolute; inset: 4px 0 2px;
+    border-radius: 16px; z-index: -1;
+    transform-origin: left center; transform: scaleX(var(--sweep, 0));
+  }
+  .hl-amber::before { background: linear-gradient(110deg, #FF8A4C, #E8451A); box-shadow: 0 10px 36px rgba(255, 107, 53, 0.55); }
+  .hl-peak::before  { background: linear-gradient(110deg, #FF3D8F, #B8004F); box-shadow: 0 10px 36px rgba(255, 0, 110, 0.55); }
+  .hl-mint::before  { background: linear-gradient(110deg, #FFE14D, #F5B700); box-shadow: 0 10px 38px rgba(255, 225, 77, 0.50); }
+  .hl-ice::before   { background: linear-gradient(110deg, #5C9DFF, #1E5BE0); box-shadow: 0 10px 38px rgba(58, 134, 255, 0.55); }
+  .hl-amber, .hl-mint, .hl-ice { color: #07060A; text-shadow: none; }
+
+  .ul-key { position: relative; display: inline-block; font-weight: 800; color: #FFFFFF; padding-bottom: 4px; }
+  .ul-key::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 6px; border-radius: 6px;
+    background: linear-gradient(90deg, #FF6B35, #FF006E);
+    box-shadow: 0 0 18px rgba(255, 107, 53, 0.7);
+    transform-origin: left center; transform: scaleX(var(--ul, 0));
+  }
+
+  .amber-grad { background: linear-gradient(110deg, #FFD9C2 0%, #FF6B35 55%, #E8451A 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+  .ice-grad   { background: linear-gradient(110deg, #D6E6FF 0%, #3A86FF 55%, #1E5BE0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+  .peak-grad  { background: linear-gradient(110deg, #FFB8D9 0%, #FF006E 55%, #B8004F 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+  .mint-grad  { background: linear-gradient(110deg, #FFF8C8 0%, #FFE14D 55%, #F5B700 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+
+  /* ============ Act 1 · 电影场记板抬头 ============ */
+  .slate {
+    display: flex; align-items: stretch; gap: 22px; text-align: left;
+    border: 2px solid rgba(255, 107, 53, 0.50);
+    background: rgba(16, 10, 10, 0.80);
+    backdrop-filter: blur(18px);
+    padding: 22px 28px 24px 24px;
+  }
+  .slate-stripes {
+    flex: 0 0 26px;
+    background: repeating-linear-gradient(135deg, #FF6B35 0 14px, #07060A 14px 28px);
+    border-radius: 4px;
+  }
+  .slate-body { flex: 1; }
+  .slate-body .kicker { margin-bottom: 18px; }
+  .slate-body .title { font-size: 60px; }
+
+  /* ============ 判断句横幅 ============ */
+  .focus-banner {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 30px 46px; border-radius: 32px;
+    background: rgba(18, 10, 12, 0.86);
+    border: 2px solid rgba(255, 107, 53, 0.58);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 72px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 107, 53, 0.16);
+  }
+  .focus-banner.ice { border-color: rgba(58, 134, 255, 0.62); box-shadow: 0 24px 72px rgba(0,0,0,.6), 0 0 44px rgba(58,134,255,.20); }
+  .fb-mega { font-size: 54px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.26; color: #FFFFFF; }
+  .fb-sub { font-size: 30px; font-weight: 400; color: rgba(232, 238, 252, 0.82); line-height: 1.45; }
+  .fb-chain { font-family: var(--mono); font-size: 25px; font-weight: 700; color: rgba(232, 238, 252, 0.88); letter-spacing: 0.02em; white-space: nowrap; }
+  .fb-chain i { font-style: normal; color: var(--amber); margin: 0 8px; }
+  .fb-chain b { color: var(--mint); font-weight: 800; }
+
+  /* ============ Act 2 · 双栏对照实验卡 ============ */
+  .trial-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; }
+  .trial-card {
+    position: relative; padding: 26px 26px 24px; border-radius: 24px;
+    background: rgba(12, 11, 20, 0.88);
+    border: 1.8px solid rgba(58, 134, 255, 0.50);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    opacity: 0; transform: translateY(26px) scale(0.94);
+  }
+  .trial-card.long { border-color: rgba(255, 107, 53, 0.62); }
+  .tc-tag {
+    display: inline-block; padding: 4px 14px; border-radius: 10px;
+    background: rgba(58, 134, 255, 0.18); color: #7FB0FF;
+    font-family: var(--mono); font-size: 23px; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 14px;
+  }
+  .trial-card.long .tc-tag { background: rgba(255, 107, 53, 0.18); color: var(--amber); }
+  .tc-big { font-size: 38px; font-weight: 900; line-height: 1.24; color: #FFFFFF; margin-bottom: 12px; }
+  .tc-desc { font-size: 26px; font-weight: 500; line-height: 1.42; color: rgba(242, 244, 252, 0.86); }
+  .tc-desc b { color: #7FB0FF; font-weight: 800; }
+  .trial-card.long .tc-desc b { color: var(--amber); }
+
+  /* ============ Act 2 · 76% vs 17% 巨字反转卡 ============ */
+  .stat-hero {
+    display: flex; align-items: center; justify-content: center; gap: 30px;
+    padding: 26px 42px; border-radius: 34px;
+    background: rgba(20, 10, 14, 0.88);
+    border: 2px solid rgba(255, 107, 53, 0.62);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 70px rgba(255, 107, 53, 0.22);
+  }
+  .sh-col { display: flex; flex-direction: column; align-items: center; }
+  .sh-num { font-family: var(--mono); font-size: 104px; font-weight: 900; line-height: 1; color: var(--amber); text-shadow: 0 0 36px rgba(255, 107, 53, 0.55); }
+  .sh-num.dim { color: rgba(232, 238, 252, 0.42); text-shadow: none; font-size: 84px; }
+  .sh-lab { font-size: 24px; font-weight: 700; color: rgba(232, 238, 252, 0.78); margin-top: 6px; letter-spacing: 0.04em; }
+  .sh-vs { font-family: var(--mono); font-size: 34px; font-weight: 800; color: rgba(255, 255, 255, 0.34); }
+
+  /* ============ Act 3 · 粗野主义数据碑 ============ */
+  .mono-stele {
+    display: grid; grid-template-columns: auto 1fr; align-items: stretch;
+    border: 2px solid rgba(255, 225, 77, 0.62);
+    background: rgba(14, 12, 10, 0.90);
+    backdrop-filter: blur(20px);
+    text-align: left;
+  }
+  .ms-left { padding: 24px 30px; background: var(--mint); color: #0A0804; display: flex; flex-direction: column; justify-content: center; }
+  .ms-num { font-family: var(--mono); font-size: 66px; font-weight: 900; line-height: 1; }
+  .ms-lab { font-size: 23px; font-weight: 800; letter-spacing: 0.06em; margin-top: 6px; }
+  .ms-right { padding: 22px 28px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .ms-h { font-size: 34px; font-weight: 800; color: #FFFFFF; line-height: 1.3; }
+  .ms-p { font-size: 26px; color: rgba(232, 238, 252, 0.80); line-height: 1.4; }
+  .ms-p b { color: var(--mint); font-weight: 800; }
+
+  /* ============ Act 4 · 4 条错位弹幕条 ============ */
+  .trap-stack { display: flex; flex-direction: column; gap: 14px; }
+  .trap-strip {
+    position: relative; display: flex; align-items: center; gap: 20px;
+    padding: 16px 26px 16px 22px;
+    background: rgba(20, 8, 14, 0.90);
+    border-left: 8px solid var(--peak);
+    border-top: 1.5px solid rgba(255, 0, 110, 0.34);
+    border-right: 1.5px solid rgba(255, 0, 110, 0.34);
+    border-bottom: 1.5px solid rgba(255, 0, 110, 0.34);
+    backdrop-filter: blur(16px);
+    text-align: left; opacity: 0;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+  }
+  .trap-strip:nth-child(odd)  { transform: translateX(-120px) rotate(-1.2deg); }
+  .trap-strip:nth-child(even) { transform: translateX(120px) rotate(1.2deg); border-left-color: var(--amber); border-top-color: rgba(255,107,53,.34); border-right-color: rgba(255,107,53,.34); border-bottom-color: rgba(255,107,53,.34); }
+  .ts-idx { font-family: var(--mono); font-size: 42px; font-weight: 900; line-height: 1; color: var(--peak); min-width: 60px; }
+  .trap-strip:nth-child(even) .ts-idx { color: var(--amber); }
+  .ts-body { flex: 1; display: flex; align-items: baseline; gap: 16px; flex-wrap: nowrap; }
+  .ts-h { font-size: 32px; font-weight: 800; color: #FFFFFF; line-height: 1.3; white-space: nowrap; }
+  .ts-p { font-size: 26px; font-weight: 400; color: rgba(232, 238, 252, 0.78); line-height: 1.3; white-space: nowrap; }
+  .ts-p b { color: var(--peak); font-weight: 800; }
+  .trap-strip:nth-child(even) .ts-p b { color: var(--amber); }
+
+  /* ============ Act 5 · 法则 1：非对称镂空巨字编号架构卡 ============ */
+  .rule-arch {
+    position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 26px;
+    padding: 26px 34px 26px 20px; border-radius: 6px 30px 30px 6px;
+    background: rgba(16, 14, 8, 0.90);
+    border: 2px solid rgba(255, 225, 77, 0.60);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 22px 64px rgba(0, 0, 0, 0.6), 0 0 44px rgba(255, 225, 77, 0.18);
+    text-align: left;
+  }
+  .ra-num { font-family: var(--mono); font-size: 150px; font-weight: 900; line-height: 0.86; color: transparent; -webkit-text-stroke: 3px var(--mint); letter-spacing: -0.04em; }
+  .ra-body { display: flex; flex-direction: column; gap: 8px; }
+  .ra-tag { align-self: flex-start; padding: 4px 14px; border-radius: 999px; background: var(--mint); color: #0A0804; font-family: var(--mono); font-size: 21px; font-weight: 800; letter-spacing: 0.14em; }
+  .ra-h { font-size: 48px; font-weight: 900; color: #FFFFFF; line-height: 1.2; }
+  .ra-p { font-size: 28px; font-weight: 400; color: rgba(232, 238, 252, 0.82); line-height: 1.42; }
+  .ra-p b { color: var(--mint); font-weight: 800; }
+
+  /* ============ Act 5 · 法则 2：全幅高对比反色黑字高定海报条 ============ */
+  .poster-strip {
+    position: relative; padding: 30px 40px 32px;
+    background: linear-gradient(100deg, #FFF0A0 0%, #FFE14D 55%, #F5B700 100%);
+    color: #07060A; text-align: left;
+    box-shadow: 0 26px 80px rgba(255, 225, 77, 0.36);
+    overflow: hidden;
+  }
+  .poster-strip::after {
+    content: "02"; position: absolute; right: 22px; bottom: -18px;
+    font-family: var(--mono); font-size: 200px; font-weight: 900; line-height: 1;
+    color: rgba(7, 6, 10, 0.12); letter-spacing: -0.05em; pointer-events: none;
+  }
+  .ps-tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #07060A; color: #FFE14D; font-family: var(--mono); font-size: 21px; font-weight: 800; letter-spacing: 0.14em; margin-bottom: 12px; }
+  .ps-h { font-size: 50px; font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+  .ps-p { margin-top: 8px; font-size: 29px; font-weight: 600; color: rgba(7, 6, 10, 0.82); line-height: 1.4; }
+
+  /* ============ Act 6 · 画廊级终章 ============ */
+  .hairline { width: 190px; height: 3px; background: linear-gradient(90deg, transparent, #FF6B35, #3A86FF, transparent); margin: 42px auto; }
+  .finale-badge { font-family: var(--mono); font-size: 24px; letter-spacing: 0.32em; color: rgba(250, 248, 242, 0.86); }
+
+  /* ============ 启动幕布 ============ */
+  #startOverlay {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 32% 34%, rgba(255, 107, 53, 0.16), transparent 46%),
+      radial-gradient(circle at 70% 66%, rgba(58, 134, 255, 0.18), transparent 48%),
+      #07060A;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px;
+    z-index: 200; cursor: pointer;
+  }
+  .ov-tag { font-family: var(--mono); font-size: 13px; letter-spacing: 0.34em; color: var(--amber); }
+  .ov-title { font-family: var(--serif); font-size: 46px; font-weight: 400; letter-spacing: 0.14em; color: #FFFFFF; }
+  .ov-sub { font-size: 14px; color: rgba(232, 238, 252, 0.65); letter-spacing: 0.06em; text-align: center; line-height: 1.7; }
+  .start-btn {
+    margin-top: 12px; padding: 16px 52px; border-radius: 999px;
+    border: 1.5px solid rgba(255, 107, 53, 0.7);
+    background: linear-gradient(120deg, rgba(255, 107, 53, 0.22), rgba(255, 0, 110, 0.22), rgba(58, 134, 255, 0.22));
+    color: #FFFFFF; font-size: 16px; font-weight: 700; letter-spacing: 0.14em; cursor: pointer;
+    box-shadow: 0 14px 48px rgba(255, 107, 53, 0.28);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .start-btn:hover { transform: scale(1.05); box-shadow: 0 18px 58px rgba(58, 134, 255, 0.42); }
+
+  .controls { position: fixed; right: 18px; bottom: 18px; z-index: 210; display: flex; gap: 8px; }
+  .ctrl-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(10, 12, 22, 0.82); color: #FFFFFF; font-size: 13px; cursor: pointer; backdrop-filter: blur(10px); }
+  .ctrl-btn:hover { border-color: rgba(255, 107, 53, 0.7); }
+
+  #safeGuide { position: absolute; inset: 0; z-index: 60; pointer-events: none; display: none; }
+  #safeGuide .sg-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 470px; background: repeating-linear-gradient(45deg, rgba(255, 0, 110, 0.20), rgba(255, 0, 110, 0.20) 14px, transparent 14px, transparent 28px); border-top: 2px dashed rgba(255, 0, 110, 0.85); }
+  #safeGuide .sg-right { position: absolute; top: 0; right: 0; bottom: 0; width: 135px; background: repeating-linear-gradient(45deg, rgba(58, 134, 255, 0.18), rgba(58, 134, 255, 0.18) 14px, transparent 14px, transparent 28px); border-left: 2px dashed rgba(58, 134, 255, 0.85); }
+  #safeGuide .sg-label { position: absolute; font-family: var(--mono); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <div class="ov-tag">PSYCHOLOGY CINEMA · 132 BPM · TYPEWRITER × FUNK CLAV</div>
+    <div class="ov-title">登 门 槛 效 应</div>
+    <div class="ov-sub">THE FOOT-IN-THE-DOOR EFFECT · 60 秒 132 BPM 卡点大片<br>上升台阶 · 逐渐推开的门 · 机械铅字敲击 · Clavinet 切分 · Moog 贝斯 · 换行铃留白（全片重点词精准踩拍扫光）</div>
+    <button class="start-btn">▶ 推开第一级台阶</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="safeBtn">📱 安全区预览：关</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="ctrl-btn" id="replayBtn">↺ 重播</button>
+    <button class="ctrl-btn" id="muteBtn">🔊 音乐：开</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="heroCanvas" width="1080" height="1920"></canvas>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="hud">
+      <span class="hud-l">FOOT-IN-THE-DOOR</span>
+      <span class="hud-c" id="tc">00:00.0 / 01:00.0</span>
+      <span class="hud-r">
+        <span>132 BPM</span>
+        <span class="beat-rack">
+          <span class="beat-dot" id="bd0"></span>
+          <span class="beat-dot" id="bd1"></span>
+          <span class="beat-dot" id="bd2"></span>
+          <span class="beat-dot" id="bd3"></span>
+        </span>
+      </span>
+    </div>
+
+    <div class="text-layer">
+
+      <!-- ============ ACT 1 · Bars 0-4 (0 - 9.09s) 钩子 ============ -->
+      <div class="copy-block top-zone" id="c1">
+        <div class="slate">
+          <div class="slate-stripes"></div>
+          <div class="slate-body">
+            <div class="kicker">01 // THE FOOT IN THE DOOR</div>
+            <div class="title">
+              <span class="mask-line"><span class="mask-inner c1-m">一个没人会拒绝的 <span class="hl-mark hl-amber" id="hl1">小请求</span></span></span>
+              <span class="mask-line"><span class="mask-inner c1-m">正替你推开一扇你不想开的门</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c1b">
+        <div class="focus-banner">
+          <div class="fb-mega">先让你说一次<span class="amber-grad">「好」</span></div>
+          <div class="fb-sub">你就很难再说第二次「不」</div>
+        </div>
+      </div>
+
+      <!-- ============ ACT 2 · Bars 5-10 (9.09 - 20.00s) 1966 实验 ============ -->
+      <div class="copy-block top-zone" id="c2">
+        <div class="kicker">02 // FREEDMAN &amp; FRASER · 1966</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c2-m">经典的 <span class="hl-mark hl-amber" id="hl2">登门槛实验</span></span></span>
+          <span class="mask-line"><span class="mask-inner c2-m">先答一个 3 分钟的问卷</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b1">
+        <div class="trial-wrap">
+          <div class="trial-card" id="trialA">
+            <div class="tc-tag">对照组 · 直接请求</div>
+            <div class="tc-big">上来就要大的</div>
+            <div class="tc-desc">请她在门口竖一块 <b>6 英尺</b>的「小心驾驶」大牌子</div>
+          </div>
+          <div class="trial-card long" id="trialB">
+            <div class="tc-tag">实验组 · 先小后大</div>
+            <div class="tc-big">先答应一个小的</div>
+            <div class="tc-desc">先答 <b>3 分钟</b>问卷，3 天后再提同一块牌子</div>
+          </div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c2b2">
+        <div class="stat-hero">
+          <div class="sh-col">
+            <div class="sh-num" id="stat76">0%</div>
+            <div class="sh-lab">先小后大</div>
+          </div>
+          <div class="sh-vs">VS</div>
+          <div class="sh-col">
+            <div class="sh-num dim">17%</div>
+            <div class="sh-lab">直接请求</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ ACT 3 · Bars 11-16 (20.00 - 30.91s) 原理 ============ -->
+      <div class="copy-block top-zone" id="c3">
+        <div class="kicker ice">03 // COMMITMENT &amp; CONSISTENCY</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c3-m">心理学叫它 <span class="hl-mark hl-ice" id="hl3">登门槛效应</span></span></span>
+          <span class="mask-line"><span class="mask-inner c3-m">先得寸，再进尺</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b1">
+        <div class="focus-banner ice">
+          <div class="fb-mega">不是被说服，是<span class="ice-grad">被自己说服</span>的</div>
+          <div class="fb-chain">YES 1<i>→</i>我是乐于助人的人<i>→</i><b>YES 2</b><i>→</i><b>YES 3</b></div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c3b2">
+        <div class="mono-stele">
+          <div class="ms-left">
+            <div class="ms-num">YES</div>
+            <div class="ms-lab">一旦开口答应</div>
+          </div>
+          <div class="ms-right">
+            <div class="ms-h">大脑会自动维护<span class="mint-grad">「我是个好人」</span></div>
+            <div class="ms-p">为了不承认自己前后矛盾，只能 <b>继续答应</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ ACT 4 · Bars 17-22 (30.91 - 41.82s) 4 个小台阶 ============ -->
+      <div class="copy-block top-zone" id="c4">
+        <div class="kicker peak">04 // 4 SMALL STEPS THAT COST YOU</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c4-m">这 4 个 <span class="hl-mark hl-peak" id="hl4">小台阶</span></span></span>
+          <span class="mask-line"><span class="mask-inner c4-m">每天都在悄悄把你推下去</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c4b">
+        <div class="trap-stack">
+          <div class="trap-strip" id="tr1">
+            <div class="ts-idx">01</div>
+            <div class="ts-body">
+              <span class="ts-h">免费试用 7 天</span>
+              <span class="ts-p">到期 <b>自动续费</b></span>
+            </div>
+          </div>
+          <div class="trap-strip" id="tr2">
+            <div class="ts-idx">02</div>
+            <div class="ts-body">
+              <span class="ts-h">9.9 包邮凑单</span>
+              <span class="ts-p">购物车 <b>多出 200</b></span>
+            </div>
+          </div>
+          <div class="trap-strip" id="tr3">
+            <div class="ts-idx">03</div>
+            <div class="ts-body">
+              <span class="ts-h">「帮我个小忙」</span>
+              <span class="ts-p">慢慢变成 <b>你的活</b></span>
+            </div>
+          </div>
+          <div class="trap-strip" id="tr4">
+            <div class="ts-idx">04</div>
+            <div class="ts-body">
+              <span class="ts-h">试吃一口</span>
+              <span class="ts-p">最后 <b>买下整箱</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ ACT 5 · Bars 23-28 (41.82 - 52.73s) 破局 ============ -->
+      <div class="copy-block top-zone" id="c5">
+        <div class="kicker mint">05 // STOP AT STEP THREE</div>
+        <div class="title">
+          <span class="mask-line"><span class="mask-inner c5-m">别急着 <span class="hl-mark hl-mint" id="hl5">答应第一步</span></span></span>
+          <span class="mask-line"><span class="mask-inner c5-m">记住这两条铁律</span></span>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b1">
+        <div class="rule-arch">
+          <div class="ra-num">01</div>
+          <div class="ra-body">
+            <span class="ra-tag">RULE 01 · 先问一句</span>
+            <div class="ra-h">这一步，我真的想给吗？</div>
+            <div class="ra-p">如果答案含糊，就先 <b>不回答</b>，给自己一天</div>
+          </div>
+        </div>
+      </div>
+      <div class="copy-block bottom-zone" id="c5b2">
+        <div class="poster-strip">
+          <span class="ps-tag">RULE 02 · 允许自己变卦</span>
+          <div class="ps-h">之前说过「好」</div>
+          <div class="ps-p">不代表现在不能说「不」</div>
+        </div>
+      </div>
+
+      <!-- ============ ACT 6 · Bars 29-32 (52.73 - 60.00s) 终章 ============ -->
+      <div class="copy-block center-zone" id="c6">
+        <div class="title title-serif" style="font-size: 72px; line-height: 1.5; color: #FAF8F2;">
+          <span class="mask-line"><span class="mask-inner c6-m">门槛是自己迈进去的</span></span>
+          <span class="mask-line"><span class="mask-inner c6-m">也只有自己 <span class="hl-mark hl-amber" id="hl6">能退出来</span></span></span>
+        </div>
+        <div class="hairline" id="c6line"></div>
+        <div class="finale-badge" id="c6badge">THE FOOT-IN-THE-DOOR EFFECT · 登门槛效应</div>
+      </div>
+
+    </div>
+
+    <div id="safeGuide">
+      <div class="sg-bottom"></div>
+      <div class="sg-right"></div>
+      <div class="sg-label" style="left: 30px; bottom: 420px; color: #FF006E;">抖音 / 小红书 底部遮挡区 470px</div>
+      <div class="sg-label" style="right: 150px; top: 300px; color: #3A86FF;">右侧图标栏 135px</div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+  </div>
+
+<!--__GSAP__-->
+<!--__MAIN__-->
+</body>
+</html>
