@@ -1,0 +1,6 @@
+node_modules/
+dist/
+deliverables/
+.build-cache/
+*.blend1
+.env

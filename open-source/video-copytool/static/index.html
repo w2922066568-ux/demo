@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>听稿 · 本地视频文案工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="听稿首页">
+      <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">听稿<span>本地视频文案工作台</span></span>
+    </a>
+    <div class="header-right"><span class="local-badge"><span class="lock-icon" aria-hidden="true"></span>在你的电脑上处理</span><span class="health-status" id="health-status" role="status"><span class="status-dot"></span><span id="health-label">正在连接</span></span></div>
+  </header>
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span></span>让好内容，成为可用的文字</div>
+      <h1 id="page-title">视频里的每一句，<span>都听得到。</span></h1>
+      <p>粘贴视频分享链接，或放入本地音视频。提取字幕、转录口播，再带走你的文案。</p>
+    </section>
+    <div class="connection-banner" id="connection-banner" role="status" hidden>暂时连不上本地服务，正在自动重连。已提交的任务会在服务恢复后重新同步。</div>
+    <div class="work-grid">
+      <aside class="input-column">
+        <section class="card input-card" aria-labelledby="input-heading">
+          <div class="card-heading"><div><span class="step-marker">01</span><h2 id="input-heading">放入你的内容</h2></div><span class="small-label">LINK / FILE</span></div>
+          <div class="source-tabs" role="tablist" aria-label="内容来源">
+            <button type="button" class="source-tab active" id="link-tab" role="tab" aria-selected="true" aria-controls="link-panel" data-source="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>视频链接</button>
+            <button type="button" class="source-tab" id="file-tab" role="tab" aria-selected="false" aria-controls="file-panel" data-source="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>本地文件</button>
+          </div>
+          <form id="job-form">
+            <div id="link-panel" role="tabpanel" aria-labelledby="link-tab">
+              <label class="field-label" for="source">视频链接或分享文字</label>
+              <textarea id="source" name="source" rows="4" placeholder="把抖音、小红书或 B 站的分享文字粘贴到这里，工具会识别其中的链接。" spellcheck="false"></textarea>
+              <div class="source-hint"><span class="platform-dot">抖</span>抖音<span class="platform-dot red">红</span>小红书<span class="platform-dot blue">B</span>哔哩哔哩</div>
+              <details class="cookies-details">
+                <summary>链接需要登录？使用 Cookies <span>可选</span></summary>
+                <div class="cookies-content"><label class="field-label" for="cookies">Netscape 格式的 cookies.txt</label><input id="cookies" type="file" accept=".txt,text/plain"><p>Cookies 包含登录凭据，仅用于本地获取视频。请使用自己的账号，妥善保管，勿分享给他人。</p></div>
+              </details>
+            </div>
+            <div id="file-panel" role="tabpanel" aria-labelledby="file-tab" hidden>
+              <label class="drop-zone" id="drop-zone" for="media-file" tabindex="0" role="button" aria-label="选择本地视频或音频文件">
+                <span class="upload-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5"/></svg></span>
+                <strong id="file-title">拖入文件，或点击选择</strong><span id="file-detail">视频 / 音频 · MP4、MOV、MP3、WAV 等</span>
+                <span class="file-limit" id="file-limit">单个文件最大 500 MB</span>
+              </label>
+              <input class="visually-hidden" id="media-file" type="file" accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.flv,.m4a,.mp3,.wav,.aac,.ogg,.flac,.wma">
+              <p class="privacy-note"><span class="tiny-check" aria-hidden="true">✓</span>文件交给本机服务处理，音视频内容不上传给第三方。</p>
+            </div>
+            <div class="settings-grid">
+              <div class="setting"><label for="model">识别模型</label><select id="model" name="model"><option value="base">Base · 更快</option><option value="small" selected>Small · 均衡</option><option value="medium">Medium · 更准</option></select></div>
+              <div class="setting"><label for="language">内容语言</label><select id="language" name="language"><option value="zh" selected>中文</option><option value="auto">自动识别</option><option value="en">英语</option><option value="ja">日语</option></select></div>
+            </div>
+            <div class="setting mode-setting"><label for="mode">提取方式</label><select id="mode" name="mode"><option value="auto">自动 · 优先使用现成字幕</option><option value="asr">语音转录 · 重新识别口播</option></select></div>
+            <p class="model-note" id="model-note">首次语音转录需联网下载模型，之后可在本机重复使用。CPU 识别可能需要一些时间。</p>
+            <div class="form-error" id="form-error" role="alert" hidden></div>
+            <button class="submit-button" id="submit-button" type="submit"><span id="submit-label">开始提取文案</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+            <div id="upload-progress" class="upload-progress" role="status" hidden><div class="upload-progress-caption"><span id="upload-label">正在上传到本机</span><span id="upload-percentage">0%</span></div><div class="progress-track"><div id="upload-fill"></div></div></div>
+          </form>
+          <p class="platform-note">平台可能要求登录或限制访问。如果链接获取失败，可下载自己的视频后使用「本地文件」。</p>
+        </section>
+        <section class="card history-card" aria-labelledby="history-heading">
+          <div class="history-heading"><h2 id="history-heading">最近的文案</h2><span id="history-count">0 个任务</span></div>
+          <div id="history-list" class="history-list"><p class="history-empty">你的提取记录会显示在这里。</p></div>
+        </section>
+      </aside>
+      <section class="card result-card" aria-labelledby="result-heading">
+        <div class="result-card-header"><div class="card-heading"><div><span class="step-marker">02</span><h2 id="result-heading">查看与整理</h2></div></div><span class="result-badge" id="result-badge">等待内容</span></div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-illustration" aria-hidden="true"><div class="illustration-paper"><span></span><span></span><span></span><span></span></div><div class="illustration-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="illustration-spark">✦</div></div>
+          <h3>把声音，变成一份好文案</h3><p>从左侧添加内容，提取完成后<br>就可以在这里阅读、复制和导出。</p>
+          <div class="empty-features"><div><span>01</span><strong>字幕与口播</strong><p>优先读取已有字幕<br>也能在本机识别声音</p></div><div><span>02</span><strong>文案与时间轴</strong><p>正文便于直接复制<br>时间轴方便回看定位</p></div><div><span>03</span><strong>标题与简介</strong><p>单独保留页面信息<br>与口播正文清楚区分</p></div></div>
+        </div>
+        <div class="job-content" id="job-content" hidden>
+          <div class="job-header"><h3 id="job-title">正在准备</h3><p id="job-meta" class="job-meta"></p></div>
+          <div id="task-progress" class="task-progress" role="status" aria-live="polite"><div class="task-progress-heading"><span class="loading-ring" id="loading-ring"></span><span id="task-message">正在准备任务</span><strong id="task-percentage">0%</strong></div><div class="progress-track"><div id="task-fill"></div></div><p id="task-help">任务在本机执行，关闭浏览器页面不影响已提交的任务。</p></div>
+          <div class="error-state" id="error-state" role="alert" hidden><span class="error-symbol" aria-hidden="true">!</span><h4>这次提取没有完成</h4><p id="task-error"></p><p class="error-help">可检查链接、尝试自己的 Cookies，或改用本地音视频文件。</p></div>
+          <div id="result-content" hidden>
+            <div class="result-metadata" id="result-metadata"><div class="metadata-item" id="title-metadata"><span>页面标题</span><p id="result-title"></p></div><details class="description-details" id="description-details"><summary>页面简介 <span>与视频口播分开保存</span></summary><p id="result-description"></p></details></div>
+            <div class="warnings" id="warnings" role="status" hidden></div>
+            <div class="transcript-toolbar"><div class="view-tabs" role="tablist" aria-label="文案展示方式"><button type="button" id="text-tab" class="view-tab active" role="tab" aria-selected="true" aria-controls="text-view" data-view="text">文案正文</button><button type="button" id="timeline-tab" class="view-tab" role="tab" aria-selected="false" aria-controls="timeline-view" data-view="timeline">时间轴</button></div><span class="word-count" id="word-count"></span></div>
+            <div id="text-view" class="transcript-text" role="tabpanel" aria-labelledby="text-tab" tabindex="0"></div>
+            <div id="timeline-view" class="transcript-timeline" role="tabpanel" aria-labelledby="timeline-tab" hidden></div>
+            <div class="result-actions"><button type="button" class="copy-button" id="copy-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></svg><span id="copy-label">复制正文</span></button><div class="download-actions" aria-label="下载文案"><span>导出</span><a id="export-txt" href="#" download>TXT <span aria-hidden="true">↓</span></a><a id="export-srt" href="#" download>SRT <span aria-hidden="true">↓</span></a><a id="export-json" href="#" download>JSON <span aria-hidden="true">↓</span></a></div></div>
+          </div>
+          <div class="job-footer"><span id="job-created"></span><button type="button" class="delete-button" id="delete-button">删除记录</button></div>
+        </div>
+      </section>
+    </div>
+    <footer class="site-footer"><span>听稿 <span class="footer-dot">·</span> 内容留在本机，灵感继续流动。</span><span>公开或有权访问的内容 <span class="footer-dot">/</span> 请尊重原创</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

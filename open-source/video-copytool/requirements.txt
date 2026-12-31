@@ -1,0 +1,9 @@
+# Direct dependency versions verified against PyPI on 2026-10-12.
+fastapi>=0.143.0,<0.144
+uvicorn>=0.53.0,<0.54
+python-multipart>=0.0.32,<0.1
+yt-dlp>=2026.8.19,<2027
+faster-whisper>=1.2.1,<2
+# PyAV 19 removed metadata_errors used by faster-whisper 1.2.1.
+av>=16.1,<19
+opencc-python-reimplemented>=0.1.7,<0.2
